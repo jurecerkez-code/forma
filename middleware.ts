@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/nalog', '/ljudi', '/u'];
+const ZASTICENO = ['/nalog', '/ljudi', '/u', '/kljuc'];
 
 export async function middleware(request: NextRequest) {
   const put = request.nextUrl.pathname;

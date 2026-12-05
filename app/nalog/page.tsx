@@ -46,7 +46,10 @@ export default async function Nalog() {
       </dl>
 
       <form action="/auth/signout" method="post" className="mt-auto pt-10">
-        <button type="submit" className="text-sm text-muted underline">
+        <a href="/kljuc" className="text-sm underline">
+          AI pristup
+        </a>
+        <button type="submit" className="ml-4 text-sm text-muted underline">
           Odjava
         </button>
       </form>

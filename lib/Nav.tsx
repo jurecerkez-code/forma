@@ -12,6 +12,7 @@ const VEZE = [
   { href: '/kardio', label: 'Kardio' },
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/checkin', label: 'Check-in' },
+  { href: '/izvjestaj', label: 'Izvještaj' },
   { href: '/nalog', label: 'Nalog' },
 ];
 

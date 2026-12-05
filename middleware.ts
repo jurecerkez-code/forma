@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/', '/nalog', '/ljudi', '/u', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin'];
+const ZASTICENO = ['/', '/nalog', '/ljudi', '/u', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin', '/izvjestaj'];
 // '/' se usporedjuje tocno, inace bi svaka ruta pala pod zasticeno.
 const zasticena = (put: string) => put === '/' || ZASTICENO.some((p) => p !== '/' && put.startsWith(p));
 
@@ -67,5 +67,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin'],
+  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin', '/izvjestaj'],
 };

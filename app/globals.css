@@ -38,6 +38,24 @@ body {
   }
 }
 
+/* Ispis izvještaja: A4, bez navigacije, crno na bijelom. */
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 17mm;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}
+
 /* Dvije faze pokreta: prva slika pa druga, kao kratki prikaz izvođenja. */
 @keyframes forma-a {
   0%,

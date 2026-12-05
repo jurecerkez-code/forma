@@ -15,21 +15,21 @@ const switzer600 = font('switzer-600.woff2');
 
 // Real output of src/domain/regimes.ts for: male 28, 180 cm, 80 kg, moderate, 4 training days.
 const week = [
-  { day: 'pon', type: 'T', kcal: 2393 },
-  { day: 'uto', type: 'O', kcal: 1980 },
-  { day: 'sri', type: 'T', kcal: 2393 },
-  { day: 'cet', type: 'O', kcal: 1980 },
-  { day: 'pet', type: 'T', kcal: 2393 },
-  { day: 'sub', type: 'O', kcal: 1980 },
-  { day: 'ned', type: 'T', kcal: 2393 },
+  { day: 'pon', type: 'T', kcal: 2398 },
+  { day: 'uto', type: 'O', kcal: 1983 },
+  { day: 'sri', type: 'T', kcal: 2398 },
+  { day: 'cet', type: 'O', kcal: 1983 },
+  { day: 'pet', type: 'T', kcal: 2398 },
+  { day: 'sub', type: 'O', kcal: 1983 },
+  { day: 'ned', type: 'T', kcal: 2398 },
 ];
 const peak = Math.max(...week.map((d) => d.kcal));
 const average = Math.round(week.reduce((sum, d) => sum + d.kcal, 0) / week.length);
 
 const rows = [
-  { label: 'Energija', value: '2393', unit: 'kcal', ri: 2000 },
+  { label: 'Energija', value: '2398', unit: 'kcal', ri: 2000 },
   { label: 'Proteini', value: '176', unit: 'g', ri: 50 },
-  { label: 'Ugljikohidrati', value: '179', unit: 'g', ri: 260 },
+  { label: 'Ugljikohidrati', value: '180', unit: 'g', ri: 260 },
   { label: 'Masti', value: '108', unit: 'g', ri: 70 },
 ];
 

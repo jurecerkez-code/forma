@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-87%20prolaze-2f5d46" alt="87 testova">
+  <img src="https://img.shields.io/badge/testovi-91%20prolaze-2f5d46" alt="91 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/nutrijenata-36-b4471f" alt="36 nutrijenata">
   <img src="https://img.shields.io/badge/licenca-privatno-6f6a5e" alt="Privatno">
@@ -13,13 +13,17 @@
 <h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Za mene, Tinu i rodbinu.</h3>
 
 <p align="center">
-  Domena prvo, UI kasnije. Trenutno radi cijeli mozak aplikacije, bez ijednog ekrana.
+  Domena prvo, UI na nju. Motor je gotov i pokriven testovima, prvi ekran stoji na njemu.
   <br>
   <a href="#što-danas-radi">Što radi</a> ·
   <a href="PLAN.md">Plan</a> ·
   <a href="docs/design-rules.md">Pravila dizajna</a> ·
   <a href="#brzi-start">Brzi start</a>
 </p>
+
+<div align="center">
+  <img src="docs/images/danas.png" alt="Ekran danas: cilj za dan treninga, makro i tjedan" width="360">
+</div>
 
 ---
 
@@ -71,14 +75,14 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 
 | Režim | Dan | kcal | Protein | Ugljikohidrati | Masti |
 |---|---|---|---|---|---|
-| cut | trening | **2393** | 176 | 179 | 108 |
-| cut | odmor | **1980** | 176 | 74 | 109 |
-| maintain | trening | **2992** | 144 | 337 | 119 |
-| maintain | odmor | **2474** | 144 | 216 | 115 |
-| gain_muscle | trening | **3291** | 160 | 453 | 93 |
-| gain_muscle | odmor | **2722** | 160 | 306 | 95 |
+| cut | trening | **2398** | 176 | 180 | 108 |
+| cut | odmor | **1983** | 176 | 74 | 109 |
+| maintain | trening | **2997** | 144 | 337 | 119 |
+| maintain | odmor | **2479** | 144 | 217 | 115 |
+| gain_muscle | trening | **3296** | 160 | 453 | 94 |
+| gain_muscle | odmor | **2727** | 160 | 307 | 95 |
 
-Dan treninga nosi 8% više kalorija, dan odmora vraća razliku. Tjedan ostaje na kalorijama režima: kod cuta to je 2216 kcal prosječno, i poklapa se do decimale.
+Dan treninga nosi 8% više kalorija, dan odmora vraća razliku. Tjedan ostaje na kalorijama režima: kod cuta to je 2220 kcal prosječno, i poklapa se do decimale.
 
 Režim nosi i provjeru obećanja. Iz kalorija se računa očekivana promjena težine po tjednu i uspoređuje s pojasom režima. Ako šablon na tvoje tijelo ne drži ono što obećava, vidi se prije nego što ga odabereš.
 
@@ -154,7 +158,10 @@ cd forma
 npm ci
 npm test
 npm run typecheck
+npm run dev
 ```
+
+`npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
 
 Slika za README se regenerira skriptom, ne rukom:
 
@@ -208,9 +215,10 @@ npm run design:check
 - [x] 36 nutrijenata s EU referencama
 - [x] Šest šablona treninga i vlastiti raspored
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
+- [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
 - [ ] Baza namirnica iz USDA
 - [ ] Supabase projekt i prve tablice
-- [ ] Next.js PWA, četiri ekrana: danas, hrana, trening, izvještaj
+- [ ] Onboarding profila, unos hrane, trening, izvještaj
 - [ ] Sinkronizacija s Google Health za Fitbit Air
 - [ ] Tjedni i mjesečni izvještaj kao PDF
 

@@ -92,7 +92,7 @@ export function Sesija({ programi }: { programi: Program[] }) {
         <span className="text-sm text-muted">{datum}</span>
       </div>
 
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-4 flex flex-wrap gap-2">
         {programi.map((p) => (
           <button
             key={p.id}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
-import { ACTIVITY_FACTORS, REGIMES, citajProfil, pisiProfil, type Profil } from '@/lib/profil';
+import { ACTIVITY_FACTORS, REGIMES, citajProfil, imaPodatkeZaCiljeve, pisiProfil, type Profil } from '@/lib/profil';
 import { targetsForDay, type RegimeId } from '@/src/domain/regimes';
 import { spremiProfil } from '@/lib/actions';
 
@@ -17,19 +17,26 @@ const NAZIVI_AKTIVNOSTI: Record<string, string> = {
 export default function ProfilStranica() {
   const [p, setP] = useState<Profil | null>(null);
   const [spremljeno, setSpremljeno] = useState(false);
+  const [tekst, setTekst] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setP(citajProfil());
   }, []);
 
+  const spreman = !!p && imaPodatkeZaCiljeve(p);
+
   const ciljevi = useMemo(() => {
-    if (!p) return null;
-    return targetsForDay(
-      { sex: p.sex, age: Number(p.godina), heightCm: Number(p.visinaCm), weightKg: Number(p.tezinaKg), activity: p.aktivnost },
-      p.rezim,
-      Number(p.danaTjedno),
-      'training',
-    );
+    if (!p || !imaPodatkeZaCiljeve(p)) return null;
+    try {
+      return targetsForDay(
+        { sex: p.sex, age: Number(p.godina), heightCm: Number(p.visinaCm), weightKg: Number(p.tezinaKg), activity: p.aktivnost },
+        p.rezim,
+        Number(p.danaTjedno),
+        'training',
+      );
+    } catch {
+      return null;
+    }
   }, [p]);
 
   if (!p) return null;
@@ -37,6 +44,31 @@ export default function ProfilStranica() {
   function postavi<K extends keyof Profil>(kljuc: K, vrijednost: Profil[K]) {
     setP({ ...p, [kljuc]: vrijednost } as Profil);
     setSpremljeno(false);
+  }
+
+  function broj(
+    kljuc: 'godina' | 'visinaCm' | 'tezinaKg' | 'danaTjedno',
+    label: string,
+    inputMode: 'numeric' | 'decimal',
+  ) {
+    if (!p) return null;
+    const upisano = tekst[kljuc] ?? (p[kljuc] > 0 ? String(p[kljuc]) : '');
+    return (
+      <label className="block">
+        <span className="text-sm text-muted">{label}</span>
+        <input
+          inputMode={inputMode}
+          value={upisano}
+          onChange={(e) => {
+            const v = e.target.value;
+            setTekst({ ...tekst, [kljuc]: v });
+            const n = Number(v.replace(',', '.'));
+            postavi(kljuc, Number.isFinite(n) ? n : 0);
+          }}
+          className="mt-1 w-full border-b border-line bg-transparent py-2 outline-none"
+        />
+      </label>
+    );
   }
 
   function spremi() {
@@ -76,46 +108,20 @@ export default function ProfilStranica() {
           </select>
         </label>
 
-        <label className="block">
-          <span className="text-sm text-muted">Godine</span>
-          <input
-            inputMode="numeric"
-            value={p.godina}
-            onChange={(e) => postavi('godina', Number(e.target.value) || 0)}
-            className="mt-1 w-full border-b border-line bg-transparent py-2 outline-none"
-          />
-        </label>
+        {broj('godina', 'Godine', 'numeric')}
 
-        <label className="block">
-          <span className="text-sm text-muted">Visina, cm</span>
-          <input
-            inputMode="numeric"
-            value={p.visinaCm}
-            onChange={(e) => postavi('visinaCm', Number(e.target.value) || 0)}
-            className="mt-1 w-full border-b border-line bg-transparent py-2 outline-none"
-          />
-        </label>
+        {broj('visinaCm', 'Visina, cm', 'numeric')}
 
-        <label className="block">
-          <span className="text-sm text-muted">Težina, kg</span>
-          <input
-            inputMode="decimal"
-            value={p.tezinaKg}
-            onChange={(e) => postavi('tezinaKg', Number(e.target.value.replace(',', '.')) || 0)}
-            className="mt-1 w-full border-b border-line bg-transparent py-2 outline-none"
-          />
-        </label>
+        {broj('tezinaKg', 'Težina, kg', 'decimal')}
 
-        <label className="block">
-          <span className="text-sm text-muted">Treninga tjedno</span>
-          <input
-            inputMode="numeric"
-            value={p.danaTjedno}
-            onChange={(e) => postavi('danaTjedno', Number(e.target.value) || 0)}
-            className="mt-1 w-full border-b border-line bg-transparent py-2 outline-none"
-          />
-        </label>
+        {broj('danaTjedno', 'Treninga tjedno', 'numeric')}
       </div>
+
+      {spreman ? null : (
+        <p className="mt-3 text-sm text-muted">
+          Upiši godine, visinu, težinu i broj treninga. Dok nešto fali, ciljeve ne prikazujem.
+        </p>
+      )}
 
       <label className="mt-6 block">
         <span className="text-sm text-muted">Aktivnost izvan treninga</span>
@@ -169,7 +175,11 @@ export default function ProfilStranica() {
       ) : null}
 
       <div className="mt-8 flex items-baseline gap-4">
-        <button onClick={spremi} className="rounded-sm bg-ink px-5 py-3 text-base font-medium text-paper">
+        <button
+          onClick={spremi}
+          disabled={!spreman}
+          className="rounded-sm bg-ink px-5 py-3 text-base font-medium text-paper disabled:opacity-40"
+        >
           Spremi
         </button>
         <a href="/" className="text-sm text-muted underline">

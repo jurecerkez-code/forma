@@ -11,8 +11,13 @@ import { dnevniCiljevi } from '@/lib/profil';
 const PRAZNO: Obrok = { ime: '', kcal: 0, p: 0, u: 0, m: 0 };
 
 export default function HranaStranica() {
-  const cilj = useMemo(() => dnevniCiljevi('training'), []);
+  const [cilj, setCilj] = useState<ReturnType<typeof dnevniCiljevi>>(null);
   const [datum, setDatum] = useState(danas());
+
+  useEffect(() => {
+    setCilj(dnevniCiljevi('training'));
+  }, []);
+
   const [sve, setSve] = useState<Hrana>({});
   const [trazi, setTrazi] = useState('');
   const [izabran, setIzabran] = useState<Sastojak | null>(null);
@@ -156,10 +161,21 @@ export default function HranaStranica() {
       </div>
 
       <div className="mt-6 space-y-3">
-        {red('Kalorije', zbroj.kcal, cilj.kcal, 'kcal')}
-        {red('Proteini', zbroj.p, cilj.proteinG)}
-        {red('Ugljikohidrati', zbroj.u, cilj.carbsG)}
-        {red('Masti', zbroj.m, cilj.fatG)}
+        {cilj ? (
+          <>
+            {red('Kalorije', zbroj.kcal, cilj.kcal, 'kcal')}
+            {red('Proteini', zbroj.p, cilj.proteinG)}
+            {red('Ugljikohidrati', zbroj.u, cilj.carbsG)}
+            {red('Masti', zbroj.m, cilj.fatG)}
+          </>
+        ) : (
+          <p className="text-sm text-muted">
+            <a href="/profil" className="underline">
+              Upiši profil
+            </a>{' '}
+            da vidim dnevne ciljeve.
+          </p>
+        )}
       </div>
 
       <div className="mt-8">

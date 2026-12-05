@@ -10,12 +10,14 @@ export function Pregled() {
   const [checkini, setCheckini] = useState<Checkini>({});
   const [hrana, setHrana] = useState<Hrana>({});
   const [spreman, setSpreman] = useState(false);
+  const [cilj, setCilj] = useState<ReturnType<typeof dnevniCiljevi>>(null);
 
   const ucitaj = useCallback(() => {
     setLog(citaj<Log>('log'));
     setCheckini(citaj<Checkini>('checkin'));
     setHrana(citaj<Hrana>('hrana'));
     setSpreman(imaProfil());
+    setCilj(dnevniCiljevi('training'));
   }, []);
 
   useEffect(() => {
@@ -27,7 +29,6 @@ export function Pregled() {
   const d = danas();
   const t = obujam(log, d);
   const jelo = zbrojiHranu(hrana[d]);
-  const cilj = dnevniCiljevi('training');
 
   const [zadnji, prije] = useMemo(
     () =>
@@ -66,7 +67,7 @@ export function Pregled() {
           <p className="text-sm text-muted">Hrana danas</p>
           <p className="mt-1 text-3xl font-semibold">{Math.round(jelo.kcal)}</p>
           <p className="text-xs text-muted">
-            od {cilj.kcal} kcal · P {Math.round(jelo.p)}/{cilj.proteinG}
+            {cilj ? `od ${cilj.kcal} kcal · P ${Math.round(jelo.p)}/${cilj.proteinG}` : 'profil nije popunjen'}
           </p>
         </a>
       </div>

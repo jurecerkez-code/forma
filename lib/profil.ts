@@ -2,6 +2,9 @@
 
 import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '@/src/domain/tdee';
 import { REGIMES, targetsForDay, type RegimeId, type DayType } from '@/src/domain/regimes';
+import { imaPodatkeZaCiljeve } from '@/src/domain/profile';
+
+export { imaPodatkeZaCiljeve };
 
 const KLJUC = 'forma:profil';
 
@@ -44,18 +47,19 @@ export function pisiProfil(p: Profil) {
   localStorage.setItem(KLJUC, JSON.stringify(p));
 }
 
-export function dnevniCiljevi(dan: DayType = 'training'): Targets {
+export function dnevniCiljevi(dan: DayType = 'training'): Targets | null {
   const p = citajProfil();
+  if (!imaPodatkeZaCiljeve(p)) return null;
   return targetsForDay(
     {
       sex: p.sex,
-      age: Number(p.godina) || 28,
-      heightCm: Number(p.visinaCm) || 180,
-      weightKg: Number(p.tezinaKg) || 80,
+      age: Number(p.godina),
+      heightCm: Number(p.visinaCm),
+      weightKg: Number(p.tezinaKg),
       activity: p.aktivnost in ACTIVITY_FACTORS ? p.aktivnost : 'moderate',
     },
     p.rezim in REGIMES ? p.rezim : 'cut',
-    Number(p.danaTjedno) || 4,
+    Number(p.danaTjedno),
     dan,
   );
 }

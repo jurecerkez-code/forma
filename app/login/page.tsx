@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { GoogleDugme } from './GoogleDugme';
+import { GreskaIzHasha, GreskaPrijave } from './GreskaPrijave';
 
 export const metadata: Metadata = { title: 'Prijava · Forma' };
 
@@ -17,13 +18,8 @@ export default async function Login({
         Kalorije, makro i treninzi na jednom mjestu. Prijavi se da vidiš svoj profil.
       </p>
 
-      {greska ? (
-        <div className="mt-6 rounded-sm border border-ink px-4 py-3">
-          <p className="text-base font-medium">Prijava nije prošla.</p>
-          <p className="mt-1 text-sm text-muted">Pokušaj ponovno. Ako se opet vrati ovdje, pošalji Alfred ovo:</p>
-          <p className="mt-2 break-words font-mono text-xs">{greska}</p>
-        </div>
-      ) : null}
+      {greska ? <GreskaPrijave poruka={greska} /> : null}
+      <GreskaIzHasha />
 
       <div className="mt-8">
         <GoogleDugme dalje={dalje ?? '/nalog'} />

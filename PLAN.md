@@ -664,14 +664,14 @@ Stvarni brojevi, muški 28 g, 180 cm, 80 kg, moderate, 4 treninga tjedno:
 
 | Režim | Dan | kcal | P | C | F |
 |---|---|---|---|---|---|
-| cut | trening | 2398 | 176 | 180 | 108 |
-| cut | odmor | 1983 | 176 | 74 | 109 |
-| maintain | trening | 2997 | 144 | 337 | 119 |
-| maintain | odmor | 2479 | 144 | 217 | 115 |
-| gain_muscle | trening | 3296 | 160 | 453 | 94 |
-| gain_muscle | odmor | 2727 | 160 | 307 | 95 |
+| cut | trening | 2393 | 176 | 179 | 108 |
+| cut | odmor | 1980 | 176 | 74 | 109 |
+| maintain | trening | 2992 | 144 | 337 | 119 |
+| maintain | odmor | 2474 | 144 | 216 | 115 |
+| gain_muscle | trening | 3291 | 160 | 453 | 93 |
+| gain_muscle | odmor | 2722 | 160 | 306 | 95 |
 
-Prosjeci bez podjele dana su 2220, 2775 i 3052 kcal, isti brojevi kao u tablici iznad.
+Prosjeci bez podjele dana su 2216, 2770 i 3047 kcal. Tjedan se poklapa: 4 x trening + 3 x odmor podijeljeno sa 7 daje isti prosjek do decimale.
 
 Režim također nosi provjeru obećanja: iz kalorija se računa očekivana tjedna promjena težine (`(kcal - tdee) * 7 / 7700`) i uspoređuje s pojasom iz tablice. Ako šablon na tvojem tijelu ne drži obećanje, UI to kaže prije nego što ga odabereš.
 

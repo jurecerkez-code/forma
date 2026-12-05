@@ -6,7 +6,9 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "hero": "node tools/make-hero.mjs",
+    "design:check": "node tools/sloplint.mjs src/app --stage page"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

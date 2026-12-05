@@ -165,6 +165,19 @@ npm run typecheck
 npm run dev
 ```
 
+Živo: https://forma-five-beryl.vercel.app
+
+Što se može kliknuti:
+
+- `/` Danas: obujam treninga, težina i kalorije za današnji dan.
+- `/treniraj` Trening: dan iz programa, vježbe sa slikama izvođenja, unos kg i ponavljanja po seriji, obujam se zbraja.
+- `/kalendar` Kalendar: mjesec s oznakama za trening, check-in i hranu, detalj po danu.
+- `/checkin` Check-in: težina, struk, ruka, noga i tri slike (prednja, strana, otraga).
+- `/hrana` Hrana: obroci i zbroj prema cilju iz motora.
+- `/login` Google prijava.
+
+Zapis se drži u pregledu na uređaju (`localStorage`), a Google prijava ga kasnije veže na račun.
+
 `npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
 
 Scenariji ponašanja su u `features/`, a vrte se nad pravim buildom:

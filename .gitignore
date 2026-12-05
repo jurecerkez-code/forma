@@ -16,3 +16,6 @@ test-results/
 
 .vercel
 .env*
+
+tsconfig.tsbuildinfo
+.next/

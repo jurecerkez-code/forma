@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/lib/Nav';
+import { TrakaTjedna } from './TrakaTjedna';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { REGIMES, type BodyProfile } from '@/src/domain/regimes';
 import { targets } from '@/src/domain/tdee';
@@ -388,22 +389,11 @@ export default async function Danas() {
 
             {azmTjedan.length ? (
               <div className="mt-5">
-                <p className="text-sm text-muted">Zadnjih sedam dana</p>
-                <div className="mt-2 flex h-16 items-end gap-1.5">
-                  {azmTjedan.map((d) => {
-                    const maxAzm = Math.max(...azmTjedan.map((x) => x.azm), 1);
-                    return (
-                      <div key={d.datum} className="flex flex-1 flex-col items-center gap-1">
-                        <div
-                          className={d.azm > 0 ? 'w-full rounded-sm bg-acc' : 'w-full rounded-sm bg-line/60'}
-                          style={{ height: `${Math.max(2, (d.azm / maxAzm) * 48)}px` }}
-                          title={`${d.datum}: ${d.azm} min`}
-                        />
-                        <span className="text-[10px] text-muted">{datumKratki.format(new Date(`${d.datum}T12:00:00`))}</span>
-                      </div>
-                    );
-                  })}
+                <div className="flex items-baseline justify-between">
+                  <p className="text-sm font-medium">Zadnjih sedam dana</p>
+                  <p className="text-sm text-muted">min u aktivnim zonama</p>
                 </div>
+                <TrakaTjedna dani={azmTjedan} />
               </div>
             ) : null}
           </section>
@@ -506,8 +496,17 @@ export default async function Danas() {
                   <div style={{ width: `${uCiljuKoraci * 100}%` }} className="h-full bg-acc" />
                 </div>
                 {sirovi?.dist_m ? <p className="mt-2 text-sm text-muted">{broj.format(sirovi.dist_m / 1000)} km pređeno</p> : null}
-                <p className="mt-3 text-sm text-muted">Zadnjih 14 dana</p>
+                <div className="mt-3 flex items-baseline justify-between">
+                  <p className="text-sm text-muted">Zadnjih 14 dana</p>
+                  <p className="text-xs text-muted">koraci</p>
+                </div>
                 <Crta vrijednosti={zadnjih14} />
+                {zadnjih14.length > 1 ? (
+                  <p className="text-xs text-muted">
+                    od {broj.format(Math.min(...zadnjih14))} do {broj.format(Math.max(...zadnjih14))} · prosjek{' '}
+                    {broj.format(Math.round(zadnjih14.reduce((a, b) => a + b, 0) / zadnjih14.length))}
+                  </p>
+                ) : null}
               </div>
 
               <div>

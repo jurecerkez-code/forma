@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/nalog', '/ljudi', '/u', '/kljuc'];
+const ZASTICENO = ['/nalog', '/ljudi', '/u', '/kljuc', '/spremnost'];
 
 export async function middleware(request: NextRequest) {
   const put = request.nextUrl.pathname;
@@ -65,5 +65,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc'],
+  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc', '/spremnost'],
 };

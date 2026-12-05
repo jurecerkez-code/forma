@@ -4,6 +4,7 @@ export const OPSEZI = [
   'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
   'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
   'https://www.googleapis.com/auth/googlehealth.profile.readonly',
+  'https://www.googleapis.com/auth/googlehealth.sleep.readonly',
 ].join(' ');
 
 export function podrazumijevaniPovratak() {
@@ -94,7 +95,18 @@ export async function identitet(pristup: string): Promise<Identitet> {
   return { healthUserId: d.healthUserId, legacyUserId: d.legacyUserId };
 }
 
-export type Dan = { datum: string; koraci?: number; aktivne_kcal?: number; tezina_kg?: number };
+export type Dan = {
+  datum: string;
+  koraci?: number;
+  aktivne_kcal?: number;
+  tezina_kg?: number;
+  san_min?: number;
+  san_duboki_min?: number;
+  san_rem_min?: number;
+  san_budan_min?: number;
+  puls_odmor?: number;
+  hrv_ms?: number;
+};
 
 const civil = (datum: string, sati = 0) => {
   const [g, m, d] = datum.split('-').map(Number);
@@ -153,5 +165,148 @@ export async function dnevniPodaci(pristup: string, od: string, do_: string): Pr
     if (datum && v !== undefined) uzmi(datum).tezina_kg = Math.round(v * 10) / 10;
   }
 
+  const sutra = new Date(Date.parse(`${do_}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+
+  const san = await dnevniSan(pristup, od, sutra).catch(() => []);
+  for (const s of san) {
+    const d = uzmi(s.datum);
+    if (s.san_min !== undefined) d.san_min = s.san_min;
+    if (s.san_duboki_min !== undefined) d.san_duboki_min = s.san_duboki_min;
+    if (s.san_rem_min !== undefined) d.san_rem_min = s.san_rem_min;
+    if (s.san_budan_min !== undefined) d.san_budan_min = s.san_budan_min;
+  }
+
+  const oporavak = await dnevniOporavak(pristup, od, sutra).catch(() => []);
+  for (const o of oporavak) {
+    const d = uzmi(o.datum);
+    if (o.puls_odmor !== undefined) d.puls_odmor = o.puls_odmor;
+    if (o.hrv_ms !== undefined) d.hrv_ms = o.hrv_ms;
+  }
+
   return [...poDanu.values()].sort((a, b) => a.datum.localeCompare(b.datum));
+}
+
+
+type Tocka = Record<string, unknown>;
+
+async function popis(pristup: string, tip: string, filter: string, velicina = 100): Promise<Tocka[]> {
+  const sve: Tocka[] = [];
+  let token: string | undefined;
+  for (let krug = 0; krug < 20; krug += 1) {
+    const q = new URLSearchParams({ filter, pageSize: String(velicina) });
+    if (token) q.set('pageToken', token);
+    const d = await dohvati(pristup, `/users/me/dataTypes/${tip}/dataPoints?${q.toString()}`);
+    sve.push(...((d.dataPoints ?? []) as Tocka[]));
+    token = (d.nextPageToken as string | undefined) || undefined;
+    if (!token) break;
+  }
+  return sve;
+}
+
+const msIz = (v: unknown) => (typeof v === 'string' ? Number(v) : typeof v === 'number' ? v : 0);
+const minuta = (pocetak: unknown, kraj: unknown) => Math.max(0, Math.round((msIz(kraj) - msIz(pocetak)) / 60000));
+
+const danIzDatuma = (datum: unknown) => {
+  const d = datum as { year?: number; month?: number; day?: number } | undefined;
+  if (!d?.year || !d?.month || !d?.day) return null;
+  return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+};
+
+/** Lokalni datum iz fizickog vremena i pomaka u sekundama, npr. "-14400s". */
+function lokalniDatum(fizicko: unknown, pomak: unknown) {
+  if (typeof fizicko !== 'string') return null;
+  const sekunde = typeof pomak === 'string' ? Number(pomak.replace('s', '')) : 0;
+  if (!Number.isFinite(sekunde)) return null;
+  const d = new Date(Date.parse(fizicko) + sekunde * 1000);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString().slice(0, 10);
+}
+
+type Sesija = {
+  interval?: { startTime?: string; endTime?: string; endUtcOffset?: string };
+  stages?: { startTime?: string; endTime?: string; type?: string }[];
+  summary?: { minutesAsleep?: string; minutesAwake?: string; minutesToFallAsleep?: string };
+  metadata?: { mainSleep?: boolean };
+};
+
+/** Nocni san po danu, iz uskladenih sesija (reconcile). */
+export async function dnevniSan(pristup: string, od: string, do_: string): Promise<Dan[]> {
+  const filter = `sleep.interval.civil_end_time >= "${od}" AND sleep.interval.civil_end_time < "${do_}"`;
+  const tocke = await popis(pristup, 'sleep', filter, 25);
+  const najbolja = new Map<string, Dan>();
+
+  for (const t of tocke) {
+    const s = t.sleep as Sesija | undefined;
+    if (!s?.interval) continue;
+    const datum = lokalniDatum(s.interval.endTime, s.interval.endUtcOffset);
+    if (!datum) continue;
+
+    const san = Math.round(Number(s.summary?.minutesAsleep ?? 0));
+    if (!san) continue;
+
+    const duboki = (s.stages ?? [])
+      .filter((x) => x.type === 'DEEP')
+      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
+    const rem = (s.stages ?? [])
+      .filter((x) => x.type === 'REM')
+      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
+    const budan = (s.stages ?? [])
+      .filter((x) => x.type === 'AWAKE')
+      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
+
+    const red: Dan = {
+      datum,
+      san_min: san,
+      san_duboki_min: duboki || undefined,
+      san_rem_min: rem || undefined,
+      san_budan_min: budan || undefined,
+    };
+
+    // Glavni san nosi noc; ako ga Google ne oznaci, uzima se najdulja sesija dana.
+    const glavni = s.metadata?.mainSleep === true;
+    const prije = najbolja.get(datum);
+    if (!prije || glavni || (prije.san_min ?? 0) < san) najbolja.set(datum, red);
+  }
+
+  return [...najbolja.values()];
+}
+
+/** Puls u miru i HRV po danu. */
+export async function dnevniOporavak(pristup: string, od: string, do_: string): Promise<Dan[]> {
+  const poDanu = new Map<string, Dan>();
+  const uzmi = (datum: string) => {
+    const d = poDanu.get(datum) ?? { datum };
+    poDanu.set(datum, d);
+    return d;
+  };
+
+  const puls = await popis(
+    pristup,
+    'daily-resting-heart-rate',
+    `daily_resting_heart_rate.date >= "${od}" AND daily_resting_heart_rate.date < "${do_}"`,
+    1000,
+  ).catch(() => []);
+  for (const t of puls) {
+    const p = t.dailyRestingHeartRate as { date?: unknown; beatsPerMinute?: string } | undefined;
+    const datum = danIzDatuma(p?.date);
+    const v = Number(p?.beatsPerMinute ?? 0);
+    if (datum && v > 0) uzmi(datum).puls_odmor = Math.round(v);
+  }
+
+  const hrv = await popis(
+    pristup,
+    'daily-heart-rate-variability',
+    `daily_heart_rate_variability.date >= "${od}" AND daily_heart_rate_variability.date < "${do_}"`,
+    1000,
+  ).catch(() => []);
+  for (const t of hrv) {
+    const h = t.dailyHeartRateVariability as
+      | { date?: unknown; averageHeartRateVariabilityMilliseconds?: number }
+      | undefined;
+    const datum = danIzDatuma(h?.date);
+    const v = h?.averageHeartRateVariabilityMilliseconds;
+    if (datum && typeof v === 'number' && v > 0) uzmi(datum).hrv_ms = Math.round(v * 10) / 10;
+  }
+
+  return [...poDanu.values()];
 }

@@ -7,6 +7,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 
 const VEZE = [
   { href: '/', label: 'Danas' },
+  { href: '/spremnost', label: 'Spremnost' },
   { href: '/treniraj', label: 'Trening' },
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/checkin', label: 'Check-in' },

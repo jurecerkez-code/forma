@@ -112,7 +112,7 @@ SUPABASE_SCHEMA=forma
 
 Lokalno stoje u `.env.local`, koji je u `.gitignore`. U repo ide samo `.env.example` s praznim vrijednostima. Na Vercelu se upisuju u Project Settings > Environment Variables za production, preview i development. Anon ključ je javan po dizajnu, sigurnost nosi RLS u bazi, nikad ključ.
 
-Postavke koje se rade u dashboardu, jednom po projektu:
+Postavke projekta, jednom po projektu (dashboard ili Management API):
 
 | Gdje | Što |
 |---|---|

@@ -131,7 +131,10 @@ const danIz = (tocka: Record<string, unknown>) => {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 };
 
-const broj = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+const broj = (v: unknown) => {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+};
 
 /** Dnevni koraci, aktivne kalorije i tezina za razdoblje. */
 export async function dnevniPodaci(pristup: string, od: string, do_: string): Promise<Dan[]> {
@@ -225,7 +228,12 @@ function lokalniDatum(fizicko: unknown, pomak: unknown) {
 type Sesija = {
   interval?: { startTime?: string; endTime?: string; endUtcOffset?: string };
   stages?: { startTime?: string; endTime?: string; type?: string }[];
-  summary?: { minutesAsleep?: string; minutesAwake?: string; minutesToFallAsleep?: string };
+  summary?: {
+    minutesAsleep?: string;
+    minutesAwake?: string;
+    minutesToFallAsleep?: string;
+    stagesSummary?: { type?: string; minutes?: string; count?: string }[];
+  };
   metadata?: { mainSleep?: boolean };
 };
 
@@ -254,12 +262,18 @@ export async function dnevniSan(pristup: string, od: string, do_: string): Promi
       .filter((x) => x.type === 'AWAKE')
       .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
 
+    // Google salje i sazetak po fazama; koristi se kad sesije nemaju pocetke i krajeve.
+    const izSazetka = (tip: string) =>
+      Math.round(
+        Number((s.summary?.stagesSummary ?? []).find((x) => x.type === tip)?.minutes ?? 0),
+      );
+
     const red: Dan = {
       datum,
       san_min: san,
-      san_duboki_min: duboki || undefined,
-      san_rem_min: rem || undefined,
-      san_budan_min: budan || undefined,
+      san_duboki_min: duboki || izSazetka('DEEP') || undefined,
+      san_rem_min: rem || izSazetka('REM') || undefined,
+      san_budan_min: budan || izSazetka('AWAKE') || undefined,
     };
 
     // Glavni san nosi noc; ako ga Google ne oznaci, uzima se najdulja sesija dana.

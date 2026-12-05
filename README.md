@@ -21,6 +21,10 @@
   <a href="#brzi-start">Brzi start</a>
 </p>
 
+<p align="center">
+  <b>Živo:</b> <a href="https://forma-five-beryl.vercel.app">forma-five-beryl.vercel.app</a>
+</p>
+
 <div align="center">
   <img src="docs/images/danas.png" alt="Ekran danas: cilj za dan treninga, makro i tjedan" width="360">
 </div>
@@ -162,6 +166,18 @@ npm run dev
 ```
 
 `npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
+
+Scenariji ponašanja su u `features/`, a vrte se nad pravim buildom:
+
+```bash
+npm run bdd
+```
+
+Shema baze je u `src/db/schema.ts` (Drizzle, sve tablice u semi `forma`), migracija se generira lokalno:
+
+```bash
+npm run db:generate
+```
 
 Slika za README se regenerira skriptom, ne rukom:
 

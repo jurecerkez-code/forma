@@ -11,7 +11,7 @@ const POLJA: { kljuc: keyof Checkin; label: string; jedinica: string }[] = [
   { kljuc: 'noga', label: 'Noga', jedinica: 'cm' },
 ];
 
-const FOTKE = ['Prednja', 'Strana', 'Otraga'];
+const FOTKE = ['Prednja', 'Strana', 'Straga'];
 
 export default function CheckinStranica() {
   const [datum, setDatum] = useState(danas());

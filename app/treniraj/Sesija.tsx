@@ -92,8 +92,8 @@ export function Sesija({ programi }: { programi: Program[] }) {
         <span className="text-sm text-muted">{datum}</span>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {programi.map((p) => (
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {programi.map((p, i) => (
           <button
             key={p.id}
             onClick={() => {
@@ -103,9 +103,10 @@ export function Sesija({ programi }: { programi: Program[] }) {
               localStorage.setItem('forma:program', p.id);
             }}
             className={
-              p.id === programId
-                ? 'whitespace-nowrap rounded-sm bg-ink px-3 py-2 text-sm text-paper'
-                : 'whitespace-nowrap rounded-sm border border-line px-3 py-2 text-sm text-muted'
+              (p.id === programId
+                ? 'w-full rounded-sm bg-ink px-3 py-2 text-sm text-paper'
+                : 'w-full rounded-sm border border-line px-3 py-2 text-sm text-muted') +
+              (i === programi.length - 1 && programi.length % 2 === 1 ? ' col-span-2' : '')
             }
           >
             {p.name}

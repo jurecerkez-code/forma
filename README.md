@@ -252,7 +252,8 @@ Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon kl
 - `/checkin` Check-in: težina, struk, ruka, noga i tri slike (prednja, strana, otraga).
 - `/hrana` Hrana: pretraga 7.748 namirnica, barkod, obroci i zbroj prema cilju iz motora.
 - `/profil` Profil: brojevi, režim, trening dana i ciljevi.
-- `/nalog` Račun: prijava, prijenos lokalnog zapisa na račun, kod za vezu.
+- `/nalog` Račun: prijava, prijenos lokalnog zapisa na račun, kod za vezu, Google Health veza.
+- `/kljuc` AI pristup: stvaranje i opoziv ključa za čitanje podataka izvana.
 - `/ljudi` Ljudi: zahtjev po kodu, odobravanje, popis veza.
 - `/u/[id]` Tuđi profil: ono što je ta osoba odobrila.
 - `/login` Google prijava.
@@ -278,6 +279,56 @@ Slika za README se regenerira skriptom, ne rukom:
 ```bash
 npm run hero
 ```
+
+
+---
+
+## AI pristup
+
+Tvoj AI čita Formu kroz ključ koji sam stvoriš na `/kljuc`. Ključ se prikazuje jednom, u bazi stoji samo SHA-256 hash i prefiks. Sve rute su samo za čitanje.
+
+MCP, za Claude i alate koji podržavaju konektore:
+
+```
+https://forma-five-beryl.vercel.app/api/mcp
+Authorization: Bearer [kljuc]
+```
+
+Prijenos je Streamable HTTP, JSON-RPC 2.0, protokol `2025-06-18`. Alati: `forma_sazetak`, `forma_dan`, `forma_treninzi`, `forma_prehrana`, `forma_tezina`, `forma_aktivnost`, `forma_profil`.
+
+REST, za sve ostalo:
+
+```bash
+curl -H "Authorization: Bearer [kljuc]" https://forma-five-beryl.vercel.app/api/v1/sazetak?dana=30
+```
+
+| Ruta | Što vraća |
+| --- | --- |
+| `/api/v1` | popis ruta i alata |
+| `/api/v1/sazetak?dana=30` | sve sažeto: ciljevi iz motora, prehrana, treninzi, težina, aktivnost |
+| `/api/v1/dan?datum=2026-12-05` | jedan dan |
+| `/api/v1/povijest?dana=90` | sirovi redovi |
+| `/api/v1/aktivnost?dana=30` | koraci, aktivne kalorije, težina |
+| `/api/v1/profil` | profil i ciljevi |
+
+Brojevi u sažetku izlaze iz motora (`src/domain`), ništa se ne upisuje rukom.
+
+## Google Health (Fitbit)
+
+Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a. Veza se pravi na `/nalog` gumbom `Poveži Google Health`: pristanak na Googleu, povratak na `/api/zdravlje/povratak`, tokeni u `forma.veze`, pa povlačenje zadnjih 30 dana u `forma.aktivnost` (koraci, aktivne kalorije, težina). Poslije toga `Povuci sad` osvježi ručno.
+
+Tokeni stoje u bazi pod RLS-om, čita ih samo vlasnik reda i server. Refresh token se koristi sam kad istekne.
+
+Što mora stajati u okolini (lokalno u `.env.local`, na Vercelu u Project Settings > Environment Variables):
+
+| Varijabla | Vrijednost |
+| --- | --- |
+| `GOOGLE_HEALTH_CLIENT_ID` | OAuth client iz Google Clouda |
+| `GOOGLE_HEALTH_CLIENT_SECRET` | njegov secret |
+| `HEALTH_STATE_SECRET` | bilo koji dugi niz, potpisuje `state` |
+| `HEALTH_REDIRECT_URI` | `https://forma-five-beryl.vercel.app/api/zdravlje/povratak` |
+
+U Google Cloudu projekt mora imati uključen Google Health API, tri `googlehealth` scopea na Data Access i tvoj račun kao test korisnika dok app nije objavljen.
 
 ---
 

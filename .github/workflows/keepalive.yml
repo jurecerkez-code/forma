@@ -12,12 +12,12 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Supabase REST
+      - name: Supabase health
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H 'Accept-Profile: forma' \
-            "https://tkvaxrtxohasdzpiqmvd.supabase.co/rest/v1/profiles?select=id&limit=1")
+            "https://wlninanpqzgrjymohcsm.supabase.co/auth/v1/health")
           echo "supabase=$code"
           test "$code" = "200"
 

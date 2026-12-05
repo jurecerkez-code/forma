@@ -6,18 +6,19 @@
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/testovi-91%20prolaze-2f5d46" alt="91 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/nutrijenata-36-b4471f" alt="36 nutrijenata">
-  <img src="https://img.shields.io/badge/licenca-privatno-6f6a5e" alt="Privatno">
+  <img src="https://img.shields.io/badge/namirnice-7.748-b4471f" alt="7.748 namirnica">
+  <img src="https://img.shields.io/badge/baza-6%20tablica-6f6a5e" alt="6 tablica">
 </p>
 
 <h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Za mene, Tinu i rodbinu.</h3>
 
 <p align="center">
-  Domena prvo, UI na nju. Motor je gotov i pokriven testovima, prvi ekran stoji na njemu.
+  Motor je gotov i pokriven testovima. Aplikacija je živa, prijava ide preko Googlea, zapis se veže na račun.
   <br>
   <a href="#što-danas-radi">Što radi</a> ·
+  <a href="#kako-je-sve-povezano">Kako je povezano</a> ·
+  <a href="#baza-i-sigurnost">Baza</a> ·
   <a href="PLAN.md">Plan</a> ·
-  <a href="docs/design-rules.md">Pravila dizajna</a> ·
   <a href="#brzi-start">Brzi start</a>
 </p>
 
@@ -35,15 +36,17 @@
 
 1. [Zašto](#zašto)
 2. [Što danas radi](#što-danas-radi)
-3. [Tri režima](#tri-režima)
-4. [Šest šablona treninga](#šest-šablona-treninga)
-5. [Kako se računa](#kako-se-računa)
-6. [Progresija i deload](#progresija-i-deload)
-7. [Nutrijenti](#nutrijenti)
-8. [Brzi start](#brzi-start)
-9. [Struktura repoa](#struktura-repoa)
-10. [Gate za dizajn](#gate-za-dizajn)
-11. [Što je sljedeće](#što-je-sljedeće)
+3. [Kako je sve povezano](#kako-je-sve-povezano)
+4. [Baza i sigurnost](#baza-i-sigurnost)
+5. [Tri režima](#tri-režima)
+6. [Šest šablona treninga](#šest-šablona-treninga)
+7. [Kako se računa](#kako-se-računa)
+8. [Progresija i deload](#progresija-i-deload)
+9. [Nutrijenti](#nutrijenti)
+10. [Brzi start](#brzi-start)
+11. [Struktura repoa](#struktura-repoa)
+12. [Gate za dizajn](#gate-za-dizajn)
+13. [Što je sljedeće](#što-je-sljedeće)
 
 ---
 
@@ -68,8 +71,79 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Šabloni | PPL, Upper/Lower, Full Body, Bro Split, Arnold, Mentzer Heavy Duty, custom | `src/domain/programs.ts` |
 | Progresija | dvostruka progresija, autoregulacija po RIR-u, mjesečna provjera, deload | `src/domain/progression.ts` |
 | Metrike | trend težine, readiness iz HRV-a, pulsa i sna, adherencija, nizovi navika | `src/domain/metrics.ts` |
+| Baza namirnica | 7.748 namirnica iz USDA SR Legacy, pretraga sa sinonima i bez kvačica | `lib/namirnice.json`, `lib/trazi.ts` |
+| Barkod | Open Food Facts preko vlastitog routea, 400, 404 i 502 na hrvatskom | `app/api/namirnica/[code]/route.ts` |
+| Prijava | Google preko Supabase Autha, middleware čuva `/nalog`, `/ljudi` i `/u` | `middleware.ts` |
+| Sinkronizacija | zapis prvo lokalno u `localStorage`, pa red čekanja i push na račun | `lib/sync.ts`, `lib/actions.ts` |
+| Ljudi | veza po kodu, druga osoba vidi tvoje podatke tek nakon odobrenja | `app/ljudi`, `app/u/[id]` |
+| Check-in | težina, struk, ruka, noga i tri slike u storage | `app/checkin`, `lib/actions.ts` |
+| Kalendar | mjesec s oznakama za trening, check-in i hranu | `app/kalendar` |
 
-87 testova u 8 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju.
+91 test u 9 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju.
+
+---
+
+## Kako je sve povezano
+
+```mermaid
+flowchart LR
+    L["Laptop<br/>npm run dev"] --> G["GitHub<br/>jurecerkez-code/forma"]
+    G --> CI["GitHub Actions<br/>typecheck, test, build"]
+    G --> V["Vercel<br/>deploy s main grane"]
+    V --> S["Supabase<br/>projekt forma, Frankfurt"]
+    L --> S
+    CI --> K["keepalive<br/>svaki dan u 5:17 UTC"]
+    K --> S
+```
+
+Tri servisa, tri jasne uloge:
+
+- **GitHub** je izvor istine. `main` je jedina grana, svaki push diže CI koji vrti `typecheck`, `test` i `build`. Repo je javan dok se sve ne završi, pa u njega ne ide ništa osim koda i primjera env varijabli.
+- **Vercel** je povezan na `jurecerkez-code/forma` kroz Git integraciju. Push na `main` sam napravi produkcijski deploy na `forma-five-beryl.vercel.app`. Ručni `vercel --prod` treba samo kad se mijenjaju env varijable.
+- **Supabase** drži bazu, prijavu i slike. Projekt `wlninanpqzgrjymohcsm`, regija Frankfurt, shema `forma`, odvojen od ostalih projekata. Migracije su u repou i idu gore s CLI-jem.
+
+Envarijable, iste lokalno i na Vercelu:
+
+```
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+SUPABASE_SCHEMA=forma
+```
+
+Lokalno stoje u `.env.local`, koji je u `.gitignore`. U repo ide samo `.env.example` s praznim vrijednostima. Na Vercelu se upisuju u Project Settings > Environment Variables za production, preview i development. Anon ključ je javan po dizajnu, sigurnost nosi RLS u bazi, nikad ključ.
+
+Postavke koje se rade u dashboardu, jednom po projektu:
+
+| Gdje | Što |
+|---|---|
+| Settings > API | Exposed schemas: `public, forma` |
+| Auth > URL Configuration | Site URL `https://forma-five-beryl.vercel.app`, redirect `https://forma-five-beryl.vercel.app/**` |
+| Auth > Providers > Google | Client ID i secret iz Google Cloudu, provider uključen |
+| Google Cloud > OAuth client | Authorized redirect `https://wlninanpqzgrjymohcsm.supabase.co/auth/v1/callback` |
+
+Shema ide na bazu ovako:
+
+```bash
+supabase link --project-ref wlninanpqzgrjymohcsm
+supabase db push --remote
+supabase migration list --remote
+```
+
+---
+
+## Baza i sigurnost
+
+Šest tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `connections`. Sve imaju uključen RLS i grant samo za `authenticated`.
+
+Pravila, ukratko:
+
+- Vidiš svoj red. Tuđi red vidiš samo ako te ta osoba odobrila u `connections`.
+- Pišeš isključivo svoj red. Nijedna politika ne dopušta upis u tuđe ime.
+- Jedan dan hrane, treninga ili check-ina ide kroz `gurni_dan` RPC, sve u jednoj transakciji, pa nema pola zapisa.
+- `gurni_dan` provjerava raspon svakog broja prije upisa. Težina, ponavljanja, makro, sve ima granicu.
+- Slike su u bucketu `checkini`, putanja je `<user_id>/...`, vlasnik piše i čita, povezana osoba čita.
+
+Funkcije u shemi: `novi_profil`, `dotakni`, `povezan`, `nadji_kod`, `odobri_vezu`, `gurni_dan`.
 
 ---
 
@@ -106,7 +180,7 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 | Mentzer Heavy Duty | 3 | prsa+leđa, noge, ramena+ruke | 0, sve do otkaza, 1 serija |
 | Vlastiti | koliko hoćeš | slažeš sam | biraš |
 
-Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored.
+Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 37 vježbi dolazi s opisom i slikom izvođenja iz `data/exercises.json`.
 
 ---
 
@@ -165,18 +239,25 @@ npm run typecheck
 npm run dev
 ```
 
+Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon ključ iz Supabase dashboarda (Project Settings > API). `.env.local` je ignoriran, u repo ne ide.
+
 Živo: https://forma-five-beryl.vercel.app
 
 Što se može kliknuti:
 
 - `/` Danas: obujam treninga, težina i kalorije za današnji dan.
 - `/treniraj` Trening: dan iz programa, vježbe sa slikama izvođenja, unos kg i ponavljanja po seriji, obujam se zbraja.
+- `/treniraj/vlastiti` Vlastiti program: slažeš dane i vježbe sam.
 - `/kalendar` Kalendar: mjesec s oznakama za trening, check-in i hranu, detalj po danu.
 - `/checkin` Check-in: težina, struk, ruka, noga i tri slike (prednja, strana, otraga).
-- `/hrana` Hrana: obroci i zbroj prema cilju iz motora.
+- `/hrana` Hrana: pretraga 7.748 namirnica, barkod, obroci i zbroj prema cilju iz motora.
+- `/profil` Profil: brojevi, režim, trening dana i ciljevi.
+- `/nalog` Račun: prijava, prijenos lokalnog zapisa na račun, kod za vezu.
+- `/ljudi` Ljudi: zahtjev po kodu, odobravanje, popis veza.
+- `/u/[id]` Tuđi profil: ono što je ta osoba odobrila.
 - `/login` Google prijava.
 
-Zapis se drži u pregledu na uređaju (`localStorage`), a Google prijava ga kasnije veže na račun.
+Zapis se drži u pregledu na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`.
 
 `npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
 
@@ -214,7 +295,13 @@ forma/
 │  ├─ progression.ts    dvostruka progresija, RIR, deload
 │  ├─ metrics.ts        težina, readiness, adherencija
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
-├─ test/                87 testova
+├─ src/db/schema.ts     Drizzle shema, ista kao migracija
+├─ app/                 ekrani i rute
+├─ lib/                 store, sync, actions, Supabase klijenti
+├─ supabase/migrations/ SQL koji ide na bazu
+├─ data/exercises.json  37 vježbi s opisom
+├─ test/                91 test
+├─ features/            Gherkin scenariji
 ├─ docs/
 │  ├─ design-rules.md   pravila koja se provjeravaju prije svakog UI PR-a
 │  └─ images/           hero i figure
@@ -245,11 +332,17 @@ npm run design:check
 - [x] Šest šablona treninga i vlastiti raspored
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
 - [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
-- [ ] Baza namirnica iz USDA
-- [ ] Supabase projekt i prve tablice
-- [ ] Onboarding profila, unos hrane, trening, izvještaj
-- [ ] Sinkronizacija s Google Health za Fitbit Air
-- [ ] Tjedni i mjesečni izvještaj kao PDF
+- [x] Baza namirnica iz USDA i pretraga po barkodu
+- [x] Supabase projekt, šest tablica, RLS, RPC po danu
+- [x] Prijava, sinkronizacija zapisa, slike u storage
+- [x] Veze između ljudi s odobrenjem
+- [x] Trening, hrana, check-in, kalendar, vlastiti program
+- [ ] Fitbit Air preko Google Health API-ja
+- [ ] Tjedni i mjesečni izvještaj, PDF iz repoa
+- [ ] Onboarding za novi račun u tri koraka
+- [ ] Puni offline rad, sve iz reda čekanja bez mreže
+
+Otvoreno, da se ne zaboravi: Google provider i Exposed schemas se postavljaju ručno po projektu, u dashboardu. Kad se doda novi Supabase projekt, četiri polja iz tablice gore su obavezna, inače prijava i REST ne rade.
 
 ---
 

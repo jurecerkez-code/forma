@@ -4,7 +4,8 @@ import { supabaseServer } from '@/lib/supabase/server';
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const kod = url.searchParams.get('code');
-  const dalje = url.searchParams.get('dalje') ?? '/nalog';
+  const trazeno = url.searchParams.get('dalje') ?? '/nalog';
+  const dalje = trazeno.startsWith('/') && !trazeno.startsWith('//') ? trazeno : '/nalog';
 
   if (!kod) return NextResponse.redirect(new URL('/login', url.origin));
 

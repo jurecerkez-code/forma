@@ -265,110 +265,9 @@ export async function gurniDan(vrsta: 'checkin' | 'log' | 'hrana', datum: string
     return { greska: 'Zapis nije citljiv.' };
   }
 
-  if (vrsta === 'checkin') {
-    const c = l as { kg?: string; struk?: string; ruka?: string; noga?: string; foto?: string[] };
-    const { data, error } = await sb
-      .from('checkins')
-      .upsert(
-        {
-          user_id: ja.user.id,
-          date: datum,
-          weight_kg: broj(c.kg),
-          waist_cm: broj(c.struk),
-          arm_cm: broj(c.ruka),
-          thigh_cm: broj(c.noga),
-          photos: c.foto ?? [],
-        },
-        { onConflict: 'user_id,date' },
-      )
-      .select('updated_at')
-      .maybeSingle();
-    if (error) return { greska: error.message };
-    return { ok: true, ts: data?.updated_at ?? new Date().toISOString() };
-  }
-
-  if (vrsta === 'hrana') {
-    const obroci = l as { ime: string; kcal: number; p: number; u: number; m: number }[];
-    await sb.from('meals').delete().eq('user_id', ja.user.id).eq('date', datum);
-    if (obroci.length) {
-      const { error } = await sb.from('meals').insert(
-        obroci.map((o) => ({
-          user_id: ja.user.id,
-          date: datum,
-          name: o.ime,
-          kcal: o.kcal,
-          protein_g: o.p,
-          carbs_g: o.u,
-          fat_g: o.m,
-        })),
-      );
-      if (error) return { greska: error.message };
-    }
-    return { ok: true, ts: new Date().toISOString() };
-  }
-
-  const dani = l as Record<string, Record<string, { kg: string; reps: string; gotov: boolean }[]>>;
-  const kljucevi = Object.keys(dani);
-
-  const { data: postojece } = await sb
-    .from('sessions')
-    .select('id,day_key')
-    .eq('user_id', ja.user.id)
-    .eq('date', datum);
-  const viska = (postojece ?? []).filter((s) => !kljucevi.includes(s.day_key));
-  if (viska.length) {
-    await sb.from('sessions').delete().in(
-      'id',
-      viska.map((s) => s.id),
-    );
-  }
-
-  for (const [kljuc, vjezbe] of Object.entries(dani)) {
-    const [program, ...ostatak] = kljuc.split(':');
-    const day_key = ostatak.join(':') || kljuc;
-
-    let obujam = 0;
-    let serija = 0;
-    const redovi: { exercise: string; set_no: number; kg: number | null; reps: number | null }[] = [];
-    for (const [vjezba, setovi] of Object.entries(vjezbe)) {
-      setovi.forEach((s, i) => {
-        if (!s?.gotov) return;
-        const kg = broj(s.kg);
-        const reps = broj(s.reps);
-        obujam += (kg ?? 0) * (reps ?? 0);
-        serija += 1;
-        redovi.push({ exercise: vjezba, set_no: i + 1, kg, reps });
-      });
-    }
-
-    if (serija === 0) {
-      const stara = (postojece ?? []).find((s) => s.day_key === kljuc || s.day_key === day_key);
-      if (stara) await sb.from('sessions').delete().eq('id', stara.id);
-      continue;
-    }
-
-    const { data: sesija, error } = await sb
-      .from('sessions')
-      .upsert(
-        {
-          user_id: ja.user.id,
-          date: datum,
-          program: program || 'ppl',
-          day_key: kljuc,
-          volume_kg: Math.round(obujam),
-          sets: serija,
-        },
-        { onConflict: 'user_id,date,day_key' },
-      )
-      .select('id')
-      .maybeSingle();
-    if (error) return { greska: error.message };
-    if (!sesija) continue;
-    await sb.from('sets').delete().eq('session_id', sesija.id);
-    await sb.from('sets').insert(redovi.map((r) => ({ ...r, session_id: sesija.id })));
-  }
-
-  return { ok: true, ts: new Date().toISOString() };
+  const { data, error } = await sb.rpc('gurni_dan', { p_vrsta: vrsta, p_datum: datum, p_podaci: l });
+  if (error) return { greska: error.message };
+  return { ok: true, ts: data as string };
 }
 
 export async function posaljiSliku(datum: string, mjesto: number, slika: string) {
@@ -379,8 +278,11 @@ export async function posaljiSliku(datum: string, mjesto: number, slika: string)
   const base64 = slika.split(',')[1] ?? '';
   const bajtovi = Buffer.from(base64, 'base64');
   if (bajtovi.length > 5 * 1024 * 1024) return { greska: 'Slika je prevelika.' };
+  if (bajtovi.length < 1024) return { greska: 'Slika je prazna.' };
 
-  const putanja = `${ja.user.id}/${datum}-${mjesto}.jpg`;
+  const mjestoSigurno = Math.max(0, Math.min(5, Math.trunc(mjesto)));
+  const datumSiguran = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : new Date().toISOString().slice(0, 10);
+  const putanja = `${ja.user.id}/${datumSiguran}-${mjestoSigurno}.jpg`;
   const { error } = await sb.storage.from('checkini').upload(putanja, bajtovi, {
     contentType: 'image/jpeg',
     upsert: true,

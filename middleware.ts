@@ -65,5 +65,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*'],
+  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc'],
 };

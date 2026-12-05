@@ -1,22 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
 import { citaj, danas, pisi, zbrojiHranu, type Hrana, type Obrok } from '@/lib/store';
 import { SASTOJCI, type Sastojak } from '@/lib/sastojci';
+import { posalji, useSinkronizacija } from '@/lib/sync';
+import { bezKvakica, traziUSDA, type Namirnica } from '@/lib/trazi';
 import { targetsForDay } from '@/src/domain/regimes';
 
 const demo = { sex: 'male', age: 28, heightCm: 180, weightKg: 80, activity: 'moderate' };
 const cilj = targetsForDay(demo as never, 'cut', 4, 'training');
-
-const bezKvakica = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/č/g, 'c')
-    .replace(/ć/g, 'c')
-    .replace(/ž/g, 'z')
-    .replace(/š/g, 's')
-    .replace(/đ/g, 'd');
 
 const PRAZNO: Obrok = { ime: '', kcal: 0, p: 0, u: 0, m: 0 };
 
@@ -28,24 +21,60 @@ export default function HranaStranica() {
   const [grama, setGrama] = useState('100');
   const [rucno, setRucno] = useState(false);
   const [novi, setNovi] = useState<Obrok>(PRAZNO);
+  const [usda, setUsda] = useState<Namirnica[]>([]);
+  const [barkod, setBarkod] = useState('');
+  const [poruka, setPoruka] = useState<string | null>(null);
+
+  async function osigurajBazu() {
+    if (usda.length) return;
+    const m = await import('@/lib/namirnice.json');
+    setUsda(((m as { default?: Namirnica[] }).default ?? (m as unknown as Namirnica[])) as Namirnica[]);
+  }
+
+  async function poBarkodu(kod = barkod) {
+    const c = kod.replace(/\D/g, '');
+    if (c.length < 6) return;
+    setPoruka('Tražim...');
+    try {
+      const r = await fetch(`/api/namirnica/${c}`);
+      const d = await r.json();
+      if (!r.ok) {
+        setPoruka(d.greska ?? 'Nema tog proizvoda.');
+        return;
+      }
+      setIzabran({ ime: d.ime, kcal: d.kcal, p: d.p, u: d.u, m: d.m } as Sastojak);
+      setPoruka(`${d.ime} · ${d.kcal} kcal /100 g`);
+    } catch {
+      setPoruka('Nema mreže.');
+    }
+  }
+
+  const ucitaj = useCallback(() => setSve(citaj<Hrana>('hrana')), []);
 
   useEffect(() => {
-    setSve(citaj<Hrana>('hrana'));
-  }, []);
+    ucitaj();
+  }, [ucitaj]);
+
+  useSinkronizacija(ucitaj);
 
   const obroci = sve[datum] ?? [];
   const zbroj = useMemo(() => zbrojiHranu(obroci), [obroci]);
 
   const rezultati = useMemo(() => {
     const t = bezKvakica(trazi.trim());
-    if (t.length < 2) return [];
-    return SASTOJCI.filter((s) => bezKvakica(s.ime).includes(t)).slice(0, 6);
-  }, [trazi]);
+    if (t.length < 2) return [] as Sastojak[];
+    const hrvatski = SASTOJCI.filter((s) => bezKvakica(s.ime).includes(t)).slice(0, 4);
+    const izBaze = traziUSDA(usda, trazi, 6)
+      .filter((n) => !hrvatski.some((h) => bezKvakica(h.ime) === bezKvakica(n.i)))
+      .map((n) => ({ ime: n.i, kcal: n.k, p: n.p, u: n.u, m: n.m }) as Sastojak);
+    return [...hrvatski, ...izBaze].slice(0, 8);
+  }, [trazi, usda]);
 
   function dodajObrok(o: Obrok) {
     const sljedece = { ...sve, [datum]: [...obroci, o] };
     setSve(sljedece);
     pisi('hrana', sljedece);
+    posalji('hrana', datum, sljedece[datum]);
   }
 
   function dodajIzabran() {
@@ -74,6 +103,23 @@ export default function HranaStranica() {
     const sljedece = { ...sve, [datum]: obroci.filter((_, j) => j !== i) };
     setSve(sljedece);
     pisi('hrana', sljedece);
+    posalji('hrana', datum, sljedece[datum]);
+  }
+
+  function kopirajJucer() {
+    const d = new Date(`${datum}T12:00:00`);
+    d.setDate(d.getDate() - 1);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const iz = sve[k] ?? [];
+    if (!iz.length) {
+      setPoruka('Jučer nema zapisa.');
+      return;
+    }
+    const sljedece = { ...sve, [datum]: iz };
+    setSve(sljedece);
+    pisi('hrana', sljedece);
+    posalji('hrana', datum, iz);
+    setPoruka('Kopirano s jučerašnjeg dana.');
   }
 
   const red = (label: string, gotovo: number, ciljano: number, jedinica = 'g') => {
@@ -124,10 +170,27 @@ export default function HranaStranica() {
           onChange={(e) => {
             setTrazi(e.target.value);
             setIzabran(null);
+            void osigurajBazu();
           }}
+          onFocus={() => void osigurajBazu()}
           placeholder="Traži namirnicu, npr. piletina"
           className="w-full rounded-sm border border-line bg-transparent px-3 py-3 outline-none"
         />
+
+        <div className="mt-2 flex items-baseline gap-2">
+          <input
+            value={barkod}
+            onChange={(e) => setBarkod(e.target.value)}
+            inputMode="numeric"
+            placeholder="barkod s pakiranja"
+            className="min-w-0 flex-1 border-b border-line bg-transparent py-2 text-sm outline-none"
+          />
+          <button onClick={() => void poBarkodu()} className="whitespace-nowrap text-sm text-muted underline">
+            Traži po barkodu
+          </button>
+        </div>
+
+        {poruka ? <p className="mt-2 text-xs text-muted">{poruka}</p> : null}
 
         {rezultati.length ? (
           <ul className="mt-2 border-t border-line">
@@ -172,9 +235,14 @@ export default function HranaStranica() {
         ) : null}
       </div>
 
-      <button onClick={() => setRucno(!rucno)} className="mt-6 self-start text-sm text-muted underline">
-        {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
-      </button>
+      <div className="mt-6 flex items-baseline gap-5">
+        <button onClick={() => setRucno(!rucno)} className="self-start text-sm text-muted underline">
+          {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
+        </button>
+        <button onClick={kopirajJucer} className="self-start text-sm text-muted underline">
+          Kopiraj jučerašnji
+        </button>
+      </div>
 
       {rucno ? (
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-6">

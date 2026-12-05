@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Nav } from '@/lib/Nav';
 import { citaj, danas, pisi, smanjiSliku, type Checkin, type Checkini } from '@/lib/store';
+import { posalji, useSinkronizacija } from '@/lib/sync';
+import { posaljiSliku, potpisiSlike } from '@/lib/actions';
 
 const POLJA: { kljuc: keyof Checkin; label: string; jedinica: string }[] = [
   { kljuc: 'kg', label: 'Težina', jedinica: 'kg' },
@@ -18,41 +20,71 @@ export default function CheckinStranica() {
   const [checkini, setCheckini] = useState<Checkini>({});
   const [polja, setPolja] = useState<Record<string, string>>({});
   const [foto, setFoto] = useState<string[]>([]);
+  const [linkovi, setLinkovi] = useState<Record<string, string>>({});
   const [radi, setRadi] = useState(false);
+  const [poruka, setPoruka] = useState<string | null>(null);
   const kamera = useRef<(HTMLInputElement | null)[]>([]);
   const galerija = useRef<(HTMLInputElement | null)[]>([]);
 
-  useEffect(() => {
+  const ucitaj = useCallback(() => {
     const svi = citaj<Checkini>('checkin');
     setCheckini(svi);
-    const d = svi[danas()];
-    if (d) {
-      setPolja({ kg: d.kg ?? '', struk: d.struk ?? '', ruka: d.ruka ?? '', noga: d.noga ?? '' });
-      setFoto(d.foto ?? []);
-    }
-  }, []);
+    const d = svi[datum];
+    setPolja({ kg: d?.kg ?? '', struk: d?.struk ?? '', ruka: d?.ruka ?? '', noga: d?.noga ?? '' });
+    setFoto(d?.foto ?? []);
+  }, [datum]);
+
+  useEffect(() => {
+    ucitaj();
+  }, [ucitaj]);
+
+  useSinkronizacija(ucitaj);
+
+  useEffect(() => {
+    const putanje = foto.filter((f) => f && !f.startsWith('data:'));
+    if (!putanje.length) return;
+    void potpisiSlike(putanje).then((m) => setLinkovi((staro) => ({ ...staro, ...m })));
+  }, [foto]);
 
   async function slika(i: number, file?: File) {
     if (!file) return;
     setRadi(true);
+    setPoruka(null);
     const mala = await smanjiSliku(file);
     const nova = [...foto];
     nova[i] = mala;
     setFoto(nova);
+    setLinkovi((staro) => ({ ...staro, [mala]: mala }));
+
+    if (localStorage.getItem('forma:racun') === '1') {
+      const r = await posaljiSliku(datum, i, mala);
+      if (r && 'putanja' in r && r.putanja) {
+        const s = [...foto];
+        s[i] = r.putanja;
+        setFoto(s);
+        setPoruka('Slika je na računu.');
+      } else {
+        setPoruka('Slika ostaje na uređaju dok ne bude mreže.');
+      }
+    }
     setRadi(false);
   }
 
   function spremi() {
     const svi = { ...checkini };
-    const postojeci = svi[datum] ?? {};
-    svi[datum] = { ...postojeci, ...polja, foto };
+    const zapis = { ...(svi[datum] ?? {}), ...polja, foto };
+    svi[datum] = zapis;
     setCheckini(svi);
     pisi('checkin', svi);
+    posalji('checkin', datum, zapis);
+    setPoruka('Spremljeno.');
   }
 
   const povijest = Object.entries(checkini)
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .slice(0, 8);
+
+  const izvor = (f: string) => (f.startsWith('data:') ? f : linkovi[f]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
@@ -93,8 +125,8 @@ export default function CheckinStranica() {
         {FOTKE.map((naziv, i) => (
           <div key={naziv} className="flex flex-col gap-1">
             <div className="relative aspect-3/4 overflow-hidden rounded-sm border border-line bg-card">
-              {foto[i] ? (
-                <img src={foto[i]} alt={naziv} className="h-full w-full object-cover" />
+              {foto[i] && izvor(foto[i]) ? (
+                <img src={izvor(foto[i])} alt={naziv} className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full items-center justify-center text-xs text-muted">{naziv}</span>
               )}
@@ -147,6 +179,8 @@ export default function CheckinStranica() {
         {radi ? 'Spremam sliku...' : 'Spremi check-in'}
       </button>
 
+      {poruka ? <p className="mt-2 text-sm text-muted">{poruka}</p> : null}
+
       <section className="mt-10 border-t border-line pt-6">
         <h2 className="text-sm text-muted">Povijest</h2>
         <table className="mt-3 w-full text-sm">
@@ -162,7 +196,11 @@ export default function CheckinStranica() {
           <tbody>
             {povijest.map(([d, c]) => (
               <tr key={d} className="border-t border-line">
-                <td className="py-2">{d}</td>
+                <td className="py-2">
+                  <button onClick={() => setDatum(d)} className="underline">
+                    {d}
+                  </button>
+                </td>
                 <td className="py-2 text-right">{c.kg || '-'}</td>
                 <td className="py-2 text-right">{c.struk || '-'}</td>
                 <td className="py-2 text-right">{c.ruka || '-'}</td>

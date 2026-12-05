@@ -1,9 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExerciseMedia } from '@/lib/exercises';
 import { Nav } from '@/lib/Nav';
 import { obujam, type Log as StoreLog } from '@/lib/store';
+import { posalji, useSinkronizacija } from '@/lib/sync';
+import { rekord, sazetak, zadnji } from '@/lib/povijest';
+import { vlastitiProgram } from '@/lib/vlastiti';
 
 export type Vjezba = {
   name: string;
@@ -37,19 +40,27 @@ function citaj(): Log {
   }
 }
 
-export function Sesija({ programi }: { programi: Program[] }) {
-  const [programId, setProgramId] = useState(programi[0].id);
-  const [danKey, setDanKey] = useState(programi[0].days[0].key);
+export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
+  const [custom, setCustom] = useState<Program | null>(null);
+  const programi = useMemo(
+    () => [...ugradjeni.filter((p) => p.id !== 'custom'), custom].filter(Boolean) as Program[],
+    [ugradjeni, custom],
+  );
+
+  const [programId, setProgramId] = useState(programi[0]?.id ?? 'ppl');
+  const [danKey, setDanKey] = useState(programi[0]?.days[0]?.key ?? 'push');
   const [log, setLog] = useState<Log>({});
   const [otvorena, setOtvorena] = useState<string | null>(null);
   const datum = useMemo(danas, []);
+  const kasnije = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const program = programi.find((p) => p.id === programId) ?? programi[0];
-  const dan = program.days.find((d) => d.key === danKey) ?? program.days[0];
-  const kljuc = `${program.id}:${dan.key}`;
+  const ucitaj = useCallback(() => {
+    setLog(citaj());
+    setCustom(vlastitiProgram());
+  }, []);
 
   useEffect(() => {
-    setLog(citaj());
+    ucitaj();
     const p = localStorage.getItem('forma:program');
     const d = localStorage.getItem('forma:dan');
     const izabran = programi.find((x) => x.id === p);
@@ -58,11 +69,19 @@ export function Sesija({ programi }: { programi: Program[] }) {
       if (d && izabran.days.some((x) => x.key === d)) setDanKey(d);
       else setDanKey(izabran.days[0].key);
     }
-  }, [programi]);
+  }, [programi, ucitaj]);
+
+  useSinkronizacija(ucitaj);
+
+  const program = programi.find((p) => p.id === programId) ?? programi[0];
+  const dan = program.days.find((d) => d.key === danKey) ?? program.days[0];
+  const kljuc = `${program.id}:${dan.key}`;
 
   function spremi(novi: Log) {
     setLog(novi);
     localStorage.setItem(KLJUC, JSON.stringify(novi));
+    if (kasnije.current) clearTimeout(kasnije.current);
+    kasnije.current = setTimeout(() => posalji('log', datum, novi[datum] ?? {}), 900);
   }
 
   function setovi(v: Vjezba): SetLog[] {
@@ -80,7 +99,6 @@ export function Sesija({ programi }: { programi: Program[] }) {
 
   const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
   const gotovo = dan.exercises.reduce((n, v) => n + setovi(v).filter((s) => s.gotov).length, 0);
-
   const vol = useMemo(() => obujam(log as StoreLog, datum), [log, datum]);
 
   return (
@@ -114,7 +132,12 @@ export function Sesija({ programi }: { programi: Program[] }) {
         ))}
       </div>
 
-      <p className="mt-3 text-sm text-muted">{program.summary}</p>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <p className="text-sm text-muted">{program.summary}</p>
+        <a href="/treniraj/vlastiti" className="whitespace-nowrap text-sm text-muted underline">
+          Uredi vlastiti
+        </a>
+      </div>
 
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
         {program.days.map((d) => (
@@ -151,6 +174,8 @@ export function Sesija({ programi }: { programi: Program[] }) {
           const otv = otvorena === v.name;
           const lista = setovi(v);
           const zavrseno = lista.filter((s) => s.gotov).length;
+          const prije = zadnji(log as StoreLog, v.name, datum);
+          const pr = rekord(log as StoreLog, v.name);
 
           return (
             <li key={v.name} className="border-b border-line">
@@ -173,6 +198,10 @@ export function Sesija({ programi }: { programi: Program[] }) {
                   <span className="block truncate text-base font-medium">{v.name}</span>
                   <span className="mt-0.5 block text-sm text-muted">
                     {v.sets} serije · {v.repsMin}-{v.repsMax} ponavljanja · {v.muscle}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-muted">
+                    {prije ? `zadnji put ${prije.datum}: ${sazetak(prije)}` : 'prvi put'}
+                    {pr ? ` · rekord ${pr.kg} kg x ${pr.reps}` : ''}
                   </span>
                 </span>
                 <span className="text-sm text-muted">
@@ -215,7 +244,7 @@ export function Sesija({ programi }: { programi: Program[] }) {
                               inputMode="decimal"
                               value={s.kg}
                               onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
-                              placeholder="0"
+                              placeholder={prije?.setovi[i]?.kg || '0'}
                               className="w-20 border-b border-line bg-transparent py-1 text-base outline-none"
                             />
                           </td>
@@ -224,7 +253,7 @@ export function Sesija({ programi }: { programi: Program[] }) {
                               inputMode="numeric"
                               value={s.reps}
                               onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
-                              placeholder={`${v.repsMin}-${v.repsMax}`}
+                              placeholder={prije?.setovi[i]?.reps || `${v.repsMin}-${v.repsMax}`}
                               className="w-24 border-b border-line bg-transparent py-1 text-base outline-none"
                             />
                           </td>
@@ -253,8 +282,7 @@ export function Sesija({ programi }: { programi: Program[] }) {
       </ol>
 
       <footer className="mt-auto pt-10 text-xs text-muted">
-        Danas: <span className="text-ink">{vol.kg} kg</span> obujma, {vol.serija} serija. Podaci se spremaju na ovom
-        uređaju; prijava ih čuva na računu.
+        Danas: <span className="text-ink">{vol.kg} kg</span> obujma, {vol.serija} serija.
       </footer>
     </main>
   );

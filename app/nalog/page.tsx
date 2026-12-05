@@ -12,6 +12,9 @@ export const dynamic = 'force-dynamic';
 const datum = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleString('hr-HR', { dateStyle: 'short', timeStyle: 'short' }) : null;
 
+const datumDana = (v: string | null | undefined) =>
+  v ? new Date(v).toLocaleDateString('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+
 export default async function Nalog() {
   const user = await currentUser();
   if (!user) return null;
@@ -27,7 +30,11 @@ export default async function Nalog() {
     supabase.rpc('api_kljucevi_lista'),
   ]);
 
-  const veza = (stanje ?? null) as { zadnji_sync: string | null; zadnja_greska: string | null } | null;
+  const veza = (stanje ?? null) as {
+    zadnji_sync: string | null;
+    zadnja_greska: string | null;
+    osvjezi_istjece: string | null;
+  } | null;
   const lista = (kljucevi ?? []) as {
     id: string;
     naziv: string;
@@ -38,6 +45,9 @@ export default async function Nalog() {
   }[];
 
   const ime = profil?.name ?? user.email?.split('@')[0] ?? 'ti';
+  const osvjeziUskoro = veza?.osvjezi_istjece
+    ? Date.parse(veza.osvjezi_istjece) - Date.now() < 3 * 86_400_000
+    : false;
 
   const pocetno: Profil = {
     ime: profil?.name ?? '',
@@ -75,6 +85,12 @@ export default async function Nalog() {
               Povezano. San, HRV, puls u miru, koraci, kalorije, kardio zone i treninzi dolaze sami.
             </p>
             <p className="mt-1 text-sm text-muted">Zadnje povlačenje: {datum(veza.zadnji_sync) ?? 'još nije bilo'}</p>
+            {veza.osvjezi_istjece ? (
+              <p className="mt-1 text-sm text-muted">Veza vrijedi do {datumDana(veza.osvjezi_istjece)}</p>
+            ) : null}
+            {osvjeziUskoro ? (
+              <p className="mt-1 text-sm">Obnovi vezu prije isteka, Google u testnom načinu daje 7 dana.</p>
+            ) : null}
             {veza.zadnja_greska ? <p className="mt-1 text-sm">Greška: {veza.zadnja_greska}</p> : null}
             <div className="mt-4 flex gap-4 text-sm">
               <form action={sinhronizuj}>

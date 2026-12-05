@@ -67,6 +67,47 @@ export default async function Kardio() {
     poDanu.set(t.datum, d);
   }
 
+  const dani = [...poDanu.entries()];
+  const novi = dani.slice(0, 14);
+  const stariji = dani.slice(14);
+
+  const danBlok = ([datum, lista]: [string, Trening[]]) => (
+    <section key={datum}>
+      <h2 className="border-t border-line pt-4 text-sm font-medium">{danFormat.format(new Date(`${datum}T12:00:00`))}</h2>
+      <ul className="mt-3 flex flex-col divide-y divide-line/70">
+        {lista.map((t) => {
+          const z = zona(t);
+          const ukupno = ukupnoSekundi(z);
+          return (
+            <li key={t.id} className="py-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-base font-medium">{t.naziv ?? t.tip ?? 'Trening'}</p>
+                <span className="text-sm text-muted">
+                  {vrijeme.format(new Date(t.pocetak))}, {formatTrajanje(t.trajanje_s ?? 0)}
+                </span>
+              </div>
+
+              <div className="mt-2 flex h-2 w-full overflow-hidden rounded-sm bg-line/50">
+                {udjeli(z)
+                  .filter((zona2) => zona2.udio > 0)
+                  .map((zona2) => (
+                    <div key={zona2.kljuc} className={BOJA_ZONE[zona2.kljuc]} style={{ width: `${zona2.udio * 100}%` }} />
+                  ))}
+              </div>
+
+              <p className="mt-2 text-sm text-muted">
+                {t.puls_prosj ? `${t.puls_prosj} otkucaja u minuti` : 'bez pulsa'}
+                {t.kcal ? `, ${broj.format(t.kcal)} kcal` : ''}
+                {t.dist_m ? `, ${(t.dist_m / 1000).toFixed(2)} km` : ''}
+                {ukupno > 0 ? `, ${aktivneZoneMinute(z)} aktivnih zona minuta` : ''}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-10 sm:px-8 sm:py-14">
       <Nav />
@@ -106,44 +147,16 @@ export default async function Kardio() {
             </div>
           </dl>
 
-          <div className="mt-10 flex flex-col gap-8">
-            {[...poDanu.entries()].map(([datum, lista]) => (
-              <section key={datum}>
-                <h2 className="border-t border-line pt-4 text-sm font-medium">{danFormat.format(new Date(`${datum}T12:00:00`))}</h2>
-                <ul className="mt-3 flex flex-col divide-y divide-line/70">
-                  {lista.map((t) => {
-                    const z = zona(t);
-                    const ukupno = ukupnoSekundi(z);
-                    return (
-                      <li key={t.id} className="py-4">
-                        <div className="flex items-baseline justify-between gap-4">
-                          <p className="text-base font-medium">{t.naziv ?? t.tip ?? 'Trening'}</p>
-                          <span className="text-sm text-muted">
-                            {vrijeme.format(new Date(t.pocetak))}, {formatTrajanje(t.trajanje_s ?? 0)}
-                          </span>
-                        </div>
+          <div className="mt-10 flex flex-col gap-8">{novi.map(danBlok)}</div>
 
-                        <div className="mt-2 flex h-2 w-full overflow-hidden rounded-sm bg-line/50">
-                          {udjeli(z)
-                            .filter((zona2) => zona2.udio > 0)
-                            .map((zona2) => (
-                              <div key={zona2.kljuc} className={BOJA_ZONE[zona2.kljuc]} style={{ width: `${zona2.udio * 100}%` }} />
-                            ))}
-                        </div>
-
-                        <p className="mt-2 text-sm text-muted">
-                          {t.puls_prosj ? `${t.puls_prosj} otkucaja u minuti` : 'bez pulsa'}
-                          {t.kcal ? `, ${broj.format(t.kcal)} kcal` : ''}
-                          {t.dist_m ? `, ${(t.dist_m / 1000).toFixed(2)} km` : ''}
-                          {ukupno > 0 ? `, ${aktivneZoneMinute(z)} aktivnih zona minuta` : ''}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
+          {stariji.length ? (
+            <details className="mt-8 border-t border-line pt-2">
+              <summary className="cursor-pointer py-2 text-sm text-muted">
+                Prikaži starije treninge ({stariji.length})
+              </summary>
+              <div className="mt-4 flex flex-col gap-8">{stariji.map(danBlok)}</div>
+            </details>
+          ) : null}
 
           <footer className="mt-12 border-t border-line pt-4 text-xs text-muted">
             Zone su Fitbitove: ispod zone, sagorijevanje, kardio i vrh. Aktivna zona minuta nosi dvostruko u kardiju i

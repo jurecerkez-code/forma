@@ -47,11 +47,43 @@ export type TreningRed = {
   setovi: SetRed[];
 };
 
+/** Jedna Fitbit sesija iz forma.uredaji_treninzi, kako je vraca RPC api_podaci. */
+export type KardioRed = {
+  pocetak: string;
+  kraj: string;
+  tip: string | null;
+  naziv: string | null;
+  trajanje_min: number | null;
+  kcal: number | null;
+  dist_m: number | null;
+  koraci: number | null;
+  puls_prosj: number | null;
+  min_lako: number | null;
+  min_umereno: number | null;
+  min_jako: number | null;
+  min_vrh: number | null;
+};
+
+/** Jedan dan s uredaja: koraci, san, HRV, zone i SpO2. */
 export type AktivnostRed = {
   datum: string;
   koraci: number | null;
   aktivne_kcal: number | null;
+  dist_m: number | null;
+  ukupno_kcal: number | null;
   tezina_kg: number | null;
+  san_min: number | null;
+  san_duboki_min: number | null;
+  san_rem_min: number | null;
+  san_budan_min: number | null;
+  puls_odmor: number | null;
+  hrv_ms: number | null;
+  azm_min: number | null;
+  zona_sagor_min: number | null;
+  zona_kardio_min: number | null;
+  zona_vrh_min: number | null;
+  spo2_pct: number | null;
+  disanje_bpm: number | null;
 };
 
 export type Podaci = {
@@ -62,6 +94,7 @@ export type Podaci = {
   obroci: ObrokRed[];
   treninzi: TreningRed[];
   aktivnost: AktivnostRed[];
+  kardio: KardioRed[];
 };
 
 export function tokenIz(zahtjev: Request): string | null {
@@ -70,11 +103,26 @@ export function tokenIz(zahtjev: Request): string | null {
   return m ? m[1] : null;
 }
 
+const niz = <T>(v: T[] | null | undefined): T[] => (Array.isArray(v) ? v : []);
+
+/** RPC u teoriji vraca sve, ali klijent ne smije puknuti ako polje izostane. */
+function normaliziraj(p: Podaci): Podaci {
+  return {
+    ...p,
+    checkins: niz(p.checkins),
+    obroci: niz(p.obroci),
+    treninzi: niz(p.treninzi),
+    aktivnost: niz(p.aktivnost),
+    kardio: niz(p.kardio),
+  };
+}
+
 export async function ucitaj(token: string, dana: number): Promise<Podaci | null> {
   const sb = createClient(url, key, { db: { schema: 'forma' }, auth: { persistSession: false } });
   const { data, error } = await sb.rpc('api_podaci', { token, dana });
   if (error) throw new Error(error.message);
-  return (data as Podaci | null) ?? null;
+  if (!data) return null;
+  return normaliziraj(data as Podaci);
 }
 
 const ZAGLAVLJA = {
@@ -106,7 +154,7 @@ export async function sTokenom(
   obradi: (p: Podaci) => unknown,
 ): Promise<Response> {
   const token = tokenIz(zahtjev);
-  if (!token) return greska('Nedostaje kljuc. Posalji zaglavlje Authorization: Bearer <kljuc>.', 401);
+  if (!token) return greska('Nedostaje kljuc. Posalji zaglavlje Authorization: Bearer ***', 401);
 
   let podaci: Podaci | null;
   try {
@@ -117,4 +165,60 @@ export async function sTokenom(
   if (!podaci) return greska('Kljuc nije valjan ili je opozvan.', 401);
 
   return odgovor(obradi(podaci));
+}
+
+const broj = (v: unknown): number => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Datum sesije: dan kad je pocela, a ako pocetka nema, dan kad je zavrsila. */
+export function datumKardio(k: KardioRed): string {
+  if (typeof k.pocetak === 'string' && k.pocetak.length >= 10) return k.pocetak.slice(0, 10);
+  if (typeof k.kraj === 'string' && k.kraj.length >= 10) return k.kraj.slice(0, 10);
+  return '';
+}
+
+export type Dan = {
+  datum: string;
+  obroci: ObrokRed[];
+  zbroj: { kcal: number; protein_g: number; ugljik_g: number; masti_g: number };
+  treninzi: TreningRed[];
+  checkin: CheckinRed | null;
+  kardio: KardioRed[];
+  aktivnost: AktivnostRed | null;
+};
+
+/** Jedan dan iz istih podataka za REST i MCP, da se dva izlaza ne razidu. */
+export function sloziDan(p: Podaci, datum: string): Dan {
+  const obroci = (p.obroci ?? []).filter((o) => o.datum === datum);
+  const treninzi = (p.treninzi ?? []).filter((t) => t.datum === datum);
+  const checkin = (p.checkins ?? []).find((c) => c.datum === datum) ?? null;
+  const kardio = (p.kardio ?? []).filter((k) => datumKardio(k) === datum);
+  const aktivnost = (p.aktivnost ?? []).find((a) => a.datum === datum) ?? null;
+
+  const zbroj = obroci.reduce(
+    (s, o) => ({
+      kcal: s.kcal + broj(o.kcal),
+      protein_g: s.protein_g + broj(o.protein_g),
+      ugljik_g: s.ugljik_g + broj(o.ugljik_g),
+      masti_g: s.masti_g + broj(o.masti_g),
+    }),
+    { kcal: 0, protein_g: 0, ugljik_g: 0, masti_g: 0 },
+  );
+
+  return {
+    datum,
+    obroci,
+    zbroj: {
+      kcal: Math.round(zbroj.kcal),
+      protein_g: Math.round(zbroj.protein_g),
+      ugljik_g: Math.round(zbroj.ugljik_g),
+      masti_g: Math.round(zbroj.masti_g),
+    },
+    treninzi,
+    checkin,
+    kardio,
+    aktivnost,
+  };
 }

@@ -18,7 +18,7 @@ const VEZE = [
 export function Nav() {
   const put = usePathname();
   const { ceka, racun } = useStanjeSinkronizacije();
-  const stanje = ceka > 0 ? `ceka mrezu (${ceka})` : racun ? 'na racunu' : 'samo ovaj uredaj';
+  const stanje = ceka > 0 ? `čeka mrežu (${ceka})` : racun ? 'na računu' : 'samo ovaj uređaj';
   const [mail, setMail] = useState<string | null>(null);
   const [spreman, setSpreman] = useState(false);
 
@@ -47,7 +47,7 @@ export function Nav() {
           {stanje}
         </span>
       </div>
-      <nav className="flex gap-4 overflow-x-auto text-sm">
+      <nav className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
         {VEZE.map((v) => (
           <a
             key={v.href}

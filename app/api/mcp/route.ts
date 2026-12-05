@@ -1,4 +1,4 @@
-import { danaIz, tokenIz, ucitaj, type Podaci } from '@/lib/api/podaci';
+import { danaIz, tokenIz, sloziDan, ucitaj, type Podaci } from '@/lib/api/podaci';
 import { sastaviSazetak } from '@/lib/api/sazetak';
 
 export const runtime = 'nodejs';
@@ -29,7 +29,9 @@ const ALATI: Alat[] = [
   },
   {
     name: 'forma_dan',
-    description: 'Jedan dan do detalja: obroci, zbroj kalorija i makra, treninzi sa svim serijama, mjerenje.',
+    description:
+      'Jedan dan do detalja: obroci, zbroj kalorija i makra, treninzi sa svim serijama, mjerenje, ' +
+      'Fitbit kardio sesije i san, HRV, zone i SpO2 tog dana.',
     inputSchema: {
       type: 'object',
       properties: { datum: { type: 'string', description: 'YYYY-MM-DD. Pad: danas.' } },
@@ -53,7 +55,22 @@ const ALATI: Alat[] = [
   },
   {
     name: 'forma_aktivnost',
-    description: 'Koraci, aktivne kalorije i tezina po danu iz Google Healtha (Fitbit).',
+    description:
+      'Koraci, aktivne i ukupne kalorije, prijeđena udaljenost, san, HRV, puls u miru, SpO2, disanje ' +
+      'i zone po danu iz Google Healtha (Fitbit).',
+    inputSchema: { type: 'object', properties: { dana: DANA }, additionalProperties: false },
+  },
+  {
+    name: 'forma_oporavak',
+    description:
+      'San, HRV, puls u miru, SpO2 i izračunata spremnost po danu. Prosjeci i osnova HRV-a za cijelo razdoblje.',
+    inputSchema: { type: 'object', properties: { dana: DANA }, additionalProperties: false },
+  },
+  {
+    name: 'forma_kardio',
+    description:
+      'Fitbit sesije: trajanje, kalorije, puls i minute po zonama, s prosjekom po tipu treninga, ' +
+      'najdužom i zadnjom sesijom.',
     inputSchema: { type: 'object', properties: { dana: DANA }, additionalProperties: false },
   },
   {
@@ -94,30 +111,7 @@ function odgovorAlata(ime: string, args: Record<string, unknown>, p: Podaci) {
       const datum = typeof args?.datum === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(args.datum)
         ? args.datum
         : new Date().toISOString().slice(0, 10);
-      const obroci = p.obroci.filter((o) => o.datum === datum);
-      const treninzi = p.treninzi.filter((t) => t.datum === datum);
-      const checkin = p.checkins.find((c) => c.datum === datum) ?? null;
-      const zbroj = obroci.reduce(
-        (s, o) => ({
-          kcal: s.kcal + o.kcal,
-          protein_g: s.protein_g + o.protein_g,
-          ugljik_g: s.ugljik_g + o.ugljik_g,
-          masti_g: s.masti_g + o.masti_g,
-        }),
-        { kcal: 0, protein_g: 0, ugljik_g: 0, masti_g: 0 },
-      );
-      return tekst({
-        datum,
-        obroci,
-        zbroj: {
-          kcal: Math.round(zbroj.kcal),
-          protein_g: Math.round(zbroj.protein_g),
-          ugljik_g: Math.round(zbroj.ugljik_g),
-          masti_g: Math.round(zbroj.masti_g),
-        },
-        treninzi,
-        checkin,
-      });
+      return tekst(sloziDan(p, datum));
     }
     case 'forma_treninzi':
       return tekst({ od: p.od, do: p.do, treninzi: p.treninzi });
@@ -127,6 +121,32 @@ function odgovorAlata(ime: string, args: Record<string, unknown>, p: Podaci) {
       return tekst({ od: p.od, do: p.do, checkins: p.checkins });
     case 'forma_aktivnost':
       return tekst({ od: p.od, do: p.do, aktivnost: p.aktivnost });
+    case 'forma_oporavak': {
+      const s = sastaviSazetak(p);
+      const dani = (p.aktivnost ?? [])
+        .filter((a) => [a.san_min, a.hrv_ms, a.puls_odmor, a.spo2_pct, a.disanje_bpm].some((v) => v != null))
+        .map((a) => {
+          const san = a.san_min ?? 0;
+          const budan = a.san_budan_min ?? 0;
+          return {
+            datum: a.datum,
+            san_min: a.san_min,
+            san_duboki_min: a.san_duboki_min,
+            san_rem_min: a.san_rem_min,
+            san_budan_min: a.san_budan_min,
+            efikasnost_san_pct: san > 0 ? Math.round((san / (san + budan)) * 1000) / 10 : null,
+            puls_odmor: a.puls_odmor,
+            hrv_ms: a.hrv_ms,
+            spo2_pct: a.spo2_pct,
+            disanje_bpm: a.disanje_bpm,
+          };
+        });
+      return tekst({ od: p.od, do: p.do, oporavak: s.oporavak, dani });
+    }
+    case 'forma_kardio': {
+      const s = sastaviSazetak(p);
+      return tekst({ od: p.od, do: p.do, sazetak: s.kardio, sesije: p.kardio ?? [] });
+    }
     case 'forma_profil': {
       const s = sastaviSazetak(p);
       return tekst({ profil: s.profil, ciljevi: s.ciljevi });
@@ -159,6 +179,9 @@ export async function POST(zahtjev: Request) {
         serverInfo: { name: 'forma', version: '1.0.0' },
         instructions:
           'Forma je dnevnik hrane, treninga i mjerenja. Vrati stvarne brojeve iz alata, ne izmisljaj ih. ' +
+          'Fitbit podaci s uredaja su u forma_aktivnost (koraci, san, HRV, zone, SpO2), forma_oporavak ' +
+          '(san, HRV, puls u miru, spremnost) i forma_kardio (sesije treninga po zonama); forma_dan ih ' +
+          'vraca za trazeni dan. ' +
           'Ako alat vrati prazno, reci da za to razdoblje nema zapisa.',
       },
     });

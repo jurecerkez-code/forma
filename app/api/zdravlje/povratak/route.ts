@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { identitet, podrazumijevaniPovratak, razmijeniKod } from '@/lib/health';
-import { sinhroniziraj } from '@/lib/health-sync';
+import { sinhroniziraj, istjeceOsvjezavanja } from '@/lib/health-sync';
 import { supabaseServer } from '@/lib/supabase/server';
 import { provjeriState } from '@/lib/zdravlje-state';
 
@@ -31,6 +31,7 @@ export async function GET(zahtjev: Request) {
       p_osvjezi: tokeni.refresh_token ?? null,
       p_istjece: new Date(Date.now() + tokeni.expires_in * 1000).toISOString(),
       p_opseg: tokeni.scope ?? null,
+      p_osvjezi_istjece: istjeceOsvjezavanja(tokeni.refresh_token_expires_in),
     });
     if (error) throw new Error(error.message);
 

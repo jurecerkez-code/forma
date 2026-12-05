@@ -142,11 +142,11 @@ export function spremnost(dani: DanOporavka[], datum: string): Spremnost {
 /** Jedna recenica koja kaze sto je odnijelo ocjenu, s brojem iz podataka. */
 export function preporuka(s: Spremnost): string {
   const najslabiji = [...s.dijelovi].sort((a, b) => a.vrijednost - b.vrijednost)[0];
-  if (!najslabiji) return 'Nema podataka s uredaja za ovaj dan.';
+  if (!najslabiji) return 'Nema podataka s uređaja za ovaj dan.';
   if (najslabiji.vrijednost > 0.85) {
     return s.razina === 'spremno'
-      ? 'San, HRV i puls su na razini osnove, mozes ici na tezak trening.'
-      : 'Podaci su dobri, ali ih je premalo za jacu ocjenu.';
+      ? 'San, HRV i puls su na razini osnove, možeš ići na težak trening.'
+      : 'Podaci su dobri, ali ih je premalo za jaču ocjenu.';
   }
 
   if (najslabiji.kljuc === 'san' && s.sanMin !== null) {
@@ -162,7 +162,7 @@ export function preporuka(s: Spremnost): string {
     return `Puls u miru je ${s.puls} prema osnovi od ${Math.round(s.pulsOsnova)}.`;
   }
   if (najslabiji.kljuc === 'opterecenje' && s.opterecenje !== null) {
-    return `Zadnjih 7 dana teret je ${Math.round(s.opterecenje * 100)}% prosjeka mjeseca, vise nego sto si navikao.`;
+    return `Zadnjih 7 dana teret je ${Math.round(s.opterecenje * 100)}% prosjeka mjeseca, više nego što si navikao.`;
   }
   return 'Ocjena je izvedena iz dostupnih podataka.';
 }

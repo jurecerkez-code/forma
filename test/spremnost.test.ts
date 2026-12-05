@@ -53,6 +53,25 @@ describe('spremnost', () => {
     expect(s.dijelovi).toHaveLength(4);
   });
 
+  it('preporuka za spreman dan nosi hrvatske dijakritike', () => {
+    const dani = bazniDani();
+    dani.push({
+      datum: '2026-11-29',
+      san_min: 480,
+      san_duboki_min: 100,
+      san_rem_min: 90,
+      san_budan_min: 20,
+      hrv_ms: 47,
+      puls_odmor: 52,
+      aktivne_kcal: 520,
+    });
+    const s = spremnost(dani, '2026-11-29');
+    const recenica = preporuka(s);
+    expect(s.razina).toBe('spremno');
+    expect(recenica).toContain('možeš ići na težak trening');
+    expect(recenica).not.toMatch(/mozes|tezak/);
+  });
+
   it('kratak san i HRV pod osnovom ruse ocjenu i prica kaze zasto', () => {
     const dani = bazniDani();
     dani.push({

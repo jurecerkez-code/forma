@@ -25,16 +25,32 @@ export function adresaPristanka(state: string, povratak: string) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${p.toString()}`;
 }
 
-type Tokeni = {
+export type Tokeni = {
   access_token: string;
   refresh_token?: string;
   expires_in: number;
   scope?: string;
   token_type: string;
+  /** Koliko sekundi vrijedi refresh token; Google ga salje u testnom nacinu, inace izostane. */
+  refresh_token_expires_in?: number;
 };
 
+const TIMEOUT_MS = 20_000;
+const PONOVI_MS = 700;
+
+/** Googleov poziv s tvrdim rokom i jednim ponovnim pokusajem na 429 ili 5xx. */
+async function googleFetch(url: string, init: RequestInit) {
+  const posalji = () => fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  let r = await posalji();
+  if (r.status === 429 || r.status >= 500) {
+    await new Promise((cekaj) => setTimeout(cekaj, PONOVI_MS));
+    r = await posalji();
+  }
+  return r;
+}
+
 export async function razmijeniKod(kod: string, povratak: string): Promise<Tokeni> {
-  const r = await fetch('https://oauth2.googleapis.com/token', {
+  const r = await googleFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -52,7 +68,7 @@ export async function razmijeniKod(kod: string, povratak: string): Promise<Token
 }
 
 export async function osvjeziToken(osvjezi: string): Promise<Tokeni> {
-  const r = await fetch('https://oauth2.googleapis.com/token', {
+  const r = await googleFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -69,7 +85,7 @@ export async function osvjeziToken(osvjezi: string): Promise<Tokeni> {
 }
 
 async function dohvati(pristup: string, put: string, init?: RequestInit) {
-  const r = await fetch(`${API}${put}`, {
+  const r = await googleFetch(`${API}${put}`, {
     ...init,
     headers: {
       authorization: `Bearer ${pristup}`,
@@ -80,7 +96,12 @@ async function dohvati(pristup: string, put: string, init?: RequestInit) {
     cache: 'no-store',
   });
   const tekst = await r.text();
-  const d = tekst ? JSON.parse(tekst) : {};
+  let d: any = {};
+  try {
+    d = tekst ? JSON.parse(tekst) : {};
+  } catch {
+    d = {};
+  }
   if (!r.ok) {
     const poruka = d?.error?.message ?? `Google Health vratio ${r.status}.`;
     throw new Error(poruka);
@@ -132,17 +153,65 @@ async function dnevni(pristup: string, tip: string, od: string, do_: string) {
   return (d.rollupDataPoints ?? []) as Record<string, unknown>[];
 }
 
-const danIz = (tocka: Record<string, unknown>) => {
+/** Kalendarski dan iz civilStartTime tocke dnevnog rollupa. */
+export function danIzTocke(tocka: Record<string, unknown>): string | null {
   const c = tocka.civilStartTime as { date?: { year: number; month: number; day: number } } | undefined;
   if (!c?.date) return null;
   const { year, month, day } = c.date;
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-};
+}
 
-const broj = (v: unknown) => {
-  const n = typeof v === 'string' ? Number(v) : v;
+/** Broj iz Googleovog stringa ("1515") ili broja; sve sto nije broj daje undefined. */
+export function broj(v: unknown): number | undefined {
+  const n = typeof v === 'string' ? (v.trim() === '' ? Number.NaN : Number(v)) : v;
   return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
-};
+}
+
+/**
+ * Redak dnevnog rollupa pretvori u Formin redak aktivnosti.
+ * Vraca null kad tocka nema datum ili tip nije podrzan.
+ */
+export function danIzRollupa(tip: string, tocka: Record<string, unknown>): Dan | null {
+  const datum = danIzTocke(tocka);
+  if (!datum) return null;
+
+  const d: Dan = { datum };
+  switch (tip) {
+    case 'steps': {
+      const s = tocka.steps as { countSum?: unknown; count_sum?: unknown } | undefined;
+      const v = broj(s?.countSum ?? s?.count_sum);
+      if (v !== undefined) d.koraci = Math.round(v);
+      break;
+    }
+    case 'active-energy-burned': {
+      const e = tocka.activeEnergyBurned as Record<string, unknown> | undefined;
+      const v = broj(e?.kcalSum ?? e?.kcal_sum ?? e?.caloriesSum ?? e?.calories_sum);
+      if (v !== undefined) d.aktivne_kcal = Math.round(v);
+      break;
+    }
+    case 'weight': {
+      const w = tocka.weight as Record<string, unknown> | undefined;
+      const v = broj(w?.weightAvg ?? w?.weight_avg ?? w?.weightLast ?? w?.weight_last ?? w?.kgAvg);
+      if (v !== undefined) d.tezina_kg = Math.round(v * 10) / 10;
+      break;
+    }
+    case 'distance': {
+      const s = tocka.distance as { millimetersSum?: unknown } | undefined;
+      const v = broj(s?.millimetersSum);
+      if (v !== undefined) d.dist_m = Math.round(v / 1000);
+      break;
+    }
+    case 'total-calories': {
+      const s = tocka.totalCalories as { kcalSum?: unknown } | undefined;
+      const v = broj(s?.kcalSum);
+      if (v !== undefined) d.ukupno_kcal = Math.round(v);
+      break;
+    }
+    default:
+      return null;
+  }
+  return d;
+}
 
 /** Dnevni koraci, aktivne kalorije i tezina za razdoblje. */
 export async function dnevniPodaci(pristup: string, od: string, do_: string): Promise<Dan[]> {
@@ -153,41 +222,12 @@ export async function dnevniPodaci(pristup: string, od: string, do_: string): Pr
     return d;
   };
 
-  const koraci = await dnevni(pristup, 'steps', od, do_).catch(() => []);
-  for (const t of koraci) {
-    const datum = danIz(t);
-    const v = broj((t.steps as { countSum?: number } | undefined)?.countSum ?? (t.steps as { count_sum?: number } | undefined)?.count_sum);
-    if (datum && v !== undefined) uzmi(datum).koraci = Math.round(v);
-  }
-
-  const energija = await dnevni(pristup, 'active-energy-burned', od, do_).catch(() => []);
-  for (const t of energija) {
-    const datum = danIz(t);
-    const e = t.activeEnergyBurned as Record<string, number> | undefined;
-    const v = broj(e?.kcalSum ?? e?.kcal_sum ?? e?.caloriesSum ?? e?.calories_sum);
-    if (datum && v !== undefined) uzmi(datum).aktivne_kcal = Math.round(v);
-  }
-
-  const tezina = await dnevni(pristup, 'weight', od, do_).catch(() => []);
-  for (const t of tezina) {
-    const datum = danIz(t);
-    const w = t.weight as Record<string, number> | undefined;
-    const v = broj(w?.weightAvg ?? w?.weight_avg ?? w?.weightLast ?? w?.weight_last ?? w?.kgAvg);
-    if (datum && v !== undefined) uzmi(datum).tezina_kg = Math.round(v * 10) / 10;
-  }
-
-  const udaljenost = await dnevni(pristup, 'distance', od, do_).catch(() => []);
-  for (const t of udaljenost) {
-    const datum = danIz(t);
-    const v = broj((t.distance as { millimetersSum?: unknown } | undefined)?.millimetersSum);
-    if (datum && v !== undefined) uzmi(datum).dist_m = Math.round(v / 1000);
-  }
-
-  const ukupno = await dnevni(pristup, 'total-calories', od, do_).catch(() => []);
-  for (const t of ukupno) {
-    const datum = danIz(t);
-    const v = broj((t.totalCalories as { kcalSum?: unknown } | undefined)?.kcalSum);
-    if (datum && v !== undefined) uzmi(datum).ukupno_kcal = Math.round(v);
+  for (const tip of ['steps', 'active-energy-burned', 'weight', 'distance', 'total-calories']) {
+    const tocke = await dnevni(pristup, tip, od, do_).catch(() => []);
+    for (const t of tocke) {
+      const red = danIzRollupa(tip, t);
+      if (red) Object.assign(uzmi(red.datum), red);
+    }
   }
 
   const sutra = new Date(Date.parse(`${do_}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
@@ -268,7 +308,7 @@ function lokalniDatum(fizicko: unknown, pomak: unknown) {
   return d.toISOString().slice(0, 10);
 }
 
-type Sesija = {
+export type Sesija = {
   interval?: { startTime?: string; endTime?: string; endUtcOffset?: string };
   stages?: { startTime?: string; endTime?: string; type?: string }[];
   summary?: {
@@ -280,6 +320,34 @@ type Sesija = {
   metadata?: { mainSleep?: boolean };
 };
 
+/** Minute jedne faze sna; faze bez pocetka i kraja ne ulaze u zbroj. */
+export function minuteFaze(stages: Sesija['stages'], tip: string): number {
+  return (stages ?? [])
+    .filter((x) => x.type === tip)
+    .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
+}
+
+/** Sesija sna u Formin redak; san_min je sazetak, faze dolaze iz odsjeka ili sazetka. */
+export function sanIzSesije(s: Sesija | undefined): Dan | null {
+  if (!s?.interval) return null;
+  const datum = lokalniDatum(s.interval.endTime, s.interval.endUtcOffset);
+  if (!datum) return null;
+
+  const san = Math.round(Number(s.summary?.minutesAsleep ?? 0));
+  if (!san) return null;
+
+  const izSazetka = (tip: string) =>
+    Math.round(Number((s.summary?.stagesSummary ?? []).find((x) => x.type === tip)?.minutes ?? 0));
+
+  return {
+    datum,
+    san_min: san,
+    san_duboki_min: minuteFaze(s.stages, 'DEEP') || izSazetka('DEEP') || undefined,
+    san_rem_min: minuteFaze(s.stages, 'REM') || izSazetka('REM') || undefined,
+    san_budan_min: minuteFaze(s.stages, 'AWAKE') || izSazetka('AWAKE') || undefined,
+  };
+}
+
 /** Nocni san po danu, iz uskladenih sesija (reconcile). */
 export async function dnevniSan(pristup: string, od: string, do_: string): Promise<Dan[]> {
   const filter = `sleep.interval.civil_end_time >= "${od}" AND sleep.interval.civil_end_time < "${do_}"`;
@@ -288,41 +356,13 @@ export async function dnevniSan(pristup: string, od: string, do_: string): Promi
 
   for (const t of tocke) {
     const s = t.sleep as Sesija | undefined;
-    if (!s?.interval) continue;
-    const datum = lokalniDatum(s.interval.endTime, s.interval.endUtcOffset);
-    if (!datum) continue;
-
-    const san = Math.round(Number(s.summary?.minutesAsleep ?? 0));
-    if (!san) continue;
-
-    const duboki = (s.stages ?? [])
-      .filter((x) => x.type === 'DEEP')
-      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
-    const rem = (s.stages ?? [])
-      .filter((x) => x.type === 'REM')
-      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
-    const budan = (s.stages ?? [])
-      .filter((x) => x.type === 'AWAKE')
-      .reduce((z, x) => z + minuta(x.startTime, x.endTime), 0);
-
-    // Google salje i sazetak po fazama; koristi se kad sesije nemaju pocetke i krajeve.
-    const izSazetka = (tip: string) =>
-      Math.round(
-        Number((s.summary?.stagesSummary ?? []).find((x) => x.type === tip)?.minutes ?? 0),
-      );
-
-    const red: Dan = {
-      datum,
-      san_min: san,
-      san_duboki_min: duboki || izSazetka('DEEP') || undefined,
-      san_rem_min: rem || izSazetka('REM') || undefined,
-      san_budan_min: budan || izSazetka('AWAKE') || undefined,
-    };
+    const red = sanIzSesije(s);
+    if (!red) continue;
 
     // Glavni san nosi noc; ako ga Google ne oznaci, uzima se najdulja sesija dana.
-    const glavni = s.metadata?.mainSleep === true;
-    const prije = najbolja.get(datum);
-    if (!prije || glavni || (prije.san_min ?? 0) < san) najbolja.set(datum, red);
+    const glavni = s?.metadata?.mainSleep === true;
+    const prije = najbolja.get(red.datum);
+    if (!prije || glavni || (prije.san_min ?? 0) < (red.san_min ?? 0)) najbolja.set(red.datum, red);
   }
 
   return [...najbolja.values()];
@@ -467,7 +507,7 @@ export type Trening = {
   izvor?: string;
 };
 
-type SiroviTrening = {
+export type SiroviTrening = {
   exercise?: {
     interval?: { startTime?: string; endTime?: string; startUtcOffset?: string };
     exerciseType?: string;
@@ -489,6 +529,41 @@ type SiroviTrening = {
   dataSource?: { platform?: string };
 };
 
+/** Jedna Googleova exercise tocka u Formin redak uredaji_treninzi; null kad nema intervala. */
+export function treningIzTocke(sirovi: { name?: string } & SiroviTrening): Trening | null {
+  const e = sirovi.exercise;
+  const interval = e?.interval;
+  if (!e || !interval?.startTime || !interval?.endTime) return null;
+  const datum = lokalniDatum(interval.startTime, interval.startUtcOffset);
+  if (!datum) return null;
+
+  const m = e.metricsSummary;
+  const zone = m?.heartRateZoneDurations;
+  const distMm = broj(m?.distanceMillimeters);
+  const kcal = broj(m?.caloriesKcal);
+  const koraci = broj(m?.steps);
+  const puls = broj(m?.averageHeartRateBeatsPerMinute);
+
+  return {
+    vanjski_id: sirovi.name ?? `${interval.startTime}-${e.exerciseType ?? 'trening'}`,
+    datum,
+    pocetak: interval.startTime,
+    kraj: interval.endTime,
+    tip: e.exerciseType,
+    naziv: e.displayName,
+    trajanje_s: sekunde(e.activeDuration) || minuta(interval.startTime, interval.endTime) * 60,
+    kcal: kcal !== undefined ? Math.round(kcal) : undefined,
+    dist_m: distMm !== undefined ? Math.round(distMm / 1000) || undefined : undefined,
+    koraci: koraci !== undefined ? Math.round(koraci) : undefined,
+    puls_prosj: puls !== undefined ? Math.round(puls) : undefined,
+    zona_lako_s: sekunde(zone?.lightTime),
+    zona_umereno_s: sekunde(zone?.moderateTime),
+    zona_jako_s: sekunde(zone?.vigorousTime),
+    zona_vrh_s: sekunde(zone?.peakTime),
+    izvor: sirovi.dataSource?.platform ?? 'GOOGLE',
+  };
+}
+
 /** Uredajevi treninzi sa zonama, iz Google Healtha. */
 export async function uredajiTreninzi(pristup: string, od: string, do_: string): Promise<Trening[]> {
   const tocke = await popis(
@@ -500,36 +575,8 @@ export async function uredajiTreninzi(pristup: string, od: string, do_: string):
 
   const rez: Trening[] = [];
   for (const sirovi of tocke as unknown as ({ name?: string } & SiroviTrening)[]) {
-    const e = sirovi.exercise;
-    const interval = e?.interval;
-    if (!e || !interval?.startTime || !interval?.endTime) continue;
-    const datum = lokalniDatum(interval.startTime, interval.startUtcOffset);
-    if (!datum) continue;
-
-    const m = e.metricsSummary;
-    const zone = m?.heartRateZoneDurations;
-    const distMm = broj(m?.distanceMillimeters);
-
-    rez.push({
-      vanjski_id: sirovi.name ?? `${interval.startTime}-${e.exerciseType ?? 'trening'}`,
-      datum,
-      pocetak: interval.startTime,
-      kraj: interval.endTime,
-      tip: e.exerciseType,
-      naziv: e.displayName,
-      trajanje_s: sekunde(e.activeDuration) || minuta(interval.startTime, interval.endTime) * 60,
-      kcal: broj(m?.caloriesKcal) !== undefined ? Math.round(broj(m?.caloriesKcal) as number) : undefined,
-      dist_m: distMm !== undefined ? Math.round(distMm / 1000) || undefined : undefined,
-      koraci: broj(m?.steps) !== undefined ? Math.round(broj(m?.steps) as number) : undefined,
-      puls_prosj: broj(m?.averageHeartRateBeatsPerMinute) !== undefined
-        ? Math.round(broj(m?.averageHeartRateBeatsPerMinute) as number)
-        : undefined,
-      zona_lako_s: sekunde(zone?.lightTime),
-      zona_umereno_s: sekunde(zone?.moderateTime),
-      zona_jako_s: sekunde(zone?.vigorousTime),
-      zona_vrh_s: sekunde(zone?.peakTime),
-      izvor: sirovi.dataSource?.platform ?? 'GOOGLE',
-    });
+    const trening = treningIzTocke(sirovi);
+    if (trening) rez.push(trening);
   }
 
   return rez.sort((a, b) => a.pocetak.localeCompare(b.pocetak));

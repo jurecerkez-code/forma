@@ -137,6 +137,41 @@ const RAZINA: Record<string, string> = {
   odmori: 'Dan za odmor',
 };
 
+type StanjeVeze = {
+  povezano?: boolean;
+  zadnji_sync: string | null;
+  zadnja_greska: string | null;
+  osvjezi_istjece: string | null;
+};
+
+const SAT = 3_600_000;
+const TRI_DANA = 3 * 86_400_000;
+
+/** Kratko upozorenje kad podaci mogu biti zastarjeli ili veza istjece. */
+function upozorenjeVeze(veza: StanjeVeze | null): string | null {
+  if (!veza?.povezano) return null;
+  const sada = Date.now();
+
+  if (veza.zadnja_greska) {
+    const greska = veza.zadnja_greska.replace(/[.\s]+$/, '');
+    return `Zadnje povlačenje nije uspjelo: ${greska}`;
+  }
+
+  if (veza.zadnji_sync && sada - Date.parse(veza.zadnji_sync) > 36 * SAT) {
+    return 'Podaci nisu povučeni više od 36 sati, prikaz može biti zastario';
+  }
+
+  if (veza.osvjezi_istjece) {
+    const doIsteka = Date.parse(veza.osvjezi_istjece) - sada;
+    if (doIsteka < TRI_DANA) {
+      const dana = Math.max(0, Math.ceil(doIsteka / 86_400_000));
+      return dana > 0 ? `Veza s Googleom istječe za ${dana} dana` : 'Veza s Googleom je istekla';
+    }
+  }
+
+  return null;
+}
+
 type UredajTrening = {
   id: string;
   datum: string;
@@ -160,13 +195,13 @@ export default async function Danas() {
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const [{ data: profil }, { data: veza }] = await Promise.all([
+  const [{ data: profil }, { data: stanje }] = await Promise.all([
     supabase
       .from('profiles')
       .select('sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
       .eq('id', user.id)
       .maybeSingle(),
-    supabase.from('veze').select('zadnji_sync, zadnja_greska').maybeSingle(),
+    supabase.rpc('veza_stanje'),
   ]);
 
   const od = new Date(Date.now() - 34 * 86_400_000).toISOString().slice(0, 10);
@@ -254,7 +289,9 @@ export default async function Danas() {
     vrh: zadnji?.zona_vrh_s ?? 0,
   };
 
-  const povezano = !!veza;
+  const veza = (stanje ?? null) as StanjeVeze | null;
+  const povezano = veza?.povezano === true;
+  const upozorenje = upozorenjeVeze(veza);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-10 sm:px-8 sm:py-14">
@@ -264,6 +301,18 @@ export default async function Danas() {
         <h1 className="text-3xl font-semibold tracking-tight">Danas</h1>
         <span className="text-sm text-muted">{datumDan.format(new Date(dan?.datum ?? danas))}</span>
       </header>
+
+      {upozorenje ? (
+        <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
+          {upozorenje}.{' '}
+          <a
+            href="/nalog"
+            className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
+          >
+            Nalog
+          </a>
+        </p>
+      ) : null}
 
       {!povezano ? (
         <section className="mt-10 border-t border-line pt-7">

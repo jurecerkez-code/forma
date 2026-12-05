@@ -1,18 +1,76 @@
-import type { Podaci, ProfilRed } from '@/lib/api/podaci';
-import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '@/src/domain/tdee';
-import { REGIMES, targetsForDay, type RegimeId } from '@/src/domain/regimes';
+import type { AktivnostRed, KardioRed, Podaci, ProfilRed } from './podaci.js';
+import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '../../src/domain/tdee.js';
+import { REGIMES, targetsForDay, type RegimeId } from '../../src/domain/regimes.js';
 
 const zaokruzi = (n: number, dec = 0) => {
   const f = 10 ** dec;
   return Math.round(n * f) / f;
 };
 
-const broj = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const broj = (v: unknown) => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Broj iz baze, ili null kad ga nema. Nula je valjan podatak (npr. duboki san). */
+const iznos = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Za san, HRV i puls nula znaci da podatka nema, ne da je izmjeren. */
+const ima = (v: unknown): v is number => iznos(v) !== null && (v as number) > 0;
+const imaIliNula = (v: unknown): v is number => iznos(v) !== null;
+
+const zbrojNiza = (v: number[]) => v.reduce((s, x) => s + x, 0);
+
+const prosjek = (v: number[]): number | null => (v.length ? zbrojNiza(v) / v.length : null);
+
+const medijan = (v: number[]): number | null => {
+  if (!v.length) return null;
+  const s = [...v].sort((a, b) => a - b);
+  const pola = Math.floor(s.length / 2);
+  return s.length % 2 ? s[pola] : (s[pola - 1] + s[pola]) / 2;
+};
+
+const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+
+/** Osnova: medijan prve polovice razdoblja, da kasniji dani ne pomaknu prag. */
+function osnovaPrvePolovice(vrijednosti: number[]): number | null {
+  if (!vrijednosti.length) return null;
+  const pola = Math.max(1, Math.ceil(vrijednosti.length / 2));
+  return medijan(vrijednosti.slice(0, pola));
+}
 
 function e1rm(kg: number, reps: number) {
   if (kg <= 0 || reps <= 0) return 0;
   return Math.round(kg * (1 + reps / 30));
 }
+
+export type Oporavak = {
+  dana_s_podacima: number;
+  prosjek_san_min: number | null;
+  prosjek_duboki_min: number | null;
+  prosjek_rem_min: number | null;
+  efikasnost_san_pct: number | null;
+  prosjek_hrv_ms: number | null;
+  osnova_hrv_ms: number | null;
+  prosjek_puls_odmor: number | null;
+  prosjek_spo2_pct: number | null;
+  prosjek_disanje_bpm: number | null;
+  spremnost: number | null;
+};
+
+export type KardioSazetak = {
+  broj: number;
+  ukupno_min: number;
+  ukupno_kcal: number;
+  min_po_zonama: { lako: number; umereno: number; jako: number; vrh: number };
+  azm_min_prosjek: number | null;
+  po_tipu: { tip: string; broj: number; prosjek_min: number; prosjek_puls: number | null }[];
+  najduzi: { tip: string | null; naziv: string | null; min: number; kcal: number; datum: string } | null;
+  zadnji: { datum: string; tip: string | null; naziv: string | null; min: number; kcal: number } | null;
+};
 
 export type Sazetak = {
   razdoblje: { od: string; do: string; dana: number };
@@ -45,6 +103,8 @@ export type Sazetak = {
     prosjek_aktivnih_kcal: number;
     najvise_koraka: number;
   } | null;
+  oporavak: Oporavak;
+  kardio: KardioSazetak;
   tezina: {
     mjerenja: number;
     prva_kg: number;
@@ -70,9 +130,175 @@ function ciljeviZa(p: ProfilRed | null, tezina: number | null): Sazetak['ciljevi
   };
 }
 
+const SAN_CILJ_MIN = 480;
+
+/**
+ * Oporavak iz uredaja. Svaki prosjek gleda samo dane koji taj podatak imaju,
+ * pa kratak tjedan s tri nocna mjerenja ne postaje nula.
+ */
+export function sastaviOporavak(akt: AktivnostRed[]): Oporavak {
+  const dani = [...(akt ?? [])].sort((a, b) => a.datum.localeCompare(b.datum));
+
+  const san = dani.map((d) => d.san_min).filter(ima);
+  const duboki = dani.map((d) => d.san_duboki_min).filter(imaIliNula);
+  const rem = dani.map((d) => d.san_rem_min).filter(imaIliNula);
+  const hrv = dani.map((d) => d.hrv_ms).filter(ima);
+  const puls = dani.map((d) => d.puls_odmor).filter(ima);
+  const spo2 = dani.map((d) => d.spo2_pct).filter(ima);
+  const disanje = dani.map((d) => d.disanje_bpm).filter(ima);
+
+  // Efikasnost se gleda na zbroju, ne na prosjeku omjera: kratka noc ne nosi isto kao duga.
+  const sSan = dani.filter((d) => ima(d.san_min));
+  const sanUkupno = zbrojNiza(sSan.map((d) => broj(d.san_min)));
+  const budanUkupno = zbrojNiza(sSan.map((d) => broj(d.san_budan_min)));
+  const efikasnostPct = sanUkupno > 0 ? zaokruzi((sanUkupno / (sanUkupno + budanUkupno)) * 100, 1) : null;
+
+  const prosjekSan = prosjek(san);
+  const prosjekHrv = prosjek(hrv);
+  const osnovaHrv = osnovaPrvePolovice(hrv);
+  const prosjekPuls = prosjek(puls);
+  const osnovaPuls = osnovaPrvePolovice(puls);
+
+  // Isti stil kao src/domain/spremnost.ts: svaki dio 0..1, tezine se prenormiraju
+  // na dostupne dijelove, pa dan s pola podataka ne dobije umjetno nisku ocjenu.
+  const dijelovi: { vrijednost: number; tezina: number }[] = [];
+
+  if (prosjekSan !== null) {
+    const duljina = clamp(prosjekSan / SAN_CILJ_MIN);
+    const korekcija = efikasnostPct !== null ? 0.7 + 0.3 * clamp(efikasnostPct / 100) : 1;
+    dijelovi.push({ vrijednost: clamp(duljina * korekcija), tezina: 0.4 });
+  }
+  if (prosjekHrv !== null && osnovaHrv !== null && osnovaHrv > 0) {
+    const omjer = clamp(prosjekHrv / osnovaHrv, 0.7, 1.2);
+    dijelovi.push({ vrijednost: (omjer - 0.7) / 0.5, tezina: 0.35 });
+  }
+  if (prosjekPuls !== null && osnovaPuls !== null && prosjekPuls > 0) {
+    const omjer = clamp(osnovaPuls / prosjekPuls, 0.85, 1.15);
+    dijelovi.push({ vrijednost: (omjer - 0.85) / 0.3, tezina: 0.25 });
+  }
+
+  const tezina = zbrojNiza(dijelovi.map((d) => d.tezina));
+  const spremnost =
+    tezina > 0 ? Math.round(100 * clamp(zbrojNiza(dijelovi.map((d) => d.vrijednost * d.tezina)) / tezina)) : null;
+
+  const danaSPodacima = dani.filter(
+    (d) =>
+      iznos(d.san_min) !== null ||
+      iznos(d.hrv_ms) !== null ||
+      iznos(d.puls_odmor) !== null ||
+      iznos(d.spo2_pct) !== null ||
+      iznos(d.disanje_bpm) !== null,
+  ).length;
+
+  const prosjekDuboki = prosjek(duboki);
+  const prosjekRem = prosjek(rem);
+  const prosjekSpo2 = prosjek(spo2);
+  const prosjekDisanje = prosjek(disanje);
+
+  return {
+    dana_s_podacima: danaSPodacima,
+    prosjek_san_min: prosjekSan === null ? null : zaokruzi(prosjekSan),
+    prosjek_duboki_min: prosjekDuboki === null ? null : zaokruzi(prosjekDuboki),
+    prosjek_rem_min: prosjekRem === null ? null : zaokruzi(prosjekRem),
+    efikasnost_san_pct: efikasnostPct,
+    prosjek_hrv_ms: prosjekHrv === null ? null : zaokruzi(prosjekHrv, 1),
+    osnova_hrv_ms: osnovaHrv === null ? null : zaokruzi(osnovaHrv, 1),
+    prosjek_puls_odmor: prosjekPuls === null ? null : zaokruzi(prosjekPuls),
+    prosjek_spo2_pct: prosjekSpo2 === null ? null : zaokruzi(prosjekSpo2, 1),
+    prosjek_disanje_bpm: prosjekDisanje === null ? null : zaokruzi(prosjekDisanje, 1),
+    spremnost,
+  };
+}
+
+/** Kardio iz Fitbitovih sesija: zbrojevi po zonama, prosjeci po tipu, najduzi i zadnji. */
+export function sastaviKardio(kardio: KardioRed[], akt: AktivnostRed[]): KardioSazetak {
+  const sesije = kardio ?? [];
+  const zone = { lako: 0, umereno: 0, jako: 0, vrh: 0 };
+  const poTipu = new Map<string, { broj: number; min: number; puls: number[] }>();
+  let ukupnoMin = 0;
+  let ukupnoKcal = 0;
+  let najduzi: KardioRed | null = null;
+  let zadnji: KardioRed | null = null;
+
+  for (const k of sesije) {
+    const min = broj(k.trajanje_min);
+    const tip = (typeof k.tip === 'string' && k.tip.trim()) || 'nepoznato';
+
+    ukupnoMin += min;
+    ukupnoKcal += broj(k.kcal);
+    zone.lako += broj(k.min_lako);
+    zone.umereno += broj(k.min_umereno);
+    zone.jako += broj(k.min_jako);
+    zone.vrh += broj(k.min_vrh);
+
+    const red = poTipu.get(tip) ?? { broj: 0, min: 0, puls: [] };
+    red.broj += 1;
+    red.min += min;
+    if (ima(k.puls_prosj)) red.puls.push(Number(k.puls_prosj));
+    poTipu.set(tip, red);
+
+    if (!najduzi || min > broj(najduzi.trajanje_min)) najduzi = k;
+    if (!zadnji || String(k.pocetak ?? '') > String(zadnji.pocetak ?? '')) zadnji = k;
+  }
+
+  const datum = (k: KardioRed | null) =>
+    typeof k?.pocetak === 'string' && k.pocetak.length >= 10 ? k.pocetak.slice(0, 10) : '';
+
+  const azm = (akt ?? []).map((a) => a.azm_min).filter(imaIliNula);
+  const prosjekAzm = prosjek(azm);
+
+  return {
+    broj: sesije.length,
+    ukupno_min: zaokruzi(ukupnoMin, 1),
+    ukupno_kcal: zaokruzi(ukupnoKcal),
+    min_po_zonama: {
+      lako: zaokruzi(zone.lako, 1),
+      umereno: zaokruzi(zone.umereno, 1),
+      jako: zaokruzi(zone.jako, 1),
+      vrh: zaokruzi(zone.vrh, 1),
+    },
+    azm_min_prosjek: prosjekAzm === null ? null : zaokruzi(prosjekAzm),
+    po_tipu: [...poTipu.entries()]
+      .map(([tip, v]) => {
+        const p = prosjek(v.puls);
+        return {
+          tip,
+          broj: v.broj,
+          prosjek_min: zaokruzi(v.min / v.broj, 1),
+          prosjek_puls: p === null ? null : zaokruzi(p),
+        };
+      })
+      .sort((a, b) => b.broj - a.broj || a.tip.localeCompare(b.tip)),
+    najduzi:
+      najduzi === null
+        ? null
+        : {
+            tip: najduzi.tip,
+            naziv: najduzi.naziv,
+            min: zaokruzi(broj(najduzi.trajanje_min), 1),
+            kcal: zaokruzi(broj(najduzi.kcal)),
+            datum: datum(najduzi),
+          },
+    zadnji:
+      zadnji === null
+        ? null
+        : {
+            datum: datum(zadnji),
+            tip: zadnji.tip,
+            naziv: zadnji.naziv,
+            min: zaokruzi(broj(zadnji.trajanje_min), 1),
+            kcal: zaokruzi(broj(zadnji.kcal)),
+          },
+  };
+}
+
 export function sastaviSazetak(p: Podaci): Sazetak {
+  const obroci = p.obroci ?? [];
+  const treninzi = p.treninzi ?? [];
+  const checkins = p.checkins ?? [];
+
   const poDanu = new Map<string, { kcal: number; protein_g: number; ugljik_g: number; masti_g: number }>();
-  for (const o of p.obroci) {
+  for (const o of obroci) {
     const d = poDanu.get(o.datum) ?? { kcal: 0, protein_g: 0, ugljik_g: 0, masti_g: 0 };
     d.kcal += broj(o.kcal);
     d.protein_g += broj(o.protein_g);
@@ -89,7 +315,7 @@ export function sastaviSazetak(p: Podaci): Sazetak {
   sedamOd.setUTCDate(sedamOd.getUTCDate() - 6);
   const sedam = [...poDanu.entries()].filter(([d]) => Date.parse(d + 'T00:00:00Z') >= sedamOd.getTime());
 
-  const checkini = p.checkins.filter((c) => c.tezina_kg != null);
+  const checkini = checkins.filter((c) => c.tezina_kg != null);
   const prvi = checkini[0];
   const zadnji = checkini[checkini.length - 1];
   const tezinaZadnja = zadnji ? broj(zadnji.tezina_kg) : (p.profil?.tezina_kg ?? null);
@@ -105,10 +331,10 @@ export function sastaviSazetak(p: Podaci): Sazetak {
   const poProgramu = new Map<string, number>();
   const poVjezbi = new Map<string, { serija: number; najbolji_e1rm: number }>();
   let volumen = 0;
-  for (const t of p.treninzi) {
+  for (const t of treninzi) {
     volumen += broj(t.volumen_kg);
     poProgramu.set(t.program, (poProgramu.get(t.program) ?? 0) + 1);
-    for (const s of t.setovi) {
+    for (const s of t.setovi ?? []) {
       const red = poVjezbi.get(s.vjezba) ?? { serija: 0, najbolji_e1rm: 0 };
       red.serija += 1;
       red.najbolji_e1rm = Math.max(red.najbolji_e1rm, e1rm(broj(s.kg), broj(s.ponavljanja)));
@@ -149,10 +375,10 @@ export function sastaviSazetak(p: Podaci): Sazetak {
         treningCilj && daniS.length ? zaokruzi(podijeli(zbroj('protein_g')) - treningCilj.proteinG) : null,
     },
     treninzi: {
-      broj: p.treninzi.length,
+      broj: treninzi.length,
       ukupno_volumena_kg: zaokruzi(volumen),
-      prosjek_volumena_kg: zaokruzi(p.treninzi.length ? volumen / p.treninzi.length : 0),
-      zadnji_datum: p.treninzi.length ? p.treninzi[p.treninzi.length - 1].datum : null,
+      prosjek_volumena_kg: zaokruzi(treninzi.length ? volumen / treninzi.length : 0),
+      zadnji_datum: treninzi.length ? treninzi[treninzi.length - 1].datum : null,
       po_programu: [...poProgramu.entries()].map(([program, brojDana]) => ({ program, broj: brojDana })),
       top_vjezbe: [...poVjezbi.entries()]
         .map(([vjezba, v]) => ({ vjezba, ...v }))
@@ -170,6 +396,8 @@ export function sastaviSazetak(p: Podaci): Sazetak {
           najvise_koraka: Math.max(...sKoracima.map((a) => broj(a.koraci))),
         }
       : null,
+    oporavak: sastaviOporavak(akt),
+    kardio: sastaviKardio(p.kardio ?? [], akt),
     tezina:
       prvi && zadnji && tezinaZadnja != null
         ? {

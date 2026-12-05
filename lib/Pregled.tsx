@@ -1,26 +1,33 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
-import { targetsForDay } from '@/src/domain/regimes';
-
-const demo = { sex: 'male', age: 28, heightCm: 180, weightKg: 80, activity: 'moderate' };
+import { dnevniCiljevi, imaProfil } from '@/lib/profil';
+import { useSinkronizacija } from '@/lib/sync';
 
 export function Pregled() {
   const [log, setLog] = useState<Log>({});
   const [checkini, setCheckini] = useState<Checkini>({});
   const [hrana, setHrana] = useState<Hrana>({});
+  const [spreman, setSpreman] = useState(false);
 
-  useEffect(() => {
+  const ucitaj = useCallback(() => {
     setLog(citaj<Log>('log'));
     setCheckini(citaj<Checkini>('checkin'));
     setHrana(citaj<Hrana>('hrana'));
+    setSpreman(imaProfil());
   }, []);
+
+  useEffect(() => {
+    ucitaj();
+  }, [ucitaj]);
+
+  useSinkronizacija(ucitaj);
 
   const d = danas();
   const t = obujam(log, d);
   const jelo = zbrojiHranu(hrana[d]);
-  const cilj = targetsForDay(demo as never, 'cut', 4, 'training');
+  const cilj = dnevniCiljevi('training');
 
   const [zadnji, prije] = useMemo(
     () =>
@@ -37,6 +44,11 @@ export function Pregled() {
 
   return (
     <section className="mt-8">
+      {!spreman ? (
+        <a href="/profil" className="mb-6 block rounded-sm border border-line px-4 py-3 text-sm">
+          Ciljevi su još primjer. <span className="underline">Podesi profil</span> pa se kalorije računaju iz tvojih brojeva.
+        </a>
+      ) : null}
       <div className="grid gap-px sm:grid-cols-3">
         <a href="/treniraj" className="border-t border-line py-4 sm:border-t-0 sm:border-l sm:pl-4">
           <p className="text-sm text-muted">Trening danas</p>

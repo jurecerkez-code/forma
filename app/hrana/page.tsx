@@ -6,14 +6,12 @@ import { citaj, danas, pisi, zbrojiHranu, type Hrana, type Obrok } from '@/lib/s
 import { SASTOJCI, type Sastojak } from '@/lib/sastojci';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { bezKvakica, traziUSDA, type Namirnica } from '@/lib/trazi';
-import { targetsForDay } from '@/src/domain/regimes';
-
-const demo = { sex: 'male', age: 28, heightCm: 180, weightKg: 80, activity: 'moderate' };
-const cilj = targetsForDay(demo as never, 'cut', 4, 'training');
+import { dnevniCiljevi } from '@/lib/profil';
 
 const PRAZNO: Obrok = { ime: '', kcal: 0, p: 0, u: 0, m: 0 };
 
 export default function HranaStranica() {
+  const cilj = useMemo(() => dnevniCiljevi('training'), []);
   const [datum, setDatum] = useState(danas());
   const [sve, setSve] = useState<Hrana>({});
   const [trazi, setTrazi] = useState('');

@@ -9,6 +9,7 @@ const VEZE = [
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/checkin', label: 'Check-in' },
   { href: '/hrana', label: 'Hrana' },
+  { href: '/profil', label: 'Profil' },
   { href: '/ljudi', label: 'Ljudi' },
 ];
 

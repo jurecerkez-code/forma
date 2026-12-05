@@ -14,13 +14,15 @@ export function e1rm(kg: number, reps: number) {
 }
 
 export function povijestVjezbe(log: Log, vjezba: string): Zapis[] {
+  const trazena = String(vjezba).trim().toLowerCase();
   const zapisi: Zapis[] = [];
   for (const [datum, dani] of Object.entries(log ?? {})) {
     for (const vjezbe of Object.values(dani ?? {})) {
-      const setovi = vjezbe?.[vjezba];
-      if (!setovi?.length) continue;
-      const korisni = setovi.filter((s) => s?.gotov && broj(s.kg) > 0);
-      if (korisni.length) zapisi.push({ datum, setovi: korisni });
+      for (const [ime, setovi] of Object.entries(vjezbe ?? {})) {
+        if (ime.trim().toLowerCase() !== trazena) continue;
+        const korisni = (setovi ?? []).filter((s) => s?.gotov && broj(s.kg) > 0);
+        if (korisni.length) zapisi.push({ datum, setovi: korisni });
+      }
     }
   }
   return zapisi.sort((a, b) => (a.datum < b.datum ? 1 : -1));

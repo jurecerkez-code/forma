@@ -155,6 +155,38 @@ export async function ukloniIzForme(fd: FormData) {
   redirect(`/ljudi?poruka=${encodeURIComponent(r.greska ?? r.ok ?? '')}`);
 }
 
+export async function spremiProfil(podatak: string) {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+
+  let p: { ime?: string; sex?: string; godina?: number; visinaCm?: number; tezinaKg?: number; aktivnost?: string; rezim?: string; danaTjedno?: number };
+  try {
+    p = JSON.parse(podatak);
+  } catch {
+    return { greska: 'Profil nije citljiv.' };
+  }
+
+  const { error } = await sb.from('profiles').upsert(
+    {
+      id: ja.user.id,
+      name: p.ime || null,
+      sex: p.sex ?? 'male',
+      birth_year: p.godina ? new Date().getFullYear() - Number(p.godina) : null,
+      height_cm: p.visinaCm ?? null,
+      weight_kg: p.tezinaKg ?? null,
+      activity: p.aktivnost ?? 'moderate',
+      regime: p.rezim ?? 'cut',
+      training_days: p.danaTjedno ?? 4,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'id' },
+  );
+
+  if (error) return { greska: error.message };
+  return { ok: true };
+}
+
 export type Paket = {
   checkin: Record<string, { kg?: string; struk?: string; ruka?: string; noga?: string; foto?: string[] }>;
   log: Record<string, Record<string, Record<string, { kg: string; reps: string; gotov: boolean }[]>>>;

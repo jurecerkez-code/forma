@@ -47,6 +47,13 @@ export type TreningRed = {
   setovi: SetRed[];
 };
 
+export type AktivnostRed = {
+  datum: string;
+  koraci: number | null;
+  aktivne_kcal: number | null;
+  tezina_kg: number | null;
+};
+
 export type Podaci = {
   od: string;
   do: string;
@@ -54,6 +61,7 @@ export type Podaci = {
   checkins: CheckinRed[];
   obroci: ObrokRed[];
   treninzi: TreningRed[];
+  aktivnost: AktivnostRed[];
 };
 
 export function tokenIz(zahtjev: Request): string | null {

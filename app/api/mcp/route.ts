@@ -52,6 +52,11 @@ const ALATI: Alat[] = [
     inputSchema: { type: 'object', properties: { dana: DANA }, additionalProperties: false },
   },
   {
+    name: 'forma_aktivnost',
+    description: 'Koraci, aktivne kalorije i tezina po danu iz Google Healtha (Fitbit).',
+    inputSchema: { type: 'object', properties: { dana: DANA }, additionalProperties: false },
+  },
+  {
     name: 'forma_profil',
     description: 'Profil: visina, godina, režim, broj treninga tjedno, izračunati ciljevi za trening i odmor.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -120,6 +125,8 @@ function odgovorAlata(ime: string, args: Record<string, unknown>, p: Podaci) {
       return tekst({ od: p.od, do: p.do, obroci: p.obroci });
     case 'forma_tezina':
       return tekst({ od: p.od, do: p.do, checkins: p.checkins });
+    case 'forma_aktivnost':
+      return tekst({ od: p.od, do: p.do, aktivnost: p.aktivnost });
     case 'forma_profil': {
       const s = sastaviSazetak(p);
       return tekst({ profil: s.profil, ciljevi: s.ciljevi });

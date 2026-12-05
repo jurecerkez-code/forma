@@ -39,6 +39,12 @@ export type Sazetak = {
     po_programu: { program: string; broj: number }[];
     top_vjezbe: { vjezba: string; serija: number; najbolji_e1rm: number }[];
   };
+  aktivnost: {
+    dana_s_podacima: number;
+    prosjek_koraka: number;
+    prosjek_aktivnih_kcal: number;
+    najvise_koraka: number;
+  } | null;
   tezina: {
     mjerenja: number;
     prva_kg: number;
@@ -110,6 +116,9 @@ export function sastaviSazetak(p: Podaci): Sazetak {
     }
   }
 
+  const akt = p.aktivnost ?? [];
+  const sKoracima = akt.filter((a) => typeof a.koraci === 'number' && a.koraci > 0);
+
   return {
     razdoblje: { od: p.od, do: p.do, dana: Math.round((Date.parse(p.do) - Date.parse(p.od)) / 86_400_000) + 1 },
     profil: p.profil
@@ -150,6 +159,17 @@ export function sastaviSazetak(p: Podaci): Sazetak {
         .sort((a, b) => b.najbolji_e1rm - a.najbolji_e1rm)
         .slice(0, 8),
     },
+    aktivnost: sKoracima.length
+      ? {
+          dana_s_podacima: sKoracima.length,
+          prosjek_koraka: zaokruzi(sKoracima.reduce((s, a) => s + broj(a.koraci), 0) / sKoracima.length),
+          prosjek_aktivnih_kcal: zaokruzi(
+            akt.filter((a) => a.aktivne_kcal != null).reduce((s, a) => s + broj(a.aktivne_kcal), 0) /
+              Math.max(1, akt.filter((a) => a.aktivne_kcal != null).length),
+          ),
+          najvise_koraka: Math.max(...sKoracima.map((a) => broj(a.koraci))),
+        }
+      : null,
     tezina:
       prvi && zadnji && tezinaZadnja != null
         ? {

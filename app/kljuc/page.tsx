@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import { Kljuc } from './Kljuc';
+import { Ključ } from './Ključ';
 
 export const metadata: Metadata = { title: 'AI pristup - Forma' };
 export const dynamic = 'force-dynamic';
 
-export default async function KljucStranica() {
+export default async function KljučStranica() {
   const user = await currentUser();
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const { data } = await supabase.rpc('api_kljucevi_lista');
-  const kljucevi = (data ?? []) as {
+  const { data } = await supabase.rpc('api_ključevi_lista');
+  const ključevi = (data ?? []) as {
     id: string;
     naziv: string;
     prefiks: string;
@@ -27,13 +27,13 @@ export default async function KljucStranica() {
           Forma
         </a>
         <a href="/" className="text-sm underline">
-          Pocetna
+          Početna
         </a>
       </header>
 
       <h1 className="mt-10 text-3xl font-semibold tracking-tight">AI pristup</h1>
       <p className="mt-2 text-sm text-muted">
-        Kljuc pusta tvoj AI da cita tvoje podatke iz Forme. Samo cita, nista ne mijenja.
+        Ključ pusta tvoj AI da cita tvoje podatke iz Forme. Samo cita, ništa ne mijenja.
       </p>
 
       <dl className="mt-6 grid gap-2 text-sm">
@@ -43,16 +43,16 @@ export default async function KljucStranica() {
         </div>
         <div>
           <dt className="text-muted">Zaglavlje</dt>
-          <dd className="mt-0.5">Authorization: Bearer &lt;kljuc&gt;</dd>
+          <dd className="mt-0.5">Authorization: Bearer &lt;ključ&gt;</dd>
         </div>
       </dl>
 
-      <Kljuc kljucevi={kljucevi} />
+      <Ključ ključevi={ključevi} />
 
       <section className="mt-10 border-t border-line pt-5 text-sm text-muted">
         <p className="font-medium text-ink">Kako spojiti</p>
         <p className="mt-2">Claude: Settings, Connectors, Add custom connector, zalijepi MCP adresu i zaglavlje.</p>
-        <p className="mt-1">ChatGPT ili bilo koji drugi alat: koristi obicni REST, npr. /api/v1/sazetak?dana=30.</p>
+        <p className="mt-1">ChatGPT ili bilo koji drugi alat: koristi obični REST, npr. /api/v1/sazetak?dana=30.</p>
       </section>
     </main>
   );

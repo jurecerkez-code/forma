@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { napraviKljuc, opozoviKljuc } from '@/lib/kljuc-actions';
+import { napraviKljuč, opozoviKljuč } from '@/lib/ključ-actions';
 
 type Red = {
   id: string;
@@ -14,7 +14,7 @@ type Red = {
 
 const datum = (v: string | null) => (v ? new Date(v).toLocaleDateString('hr-HR') : 'nikad');
 
-export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
+export function Ključ({ ključevi }: { ključevi: Red[] }) {
   const [naziv, setNaziv] = useState('Claude');
   const [token, setToken] = useState<string | null>(null);
   const [poruka, setPoruka] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
   async function novi() {
     setRadi(true);
     setPoruka(null);
-    const r = await napraviKljuc(naziv);
+    const r = await napraviKljuč(naziv);
     setRadi(false);
     if ('greska' in r && r.greska) setPoruka(r.greska);
     if ('token' in r && r.token) setToken(r.token);
@@ -31,13 +31,13 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
 
   async function opozovi(id: string) {
     setRadi(true);
-    const r = await opozoviKljuc(id);
+    const r = await opozoviKljuč(id);
     setRadi(false);
     setPoruka(r.greska ?? r.ok ?? null);
   }
 
-  const aktivni = kljucevi.filter((k) => !k.opozvan);
-  const ugaseni = kljucevi.filter((k) => k.opozvan);
+  const aktivni = ključevi.filter((k) => !k.opozvan);
+  const ugaseni = ključevi.filter((k) => k.opozvan);
 
   return (
     <div className="mt-8">
@@ -47,20 +47,20 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
           onChange={(e) => setNaziv(e.target.value)}
           maxLength={40}
           className="flex-1 rounded-sm border border-line px-3 py-2 text-sm"
-          placeholder="Ime kljuca, npr. Claude"
+          placeholder="Ime ključa, npr. Claude"
         />
         <button
           onClick={novi}
           disabled={radi || aktivni.length >= 10}
           className="rounded-sm bg-ink px-4 py-2 text-sm text-paper disabled:opacity-60"
         >
-          {radi ? 'Stvaram...' : 'Novi kljuc'}
+          {radi ? 'Stvaram...' : 'Novi ključ'}
         </button>
       </div>
 
       {token ? (
         <div className="mt-4 rounded-sm border border-line p-4">
-          <p className="text-sm font-medium">Kopiraj sada, kljuc se vise ne prikazuje.</p>
+          <p className="text-sm font-medium">Kopiraj sada, ključ se više ne prikazuje.</p>
           <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-xs">{token}</code>
           <button
             onClick={() => navigator.clipboard.writeText(token)}
@@ -88,11 +88,11 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-sm text-muted">Jos nema aktivnih kljuceva.</p>
+        <p className="mt-6 text-sm text-muted">Još nema aktivnih ključeva.</p>
       )}
 
       {ugaseni.length ? (
-        <p className="mt-4 text-xs text-muted">{ugaseni.length} opozvanih kljuceva, ne rade.</p>
+        <p className="mt-4 text-xs text-muted">{ugaseni.length} opozvanih ključeva, ne rade.</p>
       ) : null}
     </div>
   );

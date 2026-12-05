@@ -4,7 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/nalog'];
+const ZASTICENO = ['/nalog', '/ljudi', '/u'];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -41,5 +41,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/nalog/:path*', '/login'],
+  matcher: ['/nalog/:path*', '/login', '/ljudi', '/u/:path*'],
 };

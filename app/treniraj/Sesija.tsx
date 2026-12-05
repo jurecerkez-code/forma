@@ -17,6 +17,7 @@ export type Vjezba = {
 };
 
 export type Dan = { key: string; name: string; focus: string[]; exercises: Vjezba[] };
+export type Program = { id: string; name: string; summary: string; daysPerWeek: number; days: Dan[] };
 
 type SetLog = { kg: string; reps: string; gotov: boolean };
 type Log = Record<string, Record<string, Record<string, SetLog[]>>>;
@@ -36,18 +37,28 @@ function citaj(): Log {
   }
 }
 
-export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
-  const [danKey, setDanKey] = useState(dani[0].key);
+export function Sesija({ programi }: { programi: Program[] }) {
+  const [programId, setProgramId] = useState(programi[0].id);
+  const [danKey, setDanKey] = useState(programi[0].days[0].key);
   const [log, setLog] = useState<Log>({});
   const [otvorena, setOtvorena] = useState<string | null>(null);
-  const dan = dani.find((d) => d.key === danKey)!;
   const datum = useMemo(danas, []);
+
+  const program = programi.find((p) => p.id === programId) ?? programi[0];
+  const dan = program.days.find((d) => d.key === danKey) ?? program.days[0];
+  const kljuc = `${program.id}:${dan.key}`;
 
   useEffect(() => {
     setLog(citaj());
-    const zadnji = localStorage.getItem('forma:dan');
-    if (zadnji && dani.some((d) => d.key === zadnji)) setDanKey(zadnji);
-  }, [dani]);
+    const p = localStorage.getItem('forma:program');
+    const d = localStorage.getItem('forma:dan');
+    const izabran = programi.find((x) => x.id === p);
+    if (izabran) {
+      setProgramId(izabran.id);
+      if (d && izabran.days.some((x) => x.key === d)) setDanKey(d);
+      else setDanKey(izabran.days[0].key);
+    }
+  }, [programi]);
 
   function spremi(novi: Log) {
     setLog(novi);
@@ -55,23 +66,20 @@ export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
   }
 
   function setovi(v: Vjezba): SetLog[] {
-    return log[datum]?.[danKey]?.[v.name] ?? Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false }));
+    return log[datum]?.[kljuc]?.[v.name] ?? Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false }));
   }
 
   function promijeni(v: Vjezba, i: number, polje: keyof SetLog, vrijednost: string | boolean) {
     const novi: Log = structuredClone(log);
     const d = (novi[datum] ??= {});
-    const s = (d[danKey] ??= {});
+    const s = (d[kljuc] ??= {});
     const lista = (s[v.name] ??= Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false })));
     lista[i] = { ...lista[i], [polje]: vrijednost };
     spremi(novi);
   }
 
   const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
-  const gotovo = dan.exercises.reduce(
-    (n, v) => n + setovi(v).filter((s) => s.gotov).length,
-    0,
-  );
+  const gotovo = dan.exercises.reduce((n, v) => n + setovi(v).filter((s) => s.gotov).length, 0);
 
   const vol = useMemo(() => obujam(log as StoreLog, datum), [log, datum]);
 
@@ -80,22 +88,46 @@ export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
       <Nav />
 
       <div className="mt-6 flex items-baseline justify-between">
-        <span className="text-sm text-muted">{program}</span>
+        <span className="text-sm text-muted">{program.daysPerWeek} dana tjedno</span>
         <span className="text-sm text-muted">{datum}</span>
       </div>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
-        {dani.map((d) => (
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {programi.map((p) => (
+          <button
+            key={p.id}
+            onClick={() => {
+              setProgramId(p.id);
+              setDanKey(p.days[0].key);
+              setOtvorena(null);
+              localStorage.setItem('forma:program', p.id);
+            }}
+            className={
+              p.id === programId
+                ? 'whitespace-nowrap rounded-sm bg-ink px-3 py-2 text-sm text-paper'
+                : 'whitespace-nowrap rounded-sm border border-line px-3 py-2 text-sm text-muted'
+            }
+          >
+            {p.name}
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-3 text-sm text-muted">{program.summary}</p>
+
+      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+        {program.days.map((d) => (
           <button
             key={d.key}
             onClick={() => {
               setDanKey(d.key);
+              setOtvorena(null);
               localStorage.setItem('forma:dan', d.key);
             }}
             className={
-              d.key === danKey
-                ? 'whitespace-nowrap rounded-sm bg-ink px-3 py-2 text-sm text-paper'
-                : 'whitespace-nowrap rounded-sm border border-line px-3 py-2 text-sm text-muted'
+              d.key === dan.key
+                ? 'whitespace-nowrap border-b-2 border-ink px-2 pb-1 text-sm font-medium'
+                : 'whitespace-nowrap px-2 pb-1 text-sm text-muted'
             }
           >
             {d.name}
@@ -139,17 +171,19 @@ export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-medium">{v.name}</span>
                   <span className="mt-0.5 block text-sm text-muted">
-                    {v.sets} × {v.repsMin}–{v.repsMax} · {v.muscle}
+                    {v.sets} serije · {v.repsMin}-{v.repsMax} ponavljanja · {v.muscle}
                   </span>
                 </span>
-                <span className="text-sm text-muted">{zavrseno}/{v.sets}</span>
+                <span className="text-sm text-muted">
+                  {zavrseno}/{v.sets}
+                </span>
               </button>
 
               {otv ? (
                 <div className="pb-6">
                   {v.media ? (
                     <div className="relative aspect-4/3 w-full overflow-hidden rounded-sm border border-line bg-card">
-                      <img src={v.media.images[0]} alt={`${v.name}, početak`} className="anim-a absolute inset-0 h-full w-full object-contain" />
+                      <img src={v.media.images[0]} alt={`${v.name}, pocetak`} className="anim-a absolute inset-0 h-full w-full object-contain" />
                       <img src={v.media.images[1]} alt={`${v.name}, kraj`} className="anim-b absolute inset-0 h-full w-full object-contain" />
                     </div>
                   ) : null}
@@ -189,7 +223,7 @@ export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
                               inputMode="numeric"
                               value={s.reps}
                               onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
-                              placeholder={`${v.repsMin}–${v.repsMax}`}
+                              placeholder={`${v.repsMin}-${v.repsMax}`}
                               className="w-24 border-b border-line bg-transparent py-1 text-base outline-none"
                             />
                           </td>

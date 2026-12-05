@@ -19,7 +19,8 @@ export default function CheckinStranica() {
   const [polja, setPolja] = useState<Record<string, string>>({});
   const [foto, setFoto] = useState<string[]>([]);
   const [radi, setRadi] = useState(false);
-  const ulazi = useRef<(HTMLInputElement | null)[]>([]);
+  const kamera = useRef<(HTMLInputElement | null)[]>([]);
+  const galerija = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
     const svi = citaj<Checkini>('checkin');
@@ -79,7 +80,7 @@ export default function CheckinStranica() {
                 inputMode="decimal"
                 value={polja[p.kljuc as string] ?? ''}
                 onChange={(e) => setPolja({ ...polja, [p.kljuc]: e.target.value })}
-                placeholder="–"
+                placeholder="-"
                 className="w-full border-b border-line bg-transparent py-1 text-2xl font-semibold outline-none"
               />
               <span className="text-sm text-muted">{p.jedinica}</span>
@@ -90,34 +91,53 @@ export default function CheckinStranica() {
 
       <div className="mt-8 grid grid-cols-3 gap-2">
         {FOTKE.map((naziv, i) => (
-          <button
-            key={naziv}
-            type="button"
-            onClick={() => ulazi.current[i]?.click()}
-            className="relative aspect-3/4 overflow-hidden rounded-sm border border-line bg-card"
-          >
-            {foto[i] ? (
-              <img src={foto[i]} alt={naziv} className="h-full w-full object-cover" />
-            ) : (
-              <span className="flex h-full items-center justify-center text-xs text-muted">{naziv}</span>
-            )}
-            {foto[i] ? <span className="absolute bottom-1 left-1 rounded-sm bg-paper/90 px-1 text-[10px]">{naziv}</span> : null}
-          </button>
+          <div key={naziv} className="flex flex-col gap-1">
+            <div className="relative aspect-3/4 overflow-hidden rounded-sm border border-line bg-card">
+              {foto[i] ? (
+                <img src={foto[i]} alt={naziv} className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full items-center justify-center text-xs text-muted">{naziv}</span>
+              )}
+              {foto[i] ? (
+                <span className="absolute bottom-1 left-1 rounded-sm bg-paper/90 px-1 text-[10px]">{naziv}</span>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => kamera.current[i]?.click()}
+              className="rounded-sm bg-ink px-2 py-2 text-xs text-paper"
+            >
+              Slikaj
+            </button>
+            <button
+              type="button"
+              onClick={() => galerija.current[i]?.click()}
+              className="rounded-sm border border-line px-2 py-2 text-xs text-muted"
+            >
+              Galerija
+            </button>
+            <input
+              ref={(el) => {
+                kamera.current[i] = el;
+              }}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => slika(i, e.target.files?.[0])}
+              className="hidden"
+            />
+            <input
+              ref={(el) => {
+                galerija.current[i] = el;
+              }}
+              type="file"
+              accept="image/*"
+              onChange={(e) => slika(i, e.target.files?.[0])}
+              className="hidden"
+            />
+          </div>
         ))}
       </div>
-      {FOTKE.map((_, i) => (
-        <input
-          key={i}
-          ref={(el) => {
-            ulazi.current[i] = el;
-          }}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={(e) => slika(i, e.target.files?.[0])}
-          className="hidden"
-        />
-      ))}
 
       <button
         onClick={spremi}
@@ -143,10 +163,10 @@ export default function CheckinStranica() {
             {povijest.map(([d, c]) => (
               <tr key={d} className="border-t border-line">
                 <td className="py-2">{d}</td>
-                <td className="py-2 text-right">{c.kg ?? '–'}</td>
-                <td className="py-2 text-right">{c.struk ?? '–'}</td>
-                <td className="py-2 text-right">{c.ruka ?? '–'}</td>
-                <td className="py-2 text-right">{c.noga ?? '–'}</td>
+                <td className="py-2 text-right">{c.kg || '-'}</td>
+                <td className="py-2 text-right">{c.struk || '-'}</td>
+                <td className="py-2 text-right">{c.ruka || '-'}</td>
+                <td className="py-2 text-right">{c.noga || '-'}</td>
               </tr>
             ))}
           </tbody>

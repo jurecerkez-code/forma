@@ -3,16 +3,30 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
 import { citaj, danas, pisi, zbrojiHranu, type Hrana, type Obrok } from '@/lib/store';
+import { SASTOJCI, type Sastojak } from '@/lib/sastojci';
 import { targetsForDay } from '@/src/domain/regimes';
 
-const demo = { sex: 'male', age: 28, heightCm: 180, weightKg: 80, activity: 'moderate' } as const;
+const demo = { sex: 'male', age: 28, heightCm: 180, weightKg: 80, activity: 'moderate' };
 const cilj = targetsForDay(demo as never, 'cut', 4, 'training');
+
+const bezKvakica = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/č/g, 'c')
+    .replace(/ć/g, 'c')
+    .replace(/ž/g, 'z')
+    .replace(/š/g, 's')
+    .replace(/đ/g, 'd');
 
 const PRAZNO: Obrok = { ime: '', kcal: 0, p: 0, u: 0, m: 0 };
 
 export default function HranaStranica() {
   const [datum, setDatum] = useState(danas());
   const [sve, setSve] = useState<Hrana>({});
+  const [trazi, setTrazi] = useState('');
+  const [izabran, setIzabran] = useState<Sastojak | null>(null);
+  const [grama, setGrama] = useState('100');
+  const [rucno, setRucno] = useState(false);
   const [novi, setNovi] = useState<Obrok>(PRAZNO);
 
   useEffect(() => {
@@ -22,11 +36,37 @@ export default function HranaStranica() {
   const obroci = sve[datum] ?? [];
   const zbroj = useMemo(() => zbrojiHranu(obroci), [obroci]);
 
-  function dodaj() {
-    if (!novi.ime.trim()) return;
-    const sljedece = { ...sve, [datum]: [...obroci, novi] };
+  const rezultati = useMemo(() => {
+    const t = bezKvakica(trazi.trim());
+    if (t.length < 2) return [];
+    return SASTOJCI.filter((s) => bezKvakica(s.ime).includes(t)).slice(0, 6);
+  }, [trazi]);
+
+  function dodajObrok(o: Obrok) {
+    const sljedece = { ...sve, [datum]: [...obroci, o] };
     setSve(sljedece);
     pisi('hrana', sljedece);
+  }
+
+  function dodajIzabran() {
+    if (!izabran) return;
+    const g = Number(grama.replace(',', '.')) || 0;
+    const k = g / 100;
+    dodajObrok({
+      ime: `${izabran.ime} ${Math.round(g)} g`,
+      kcal: Math.round(izabran.kcal * k),
+      p: Math.round(izabran.p * k * 10) / 10,
+      u: Math.round(izabran.u * k * 10) / 10,
+      m: Math.round(izabran.m * k * 10) / 10,
+    });
+    setIzabran(null);
+    setTrazi('');
+    setGrama('100');
+  }
+
+  function dodajRucno() {
+    if (!novi.ime.trim()) return;
+    dodajObrok(novi);
     setNovi(PRAZNO);
   }
 
@@ -78,36 +118,96 @@ export default function HranaStranica() {
         {red('Masti', zbroj.m, cilj.fatG)}
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-6">
+      <div className="mt-8">
         <input
-          value={novi.ime}
-          onChange={(e) => setNovi({ ...novi, ime: e.target.value })}
-          placeholder="što si jeo"
-          className="col-span-2 border-b border-line bg-transparent py-2 outline-none sm:col-span-1"
+          value={trazi}
+          onChange={(e) => {
+            setTrazi(e.target.value);
+            setIzabran(null);
+          }}
+          placeholder="Traži namirnicu, npr. piletina"
+          className="w-full rounded-sm border border-line bg-transparent px-3 py-3 outline-none"
         />
-        {(
-          [
-            ['kcal', 'kcal'],
-            ['p', 'P'],
-            ['u', 'U'],
-            ['m', 'M'],
-          ] as const
-        ).map(([k, label]) => (
-          <input
-            key={k}
-            inputMode="decimal"
-            value={novi[k] || ''}
-            onChange={(e) => setNovi({ ...novi, [k]: Number(e.target.value) || 0 })}
-            placeholder={label}
-            className="border-b border-line bg-transparent py-2 outline-none"
-          />
-        ))}
-        <button onClick={dodaj} className="rounded-sm bg-ink px-4 py-2 text-sm text-paper">
-          Dodaj
-        </button>
+
+        {rezultati.length ? (
+          <ul className="mt-2 border-t border-line">
+            {rezultati.map((s) => (
+              <li key={s.ime}>
+                <button
+                  onClick={() => {
+                    setIzabran(s);
+                    setTrazi(s.ime);
+                  }}
+                  className="flex w-full items-baseline justify-between border-b border-line py-2 text-left text-sm"
+                >
+                  <span>{s.ime}</span>
+                  <span className="text-muted">
+                    {s.kcal} kcal · P{s.p} U{s.u} M{s.m} /100 g
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {izabran ? (
+          <div className="mt-3 rounded-sm border border-line p-3">
+            <p className="text-sm font-medium">{izabran.ime}</p>
+            <div className="mt-2 flex items-center gap-3">
+              <input
+                inputMode="decimal"
+                value={grama}
+                onChange={(e) => setGrama(e.target.value)}
+                className="w-24 border-b border-line bg-transparent py-1 text-lg outline-none"
+              />
+              <span className="text-sm text-muted">g</span>
+              <span className="flex-1 text-right text-sm text-muted">
+                {Math.round((izabran.kcal * (Number(grama.replace(',', '.')) || 0)) / 100)} kcal
+              </span>
+            </div>
+            <button onClick={dodajIzabran} className="mt-3 w-full rounded-sm bg-ink px-4 py-2 text-sm text-paper">
+              Dodaj u dan
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <ul className="mt-6 border-t border-line">
+      <button onClick={() => setRucno(!rucno)} className="mt-6 self-start text-sm text-muted underline">
+        {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
+      </button>
+
+      {rucno ? (
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-6">
+          <input
+            value={novi.ime}
+            onChange={(e) => setNovi({ ...novi, ime: e.target.value })}
+            placeholder="što si jeo"
+            className="col-span-2 border-b border-line bg-transparent py-2 outline-none sm:col-span-1"
+          />
+          {(
+            [
+              ['kcal', 'kcal'],
+              ['p', 'P'],
+              ['u', 'U'],
+              ['m', 'M'],
+            ] as const
+          ).map(([k, label]) => (
+            <input
+              key={k}
+              inputMode="decimal"
+              value={novi[k] || ''}
+              onChange={(e) => setNovi({ ...novi, [k]: Number(e.target.value) || 0 })}
+              placeholder={label}
+              className="border-b border-line bg-transparent py-2 outline-none"
+            />
+          ))}
+          <button onClick={dodajRucno} className="rounded-sm bg-ink px-4 py-2 text-sm text-paper">
+            Dodaj
+          </button>
+        </div>
+      ) : null}
+
+      <ul className="mt-8 border-t border-line">
         {obroci.map((o, i) => (
           <li key={i} className="flex items-baseline justify-between border-b border-line py-2 text-sm">
             <span>{o.ime}</span>

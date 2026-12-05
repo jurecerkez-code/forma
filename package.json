@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "hero": "node tools/make-hero.mjs",
+    "screens": "node tools/screens.mjs",
     "design:check": "node tools/sloplint.mjs src/app --stage page",
     "db:generate": "drizzle-kit generate --name",
     "db:check": "drizzle-kit check",

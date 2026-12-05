@@ -4,10 +4,10 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-91%20prolaze-2f5d46" alt="91 testova">
+  <img src="https://img.shields.io/badge/testovi-108%20prolaze-2f5d46" alt="108 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/namirnice-7.748-b4471f" alt="7.748 namirnica">
-  <img src="https://img.shields.io/badge/baza-6%20tablica-6f6a5e" alt="6 tablica">
+  <img src="https://img.shields.io/badge/baza-10%20tablica-6f6a5e" alt="10 tablica">
 </p>
 
 <h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Za mene, Tinu i rodbinu.</h3>
@@ -18,6 +18,7 @@
   <a href="#što-danas-radi">Što radi</a> ·
   <a href="#kako-je-sve-povezano">Kako je povezano</a> ·
   <a href="#baza-i-sigurnost">Baza</a> ·
+  <a href="docs/kako-je-napravljeno.md">Kako je napravljeno</a> ·
   <a href="PLAN.md">Plan</a> ·
   <a href="#brzi-start">Brzi start</a>
 </p>
@@ -27,7 +28,9 @@
 </p>
 
 <div align="center">
-  <img src="docs/images/danas.png" alt="Ekran danas: cilj za dan treninga, makro i tjedan" width="360">
+  <img src="docs/images/danas-fitbit.png" alt="Ekran Danas: spremnost 95 od 100, kardio zone, san, koraci i kalorije iz Fitbita" width="860">
+  <br>
+  <sub>Danas, sa stvarnim podacima od 5.12.2026: spremnost 95, 9 h 8 min sna, 48 aktivnih zona minuta, 1.515 koraka.</sub>
 </div>
 
 ---
@@ -38,6 +41,7 @@
 2. [Što danas radi](#što-danas-radi)
 3. [Kako je sve povezano](#kako-je-sve-povezano)
 4. [Baza i sigurnost](#baza-i-sigurnost)
+4. [Kako je napravljeno](docs/kako-je-napravljeno.md)
 5. [Tri režima](#tri-režima)
 6. [Šest šablona treninga](#šest-šablona-treninga)
 7. [Kako se računa](#kako-se-računa)
@@ -73,13 +77,31 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Metrike | trend težine, readiness iz HRV-a, pulsa i sna, adherencija, nizovi navika | `src/domain/metrics.ts` |
 | Baza namirnica | 7.748 namirnica iz USDA SR Legacy, pretraga sa sinonima i bez kvačica | `lib/namirnice.json`, `lib/trazi.ts` |
 | Barkod | Open Food Facts preko vlastitog routea, 400, 404 i 502 na hrvatskom | `app/api/namirnica/[code]/route.ts` |
-| Prijava | Google preko Supabase Autha, middleware čuva `/nalog`, `/ljudi` i `/u` | `middleware.ts` |
+| Prijava | Google preko Supabase Autha, middleware čuva sve osim `/login` i `/auth` | `middleware.ts` |
 | Sinkronizacija | zapis prvo lokalno u `localStorage`, pa red čekanja i push na račun | `lib/sync.ts`, `lib/actions.ts` |
 | Ljudi | veza po kodu, druga osoba vidi tvoje podatke tek nakon odobrenja | `app/ljudi`, `app/u/[id]` |
 | Check-in | težina, struk, ruka, noga i tri slike u storage | `app/checkin`, `lib/actions.ts` |
 | Kalendar | mjesec s oznakama za trening, check-in i hranu | `app/kalendar` |
+| Fitbit | Google Health u četiri koraka: koraci i kalorije, san po fazama, HRV i puls, zone i treninzi | `lib/health.ts`, `lib/health-sync.ts` |
+| Danas | spremnost iz sna, HRV-a i pulsa, san, kardio zone, zadnji trening, koraci do 10.000 | `app/page.tsx`, `src/domain/spremnost.ts` |
+| Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
+| AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-91 test u 9 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju.
+108 testova u 12 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju.
+
+### Kardio
+
+<div align="center">
+  <img src="docs/images/kardio.png" alt="Kardio: zadnjih sedam dana, aktivne zone minute, kalorije i treninzi po danu" width="860">
+</div>
+
+### Nalog
+
+<div align="center">
+  <img src="docs/images/nalog.png" alt="Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, dijeljenje" width="860">
+</div>
+
+Slike nisu crtane rukom: `node tools/screens.mjs` ih snimi s produkcije u 1440 px, s pravim podacima. E-mail je maskiran prije snimke.
 
 ---
 
@@ -95,6 +117,32 @@ flowchart LR
     CI --> K["keepalive<br/>svaki dan u 5:17 UTC"]
     K --> S
 ```
+
+Tijekom sinkronizacije:
+
+```mermaid
+sequenceDiagram
+    participant S as forma (server)
+    participant V as forma.veze
+    participant G as Google Health v4
+    participant A as forma.aktivnost
+    participant T as forma.uredaji_treninzi
+    S->>V: procitaj pristup_token i refresh_token
+    alt token istekao
+        S->>G: refresh_token
+        G-->>S: novi pristup_token
+        S->>V: upisi novi token
+    end
+    S->>G: steps, resting HR, HRV, SpO2, disanje, san (dailyRollUp i dataPoints)
+    G-->>S: dnevne tocke
+    S->>A: aktivnost_upisi(jsonb), upsert po (user_id, datum)
+    S->>G: exercise sesije
+    G-->>S: treninzi sa zonama
+    S->>T: uredaji_upisi(jsonb), upsert po (user_id, vanjski_id)
+    S->>V: zadnji_sync = now(), zadnja_greska = null
+```
+
+Dvije tablice, dva upserta, nijedan duplikat pri ponovnom povlačenju.
 
 Tri servisa, tri jasne uloge:
 
@@ -133,7 +181,7 @@ supabase migration list --remote
 
 ## Baza i sigurnost
 
-Šest tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `connections`. Sve imaju uključen RLS i grant samo za `authenticated`.
+Deset tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `connections`, `aktivnost`, `uredaji_treninzi`, `veze`, `api_kljucevi`. Sve imaju uključen RLS i grant samo za `authenticated`.
 
 Pravila, ukratko:
 
@@ -143,7 +191,7 @@ Pravila, ukratko:
 - `gurni_dan` provjerava raspon svakog broja prije upisa. Težina, ponavljanja, makro, sve ima granicu.
 - Slike su u bucketu `checkini`, putanja je `<user_id>/...`, vlasnik piše i čita, povezana osoba čita.
 
-Funkcije u shemi: `novi_profil`, `dotakni`, `povezan`, `nadji_kod`, `odobri_vezu`, `gurni_dan`.
+Funkcije u shemi: `novi_profil`, `dotakni`, `povezan`, `nadji_kod`, `odobri_vezu`, `gurni_dan`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`.
 
 ---
 
@@ -245,16 +293,16 @@ Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon kl
 
 Što se može kliknuti:
 
-- `/` Danas: obujam treninga, težina i kalorije za današnji dan.
+- `/` Danas: spremnost, san, kardio zone, zadnji trening, koraci i kalorije iz Fitbita. Bez povezanog Fitbita nema dashboarda, samo gumb na nalog.
 - `/treniraj` Trening: dan iz programa, vježbe sa slikama izvođenja, unos kg i ponavljanja po seriji, obujam se zbraja.
 - `/treniraj/vlastiti` Vlastiti program: slažeš dane i vježbe sam.
 - `/kalendar` Kalendar: mjesec s oznakama za trening, check-in i hranu, detalj po danu.
 - `/checkin` Check-in: težina, struk, ruka, noga i tri slike (prednja, strana, otraga).
 - `/hrana` Hrana: pretraga 7.748 namirnica, barkod, obroci i zbroj prema cilju iz motora.
-- `/profil` Profil: brojevi, režim, trening dana i ciljevi.
-- `/nalog` Račun: prijava, prijenos lokalnog zapisa na račun, kod za vezu, Google Health veza.
-- `/kljuc` AI pristup: stvaranje i opoziv ključa za čitanje podataka izvana.
-- `/ljudi` Ljudi: zahtjev po kodu, odobravanje, popis veza.
+- `/kardio` Kardio: treninzi po danu i vrijeme po zonama.
+- `/nalog` Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, veza s ljudima, prijenos lokalnog zapisa na račun.
+- `/ljudi` Ljudi: zahtjev po kodu, odobravanje, popis veza. Isto kao i sekcija u nalogu.
+- `/profil`, `/kljuc`, `/spremnost` ne postoje kao zasebni ekrani, preusmjeravaju na `/nalog` odnosno `/`.
 - `/u/[id]` Tuđi profil: ono što je ta osoba odobrila.
 - `/login` Google prijava.
 
@@ -285,7 +333,7 @@ npm run hero
 
 ## AI pristup
 
-Tvoj AI čita Formu kroz ključ koji sam stvoriš na `/kljuc`. Ključ se prikazuje jednom, u bazi stoji samo SHA-256 hash i prefiks. Sve rute su samo za čitanje.
+Tvoj AI čita Formu kroz ključ koji sam stvoriš u nalogu, sekcija AI pristup. Ključ se prikazuje jednom, u bazi stoji samo SHA-256 hash i prefiks. Sve rute su samo za čitanje.
 
 MCP, za Claude i alate koji podržavaju konektore:
 
@@ -315,7 +363,19 @@ Brojevi u sažetku izlaze iz motora (`src/domain`), ništa se ne upisuje rukom.
 
 ## Google Health (Fitbit)
 
-Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a. Veza se pravi na `/nalog` gumbom `Poveži Google Health`: pristanak na Googleu, povratak na `/api/zdravlje/povratak`, tokeni u `forma.veze`, pa povlačenje zadnjih 30 dana u `forma.aktivnost` (koraci, aktivne kalorije, težina). Poslije toga `Povuci sad` osvježi ručno.
+Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a (`health.googleapis.com/v4`). Veza se pravi na `/nalog` gumbom `Poveži Google Health`: pristanak na Googleu, povratak na `/api/zdravlje/povratak`, tokeni u `forma.veze`, pa povlačenje zadnjih 30 dana.
+
+Što se povlači i gdje pada:
+
+| Podatak | Tablica | Polja |
+|---|---|---|
+| koraci, udaljenost, aktivne i ukupne kalorije, težina | `forma.aktivnost` | `koraci`, `dist_m`, `aktivne_kcal`, `ukupno_kcal`, `tezina_kg` |
+| san | `forma.aktivnost` | `san_min`, `san_duboki_min`, `san_rem_min`, `san_budan_min` |
+| srce i disanje | `forma.aktivnost` | `puls_odmor`, `hrv_ms`, `spo2_pct`, `disanje_bpm` |
+| aktivne zone | `forma.aktivnost` | `azm_min`, `zona_sagor_min`, `zona_kardio_min`, `zona_vrh_min` |
+| treninzi | `forma.uredaji_treninzi` | trajanje, kalorije, udaljenost, koraci, prosječan puls, sekunde po zonama |
+
+Upis je idempotentan: dnevni red se veže na `(user_id, datum)`, trening na `(user_id, vanjski_id)`. Ponovni sync prepisuje isti red, ne udvostručuje ga. Poslije prvog povlačenja `Povuci sad` osvježi ručno, a dashboard se otvara tek kad veza postoji.
 
 Tokeni stoje u bazi pod RLS-om, čita ih samo vlasnik reda i server. Refresh token se koristi sam kad istekne.
 
@@ -348,13 +408,14 @@ forma/
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
 ├─ src/db/schema.ts     Drizzle shema, ista kao migracija
 ├─ app/                 ekrani i rute
-├─ lib/                 store, sync, actions, Supabase klijenti
+├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
 ├─ supabase/migrations/ SQL koji ide na bazu
 ├─ data/exercises.json  37 vježbi s opisom
-├─ test/                91 test
+├─ test/                108 testova
 ├─ features/            Gherkin scenariji
 ├─ docs/
 │  ├─ design-rules.md   pravila koja se provjeravaju prije svakog UI PR-a
+│  ├─ kako-je-napravljeno.md  redoslijed gradnje, odluke i greške
 │  └─ images/           hero i figure
 ├─ tools/
 │  ├─ make-hero.mjs     generira hero iz HTML-a
@@ -388,7 +449,7 @@ npm run design:check
 - [x] Prijava, sinkronizacija zapisa, slike u storage
 - [x] Veze između ljudi s odobrenjem
 - [x] Trening, hrana, check-in, kalendar, vlastiti program
-- [ ] Fitbit Air preko Google Health API-ja
+- [x] Fitbit Air preko Google Health API-ja: san, HRV, puls, zone, treninzi
 - [ ] Tjedni i mjesečni izvještaj, PDF iz repoa
 - [ ] Onboarding za novi račun u tri koraka
 - [ ] Puni offline rad, sve iz reda čekanja bez mreže

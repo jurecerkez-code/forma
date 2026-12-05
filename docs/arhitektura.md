@@ -53,3 +53,30 @@ Test u jednoj transakciji, pa `rollback`:
 - `anon` ne može ni čitati tablice.
 
 SQL koji to postavlja je u `supabase/migrations/0001_forma.sql`. Idempotentan je, može se pustiti na prazan projekt ili na postojeći.
+
+## Uređaj i aktivnost
+
+Fitbit ne piše u dnevnik, piše u svoje dvije tablice. Dnevnik ostaje ručni i radi bez mreže.
+
+```
+forma.veze             1:1   user_id, pruzatelj, pristup_token, osvjezi_token, istjece, zadnji_sync, zadnja_greska
+forma.aktivnost        1:n   user_id, datum, jedinstveno (user_id, datum)
+forma.uredaji_treninzi 1:n   user_id, vanjski_id, jedinstveno (user_id, vanjski_id)
+```
+
+`lib/health.ts` čita Google Health v4 i vraća `Dan[]` i treninge. `lib/health-sync.ts` to upisuje kroz `forma.aktivnost_upisi` i `forma.uredaji_upisi`, dvije funkcije koje rade upsert po ključu iz tablice. Ponovni sync istog dana ne pravi drugi red.
+
+Google Health vraća `dailyRollUp` kao POST za dnevne metrike, a `dataPoints` s filterom za intervale (san, zone). Brojevi dolaze kao stringovi, sve prolazi kroz `broj()`.
+
+## AI pristup
+
+```
+forma.api_kljucevi      1:n   user_id, prefiks, hash (SHA-256), naziv, zadnji_put, opozvan
+```
+
+Ključ se prikazuje jednom, u bazi je samo hash. `forma.api_podaci(kljuc)` je jedina funkcija koju rute zovu, sve ostalo je čitanje kroz nju.
+
+## Ekrani i preusmjeravanja
+
+`/` Danas, `/kardio`, `/treniraj`, `/hrana`, `/kalendar`, `/checkin`, `/nalog`, `/ljudi`, `/u/[id]`.
+`/profil`, `/kljuc` i `/spremnost` su preusmjeravanja na `/nalog` odnosno `/`. Jedna osoba ima jedan ekran, ne tri.

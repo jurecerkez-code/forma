@@ -22,3 +22,4 @@ test-results/
 supabase/.temp/
 tsconfig.tsbuildinfo
 .next/
+!.env.example

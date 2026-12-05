@@ -11,7 +11,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ code: stri
 
   const odgovor = await fetch(
     `https://world.openfoodfacts.org/api/v2/product/${cist}.json?fields=product_name,brands,nutriments,serving_size`,
-    { headers: { 'User-Agent': 'Forma/1.0 (jure.cerkez@gmail.com)' }, cache: 'no-store' },
+    { headers: { 'User-Agent': 'Forma/1.0 (+https://github.com/jurecerkez-code/forma)' }, cache: 'no-store' },
   );
 
   if (!odgovor.ok) {

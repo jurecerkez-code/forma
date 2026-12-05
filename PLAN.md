@@ -1,6 +1,9 @@
 # Forma: osobni klon Kahunasa
 
 Plan izrade. Verzija 2, 5.12.2026.
+
+> Ovaj dokument je plan napisan prije gradnje i namjerno se ne prepisuje svaki tjedan. Što je stvarno napravljeno, kojim redom i koje su greške oblikovale kod stoji u [`docs/kako-je-napravljeno.md`](docs/kako-je-napravljeno.md). Trenutno stanje aplikacije je u [`README.md`](README.md).
+
 Sve tvrdnje o Kahunasu dolaze iz REA analize njihovog web bundlea (dokazi niža). Sve tvrdnje o vanjskim API-jevima imaju link na dokumentaciju.
 
 **Odluke donesene 5.12.2026:**

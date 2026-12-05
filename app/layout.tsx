@@ -23,7 +23,8 @@ export const metadata: Metadata = {
       { url: '/ikone/192.png', sizes: '192x192', type: 'image/png' },
       { url: '/ikone/512.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: [{ url: '/ikone/192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/ikone/apple-180.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: [{ url: '/ikone/192.png', sizes: '192x192', type: 'image/png' }],
   },
 };
 

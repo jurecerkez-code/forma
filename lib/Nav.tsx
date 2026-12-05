@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useStanjeSinkronizacije } from '@/lib/sync';
+import { supabaseBrowser } from '@/lib/supabase/client';
 
 const VEZE = [
   { href: '/', label: 'Danas' },
@@ -9,7 +11,7 @@ const VEZE = [
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/checkin', label: 'Check-in' },
   { href: '/hrana', label: 'Hrana' },
-  { href: '/profil', label: 'Profil' },
+  { href: '/profil', label: 'Moj profil' },
   { href: '/ljudi', label: 'Ljudi' },
 ];
 
@@ -17,6 +19,22 @@ export function Nav() {
   const put = usePathname();
   const { ceka, racun } = useStanjeSinkronizacije();
   const stanje = ceka > 0 ? `ceka mrezu (${ceka})` : racun ? 'na racunu' : 'samo ovaj uredaj';
+  const [mail, setMail] = useState<string | null>(null);
+  const [spreman, setSpreman] = useState(false);
+
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    sb.auth.getUser().then(({ data }) => {
+      setMail(data.user?.email ?? null);
+      setSpreman(true);
+    });
+    const { data: slusac } = sb.auth.onAuthStateChange((_e, sesija) => {
+      setMail(sesija?.user?.email ?? null);
+      setSpreman(true);
+    });
+    return () => slusac.subscription.unsubscribe();
+  }, []);
+
 
   return (
     <header className="flex flex-col gap-2 border-b border-line pb-3 sm:flex-row sm:items-baseline sm:justify-between">
@@ -39,6 +57,19 @@ export function Nav() {
             {v.label}
           </a>
         ))}
+        {spreman ? (
+          mail ? (
+            <form action="/auth/signout" method="post">
+              <button type="submit" className="whitespace-nowrap text-muted" title={mail}>
+                Odjava
+              </button>
+            </form>
+          ) : (
+            <a href="/login" className="whitespace-nowrap text-ink underline">
+              Prijava
+            </a>
+          )
+        ) : null}
       </nav>
     </header>
   );

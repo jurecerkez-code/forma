@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { napraviKljuč, opozoviKljuč } from '@/lib/ključ-actions';
+import { napraviKljuc, opozoviKljuc } from '@/lib/kljuc-actions';
 
 type Red = {
   id: string;
@@ -14,7 +14,7 @@ type Red = {
 
 const datum = (v: string | null) => (v ? new Date(v).toLocaleDateString('hr-HR') : 'nikad');
 
-export function Ključ({ ključevi }: { ključevi: Red[] }) {
+export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
   const [naziv, setNaziv] = useState('Claude');
   const [token, setToken] = useState<string | null>(null);
   const [poruka, setPoruka] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function Ključ({ ključevi }: { ključevi: Red[] }) {
   async function novi() {
     setRadi(true);
     setPoruka(null);
-    const r = await napraviKljuč(naziv);
+    const r = await napraviKljuc(naziv);
     setRadi(false);
     if ('greska' in r && r.greska) setPoruka(r.greska);
     if ('token' in r && r.token) setToken(r.token);
@@ -31,13 +31,13 @@ export function Ključ({ ključevi }: { ključevi: Red[] }) {
 
   async function opozovi(id: string) {
     setRadi(true);
-    const r = await opozoviKljuč(id);
+    const r = await opozoviKljuc(id);
     setRadi(false);
     setPoruka(r.greska ?? r.ok ?? null);
   }
 
-  const aktivni = ključevi.filter((k) => !k.opozvan);
-  const ugaseni = ključevi.filter((k) => k.opozvan);
+  const aktivni = kljucevi.filter((k) => !k.opozvan);
+  const ugaseni = kljucevi.filter((k) => k.opozvan);
 
   return (
     <div className="mt-8">

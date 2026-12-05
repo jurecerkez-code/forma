@@ -10,3 +10,9 @@ dist/
 coverage/
 docs/images/hero.html
 .shots/
+.features-gen/
+playwright-report/
+test-results/
+
+.vercel
+.env*

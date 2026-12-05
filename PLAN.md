@@ -1031,7 +1031,13 @@ Svaka faza je jedan PR. Faza nije gotova dok svi njeni Gherkin scenariji ne pro�
 
 Gotovo kad: `https://forma-<hash>.vercel.app` vraća 200, `npm run bdd` vraća 1 passed.
 
-Stanje 5.12.2026: Next 15, Tailwind 4, Switzer i ekran danas rade lokalno. `next build`, `tsc --noEmit` i 91 test prolaze, brojevi na ekranu dolaze iz motora, a `test/docs.test.ts` čuva README, PLAN i sliku od odstupanja. Ostaje: Supabase dev projekt, Drizzle shema, Vercel preview, Playwright BDD.
+Stanje 5.12.2026: Next 15, Tailwind 4, Switzer i ekran danas rade lokalno. `next build`, `tsc --noEmit` i 91 test prolaze, brojevi na ekranu dolaze iz motora, a `test/docs.test.ts` čuva README, PLAN i sliku od odstupanja.
+
+Baza: Supabase projekt halloLena (`tkvaxrtxohasdzpiqmvd`, eu-west-1) nije nov jer free plan drži najviše dva aktivna projekta, a oba su zauzeta (halloLena i Menagerio). Forma zato živi u vlastitoj semi `forma`, s vlastitim tablicama i RLS-om; `public` se ne dira. Drizzle shema je u `src/db/schema.ts`, migracija u `drizzle/`, primijenjena kroz Supabase MCP. Cijena: dijeli `auth.users` s halloLena aplikacijom.
+
+Deploy: Vercel projekt `forma` povezan s repom, push na `main` objavljuje sam. Produkcija: https://forma-five-beryl.vercel.app. `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_ANON_KEY` postavljeni za production, preview i development.
+
+BDD: `npm run bdd` vrti dva scenarija nad pravim buildom, oba prolaze.
 
 ### Faza 1: login i ljuska (0.5 dana)
 

@@ -47,7 +47,9 @@ export default function Danas() {
 
         <div className="mt-8 border-t border-line pt-7">
           <div className="flex items-baseline gap-3">
-            <span className="text-7xl font-semibold tracking-tighter">{training.kcal}</span>
+            <span data-testid="kcal-target" className="text-7xl font-semibold tracking-tighter">
+              {training.kcal}
+            </span>
             <span className="text-lg text-muted">kcal</span>
           </div>
           <p className="mt-2 text-sm text-muted">Cilj za dan treninga.</p>
@@ -72,7 +74,7 @@ export default function Danas() {
 
       <section className="mt-12">
         <h2 className="text-sm text-muted">Tjedan</h2>
-        <div className="mt-4 flex items-end gap-2 border-b border-line pb-4">
+        <div data-testid="week" className="mt-4 flex items-end gap-2 border-b border-line pb-4">
           {days.map((d) => (
             <div key={d.day} className="flex-1 text-center">
               <div className="mb-2 text-xs text-muted">{d.kcal}</div>

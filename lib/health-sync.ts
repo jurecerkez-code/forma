@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { dnevniPodaci, osvjeziToken } from '@/lib/health';
+import { dnevniPodaci, osvjeziToken, uredajiTreninzi } from '@/lib/health';
 
 const DAN = 86_400_000;
 
@@ -9,8 +9,11 @@ function datumOd(dana: number) {
 
 type Veza = { health_user_id: string | null; pristup_token: string; osvjezi_token: string | null; istjece: string | null };
 
-/** Povuci korake, aktivne kalorije i tezinu iz Google Healtha u Formu. */
-export async function sinhroniziraj(sb: SupabaseClient<any, any, any>, dana = 30): Promise<{ dana: number } | { greska: string }> {
+/** Povuci sve sto Fitbit Air salje: dan, san, kardio zone i treninge. */
+export async function sinhroniziraj(
+  sb: SupabaseClient<any, any, any>,
+  dana = 30,
+): Promise<{ dana: number; treninga: number } | { greska: string }> {
   const { data, error } = await sb.rpc('veza_dohvati');
   if (error) return { greska: error.message };
 
@@ -44,8 +47,14 @@ export async function sinhroniziraj(sb: SupabaseClient<any, any, any>, dana = 30
     const do_ = new Date().toISOString().slice(0, 10);
     const dani = await dnevniPodaci(pristup, od, do_);
     await sb.rpc('aktivnost_upisi', { dani });
+
+    const treninzi = await uredajiTreninzi(pristup, od, do_).catch(() => []);
+    if (treninzi.length) {
+      await sb.rpc('uredaji_upisi', { treninzi });
+    }
+
     await sb.rpc('veza_sync_zapis', { p_greska: null, p_ok: true });
-    return { dana: dani.length };
+    return { dana: dani.length, treninga: treninzi.length };
   } catch (e) {
     const poruka = e instanceof Error ? e.message : 'Google Health nije odgovorio.';
     await sb.rpc('veza_sync_zapis', { p_greska: poruka, p_ok: false });

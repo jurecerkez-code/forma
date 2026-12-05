@@ -7,13 +7,12 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 
 const VEZE = [
   { href: '/', label: 'Danas' },
-  { href: '/spremnost', label: 'Spremnost' },
   { href: '/treniraj', label: 'Trening' },
+  { href: '/hrana', label: 'Hrana' },
+  { href: '/kardio', label: 'Kardio' },
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/checkin', label: 'Check-in' },
-  { href: '/hrana', label: 'Hrana' },
-  { href: '/profil', label: 'Moj profil' },
-  { href: '/ljudi', label: 'Ljudi' },
+  { href: '/nalog', label: 'Nalog' },
 ];
 
 export function Nav() {

@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
+import { Nav } from '@/lib/Nav';
+import { ProfilForma } from '@/lib/ProfilForma';
+import { Kljuc } from '@/app/kljuc/Kljuc';
 import { sinhronizuj, odvezi } from '@/lib/zdravlje-akcije';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
+import type { Profil } from '@/lib/profil';
 
 export const metadata: Metadata = { title: 'Nalog - Forma' };
 export const dynamic = 'force-dynamic';
@@ -13,62 +17,73 @@ export default async function Nalog() {
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const { data: profil } = await supabase
-    .from('profiles')
-    .select('name, sex, height_cm, weight_kg, regime, training_days')
-    .eq('id', user.id)
-    .maybeSingle();
+  const [{ data: profil }, { data: stanje }, { data: kljucevi }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
+      .eq('id', user.id)
+      .maybeSingle(),
+    supabase.rpc('veza_stanje'),
+    supabase.rpc('api_kljucevi_lista'),
+  ]);
 
-  const { data: stanje } = await supabase.rpc('veza_stanje');
   const veza = (stanje ?? null) as { zadnji_sync: string | null; zadnja_greska: string | null } | null;
+  const lista = (kljucevi ?? []) as {
+    id: string;
+    naziv: string;
+    prefiks: string;
+    created_at: string;
+    zadnji_put: string | null;
+    opozvan: boolean;
+  }[];
 
   const ime = profil?.name ?? user.email?.split('@')[0] ?? 'ti';
 
+  const pocetno: Profil = {
+    ime: profil?.name ?? '',
+    sex: (profil?.sex as 'male' | 'female') ?? 'male',
+    godina: profil?.birth_year ? new Date().getUTCFullYear() - profil.birth_year : 0,
+    visinaCm: Number(profil?.height_cm ?? 0),
+    tezinaKg: Number(profil?.weight_kg ?? 0),
+    aktivnost: (profil?.activity ?? 'moderate') as Profil['aktivnost'],
+    rezim: (profil?.regime ?? 'maintain') as Profil['rezim'],
+    danaTjedno: profil?.training_days ?? 4,
+  };
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-8 sm:px-8 sm:py-12">
-      <header className="flex items-baseline justify-between">
-        <a href="/" className="text-xl font-semibold tracking-tight">
-          Forma
-        </a>
-        <a href="/treniraj" className="text-sm underline">
-          Treniraj danas
-        </a>
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-6 py-10 sm:px-8 sm:py-14">
+      <Nav />
+
+      <header className="mt-10">
+        <h1 className="text-3xl font-semibold tracking-tight">Nalog</h1>
+        <p className="mt-2 text-sm text-muted">
+          {ime}, {user.email}
+        </p>
       </header>
 
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">Bok, {ime}</h1>
-      <p className="mt-2 text-sm text-muted">{user.email}</p>
+      <section className="mt-10">
+        <h2 className="border-t border-line pt-5 text-sm font-medium">Tijelo i ciljevi</h2>
+        <p className="mt-2 text-sm text-muted">Iz ovih brojeva računam kalorije i makronutrijente.</p>
+        <ProfilForma pocetno={pocetno} />
+      </section>
 
-      <dl className="mt-8 grid grid-cols-2 gap-px border-t border-line pt-5 text-sm">
-        {[
-          ['Visina', profil?.height_cm ? `${profil.height_cm} cm` : 'nije upisano'],
-          ['Težina', profil?.weight_kg ? `${profil.weight_kg} kg` : 'nije upisano'],
-          ['Režim', profil?.regime ?? 'nije odabran'],
-          ['Treninga tjedno', profil?.training_days ?? 'nije odabrano'],
-        ].map(([k, v]) => (
-          <div key={String(k)} className="py-2">
-            <dt className="text-muted">{k}</dt>
-            <dd className="mt-0.5">{v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <section className="mt-10 border-t border-line pt-5">
-        <h2 className="text-sm font-medium">Google Health (Fitbit)</h2>
+      <section className="mt-10">
+        <h2 className="border-t border-line pt-5 text-sm font-medium">Fitbit</h2>
         {veza ? (
           <>
             <p className="mt-2 text-sm text-muted">
-              Povezano. Koraci, aktivne kalorije i težina se povlače automatski.
+              Povezano. San, HRV, puls u miru, koraci, kalorije, kardio zone i treninzi dolaze sami.
             </p>
             <p className="mt-1 text-sm text-muted">Zadnje povlačenje: {datum(veza.zadnji_sync) ?? 'još nije bilo'}</p>
             {veza.zadnja_greska ? <p className="mt-1 text-sm">Greška: {veza.zadnja_greska}</p> : null}
             <div className="mt-4 flex gap-4 text-sm">
               <form action={sinhronizuj}>
-                <button type="submit" className="underline">
+                <button type="submit" className="underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
                   Povuci sad
                 </button>
               </form>
               <form action={odvezi}>
-                <button type="submit" className="text-muted underline">
+                <button type="submit" className="text-muted underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
                   Odvezi
                 </button>
               </form>
@@ -77,20 +92,39 @@ export default async function Nalog() {
         ) : (
           <>
             <p className="mt-2 text-sm text-muted">
-              Poveži Google račun i Forma sama povlači korake, aktivne kalorije i tezinu.
+              Poveži Google račun i Forma sama povlači sve što Fitbit Air izmjeri. Bez veze nema spremnosti ni zona.
             </p>
-            <a href="/api/zdravlje/povezi" className="mt-4 inline-block rounded-sm bg-ink px-4 py-2 text-sm text-paper">
+            <a
+              href="/api/zdravlje/povezi"
+              className="mt-4 inline-block rounded-sm bg-ink px-4 py-2 text-sm text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
+            >
               Poveži Google Health
             </a>
           </>
         )}
       </section>
 
-      <form action="/auth/signout" method="post" className="mt-auto pt-10">
-        <a href="/ključ" className="text-sm underline">
-          AI pristup
+      <section className="mt-10">
+        <h2 className="border-t border-line pt-5 text-sm font-medium">AI pristup</h2>
+        <p className="mt-2 text-sm text-muted">
+          Ključ pušta tvoj AI da čita podatke iz Forme. Samo čita, ništa ne mijenja. MCP adresa je
+          https://forma-five-beryl.vercel.app/api/mcp, zaglavlje Authorization: Bearer ključ.
+        </p>
+        <Kljuc kljucevi={lista} />
+      </section>
+
+      <section className="mt-10">
+        <h2 className="border-t border-line pt-5 text-sm font-medium">Dijeljenje</h2>
+        <p className="mt-2 text-sm text-muted">
+          Osoba s kodom ti pošalje zahtjev, ti odobriš, i od tada vidite jedno drugo. Tvoji podaci ostaju tvoji.
+        </p>
+        <a href="/ljudi" className="mt-3 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
+          Ljudi i zahtjevi
         </a>
-        <button type="submit" className="ml-4 text-sm text-muted underline">
+      </section>
+
+      <form action="/auth/signout" method="post" className="mt-auto pt-10">
+        <button type="submit" className="text-sm text-muted underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
           Odjava
         </button>
       </form>

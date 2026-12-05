@@ -106,6 +106,14 @@ export type Dan = {
   san_budan_min?: number;
   puls_odmor?: number;
   hrv_ms?: number;
+  dist_m?: number;
+  ukupno_kcal?: number;
+  azm_min?: number;
+  zona_sagor_min?: number;
+  zona_kardio_min?: number;
+  zona_vrh_min?: number;
+  spo2_pct?: number;
+  disanje_bpm?: number;
 };
 
 const civil = (datum: string, sati = 0) => {
@@ -168,6 +176,20 @@ export async function dnevniPodaci(pristup: string, od: string, do_: string): Pr
     if (datum && v !== undefined) uzmi(datum).tezina_kg = Math.round(v * 10) / 10;
   }
 
+  const udaljenost = await dnevni(pristup, 'distance', od, do_).catch(() => []);
+  for (const t of udaljenost) {
+    const datum = danIz(t);
+    const v = broj((t.distance as { millimetersSum?: unknown } | undefined)?.millimetersSum);
+    if (datum && v !== undefined) uzmi(datum).dist_m = Math.round(v / 1000);
+  }
+
+  const ukupno = await dnevni(pristup, 'total-calories', od, do_).catch(() => []);
+  for (const t of ukupno) {
+    const datum = danIz(t);
+    const v = broj((t.totalCalories as { kcalSum?: unknown } | undefined)?.kcalSum);
+    if (datum && v !== undefined) uzmi(datum).ukupno_kcal = Math.round(v);
+  }
+
   const sutra = new Date(Date.parse(`${do_}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
   const san = await dnevniSan(pristup, od, sutra).catch(() => []);
@@ -184,6 +206,17 @@ export async function dnevniPodaci(pristup: string, od: string, do_: string): Pr
     const d = uzmi(o.datum);
     if (o.puls_odmor !== undefined) d.puls_odmor = o.puls_odmor;
     if (o.hrv_ms !== undefined) d.hrv_ms = o.hrv_ms;
+  }
+
+  const kardio = await dnevniKardio(pristup, od, sutra).catch(() => []);
+  for (const k of kardio) {
+    const d = uzmi(k.datum);
+    if (k.azm_min !== undefined) d.azm_min = k.azm_min;
+    if (k.zona_sagor_min !== undefined) d.zona_sagor_min = k.zona_sagor_min;
+    if (k.zona_kardio_min !== undefined) d.zona_kardio_min = k.zona_kardio_min;
+    if (k.zona_vrh_min !== undefined) d.zona_vrh_min = k.zona_vrh_min;
+    if (k.spo2_pct !== undefined) d.spo2_pct = k.spo2_pct;
+    if (k.disanje_bpm !== undefined) d.disanje_bpm = k.disanje_bpm;
   }
 
   return [...poDanu.values()].sort((a, b) => a.datum.localeCompare(b.datum));
@@ -206,13 +239,23 @@ async function popis(pristup: string, tip: string, filter: string, velicina = 10
   return sve;
 }
 
-const msIz = (v: unknown) => (typeof v === 'string' ? Number(v) : typeof v === 'number' ? v : 0);
+const msIz = (v: unknown) => {
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string') return 0;
+  const kaoBroj = Number(v);
+  if (Number.isFinite(kaoBroj) && !v.includes('-')) return kaoBroj;
+  const ms = Date.parse(v);
+  return Number.isNaN(ms) ? 0 : ms;
+};
 const minuta = (pocetak: unknown, kraj: unknown) => Math.max(0, Math.round((msIz(kraj) - msIz(pocetak)) / 60000));
 
 const danIzDatuma = (datum: unknown) => {
-  const d = datum as { year?: number; month?: number; day?: number } | undefined;
-  if (!d?.year || !d?.month || !d?.day) return null;
-  return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+  const d = datum as
+    | { year?: number; month?: number; day?: number; date?: { year?: number; month?: number; day?: number } }
+    | undefined;
+  const k = d?.date ?? d;
+  if (!k?.year || !k?.month || !k?.day) return null;
+  return `${k.year}-${String(k.month).padStart(2, '0')}-${String(k.day).padStart(2, '0')}`;
 };
 
 /** Lokalni datum iz fizickog vremena i pomaka u sekundama, npr. "-14400s". */
@@ -323,4 +366,171 @@ export async function dnevniOporavak(pristup: string, od: string, do_: string): 
   }
 
   return [...poDanu.values()];
+}
+
+
+const sekunde = (v: unknown) => {
+  if (typeof v === 'number') return Math.max(0, Math.round(v));
+  if (typeof v !== 'string') return 0;
+  const n = Number(v.replace('s', ''));
+  return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+};
+
+const ZONA_IZ = { FAT_BURN: 'sagor', CARDIO: 'kardio', PEAK: 'vrh' } as const;
+
+/** Aktivne zone minute, SpO2 i disanje po danu. */
+export async function dnevniKardio(pristup: string, od: string, do_: string): Promise<Dan[]> {
+  const poDanu = new Map<string, Dan>();
+  const uzmi = (datum: string, zona?: string) => {
+    const d = poDanu.get(datum) ?? { datum };
+    if (zona === 'sagor') d.zona_sagor_min = d.zona_sagor_min ?? 0;
+    if (zona === 'kardio') d.zona_kardio_min = d.zona_kardio_min ?? 0;
+    if (zona === 'vrh') d.zona_vrh_min = d.zona_vrh_min ?? 0;
+    poDanu.set(datum, d);
+    return d;
+  };
+
+  const azm = await popis(
+    pristup,
+    'active-zone-minutes',
+    `active_zone_minutes.interval.civil_start_time >= "${od}" AND active_zone_minutes.interval.civil_start_time < "${do_}"`,
+    1000,
+  ).catch(() => []);
+
+  for (const t of azm) {
+    const z = t.activeZoneMinutes as
+      | {
+          interval?: { startTime?: string; endTime?: string; startUtcOffset?: string; civilStartTime?: unknown };
+          heartRateZone?: string;
+          activeZoneMinutes?: string | number;
+        }
+      | undefined;
+    if (!z?.interval) continue;
+    const datum = danIzDatuma(z.interval.civilStartTime) ?? lokalniDatum(z.interval.startTime, z.interval.startUtcOffset);
+    if (!datum) continue;
+    const polje = ZONA_IZ[z.heartRateZone as keyof typeof ZONA_IZ];
+    if (!polje) continue;
+    const min = Math.max(1, minuta(z.interval.startTime, z.interval.endTime));
+    const d = uzmi(datum, polje);
+    const kljuc = `zona_${polje}_min` as 'zona_sagor_min' | 'zona_kardio_min' | 'zona_vrh_min';
+    d[kljuc] = (d[kljuc] ?? 0) + min;
+    d.azm_min = (d.azm_min ?? 0) + Math.round(Number(z.activeZoneMinutes ?? 0));
+  }
+
+  const zasi = await popis(
+    pristup,
+    'daily-oxygen-saturation',
+    `daily_oxygen_saturation.date >= "${od}" AND daily_oxygen_saturation.date < "${do_}"`,
+    1000,
+  ).catch(() => []);
+  for (const t of zasi) {
+    const s = t.dailyOxygenSaturation as { date?: unknown; averagePercentage?: number } | undefined;
+    const datum = danIzDatuma(s?.date);
+    if (datum && typeof s?.averagePercentage === 'number') {
+      uzmi(datum).spo2_pct = Math.round(s.averagePercentage * 10) / 10;
+    }
+  }
+
+  const disanje = await popis(
+    pristup,
+    'daily-respiratory-rate',
+    `daily_respiratory_rate.date >= "${od}" AND daily_respiratory_rate.date < "${do_}"`,
+    1000,
+  ).catch(() => []);
+  for (const t of disanje) {
+    const r = t.dailyRespiratoryRate as { date?: unknown; breathsPerMinute?: number } | undefined;
+    const datum = danIzDatuma(r?.date);
+    if (datum && typeof r?.breathsPerMinute === 'number') {
+      uzmi(datum).disanje_bpm = Math.round(r.breathsPerMinute * 10) / 10;
+    }
+  }
+
+  return [...poDanu.values()];
+}
+
+export type Trening = {
+  vanjski_id: string;
+  datum: string;
+  pocetak: string;
+  kraj: string;
+  tip?: string;
+  naziv?: string;
+  trajanje_s?: number;
+  kcal?: number;
+  dist_m?: number;
+  koraci?: number;
+  puls_prosj?: number;
+  zona_lako_s?: number;
+  zona_umereno_s?: number;
+  zona_jako_s?: number;
+  zona_vrh_s?: number;
+  izvor?: string;
+};
+
+type SiroviTrening = {
+  exercise?: {
+    interval?: { startTime?: string; endTime?: string; startUtcOffset?: string };
+    exerciseType?: string;
+    displayName?: string;
+    activeDuration?: string;
+    metricsSummary?: {
+      caloriesKcal?: number;
+      distanceMillimeters?: number | string;
+      steps?: string | number;
+      averageHeartRateBeatsPerMinute?: string | number;
+      heartRateZoneDurations?: {
+        lightTime?: string;
+        moderateTime?: string;
+        vigorousTime?: string;
+        peakTime?: string;
+      };
+    };
+  };
+  dataSource?: { platform?: string };
+};
+
+/** Uredajevi treninzi sa zonama, iz Google Healtha. */
+export async function uredajiTreninzi(pristup: string, od: string, do_: string): Promise<Trening[]> {
+  const tocke = await popis(
+    pristup,
+    'exercise',
+    `exercise.interval.civil_start_time >= "${od}" AND exercise.interval.civil_start_time < "${do_}"`,
+    100,
+  );
+
+  const rez: Trening[] = [];
+  for (const sirovi of tocke as unknown as ({ name?: string } & SiroviTrening)[]) {
+    const e = sirovi.exercise;
+    const interval = e?.interval;
+    if (!e || !interval?.startTime || !interval?.endTime) continue;
+    const datum = lokalniDatum(interval.startTime, interval.startUtcOffset);
+    if (!datum) continue;
+
+    const m = e.metricsSummary;
+    const zone = m?.heartRateZoneDurations;
+    const distMm = broj(m?.distanceMillimeters);
+
+    rez.push({
+      vanjski_id: sirovi.name ?? `${interval.startTime}-${e.exerciseType ?? 'trening'}`,
+      datum,
+      pocetak: interval.startTime,
+      kraj: interval.endTime,
+      tip: e.exerciseType,
+      naziv: e.displayName,
+      trajanje_s: sekunde(e.activeDuration) || minuta(interval.startTime, interval.endTime) * 60,
+      kcal: broj(m?.caloriesKcal) !== undefined ? Math.round(broj(m?.caloriesKcal) as number) : undefined,
+      dist_m: distMm !== undefined ? Math.round(distMm / 1000) || undefined : undefined,
+      koraci: broj(m?.steps) !== undefined ? Math.round(broj(m?.steps) as number) : undefined,
+      puls_prosj: broj(m?.averageHeartRateBeatsPerMinute) !== undefined
+        ? Math.round(broj(m?.averageHeartRateBeatsPerMinute) as number)
+        : undefined,
+      zona_lako_s: sekunde(zone?.lightTime),
+      zona_umereno_s: sekunde(zone?.moderateTime),
+      zona_jako_s: sekunde(zone?.vigorousTime),
+      zona_vrh_s: sekunde(zone?.peakTime),
+      izvor: sirovi.dataSource?.platform ?? 'GOOGLE',
+    });
+  }
+
+  return rez.sort((a, b) => a.pocetak.localeCompare(b.pocetak));
 }

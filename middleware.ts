@@ -4,7 +4,9 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/nalog', '/ljudi', '/u', '/kljuc', '/spremnost'];
+const ZASTICENO = ['/', '/nalog', '/ljudi', '/u', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin'];
+// '/' se usporedjuje tocno, inace bi svaka ruta pala pod zasticeno.
+const zasticena = (put: string) => put === '/' || ZASTICENO.some((p) => p !== '/' && put.startsWith(p));
 
 export async function middleware(request: NextRequest) {
   const put = request.nextUrl.pathname;
@@ -29,7 +31,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(nazad);
   }
 
-  const cuvaj = put === '/login' || ZASTICENO.some((p) => put.startsWith(p));
+  const cuvaj = put === '/login' || zasticena(put);
   if (!cuvaj) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
@@ -47,7 +49,7 @@ export async function middleware(request: NextRequest) {
 
   const { data } = await supabase.auth.getUser();
 
-  if (!data.user && ZASTICENO.some((p) => put.startsWith(p))) {
+  if (!data.user && zasticena(put)) {
     const login = request.nextUrl.clone();
     login.pathname = '/login';
     login.searchParams.set('dalje', put);
@@ -65,5 +67,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc', '/spremnost'],
+  matcher: ['/', '/login', '/nalog/:path*', '/ljudi', '/u/:path*', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin'],
 };

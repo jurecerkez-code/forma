@@ -1,59 +1,47 @@
 // Servisni radnik: app radi i bez mreže.
-// Navigacije idu mrežom kad je ima, a iz cachea kad je nema. Static i slike
-// vježbi su cache-first jer se ne mijenjaju.
+// Pri instalaciji se spremi samo ljuska (/ i /treniraj), a ostale stranice i
+// slike vježbi se tove u pozadini nakon aktivacije. Tako je app spremna za
+// offline u sekundi, a ne nakon osamdeset zahtjeva.
 
-const VERZIJA = 'forma-v1';
+const VERZIJA = 'forma-v2';
 
-const JEZGRO = [
-  '/',
-  '/treniraj',
-  '/hrana',
-  '/kardio',
-  '/kalendar',
-  '/checkin',
-  '/izvjestaj',
-  '/nalog',
-  '/manifest.webmanifest',
-];
+const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
+
+const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/nalog'];
+
+async function spremi(cache, putanja) {
+  try {
+    const odgovor = await fetch(putanja, { cache: 'reload' });
+    if (odgovor.ok) await cache.put(putanja, odgovor.clone());
+  } catch {
+    // Bez mreže, dolazi pri sljedećem posjetu.
+  }
+}
+
+async function ugrijOstalo() {
+  const cache = await caches.open(VERZIJA);
+  await Promise.all(OSTALO.map((putanja) => spremi(cache, putanja)));
+
+  try {
+    const odgovor = await fetch('/vjezbe/popis.json', { cache: 'reload' });
+    if (!odgovor.ok) return;
+    const putanje = await odgovor.json();
+    await Promise.all(
+      putanje.map(async (putanja) => {
+        if (await cache.match(putanja)) return;
+        await spremi(cache, putanja);
+      }),
+    );
+  } catch {
+    // Slike traže mrežu dok se ne dovuče popis.
+  }
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     (async () => {
       const cache = await caches.open(VERZIJA);
-      await Promise.all(
-        JEZGRO.map(async (putanja) => {
-          try {
-            const odgovor = await fetch(putanja, { cache: 'reload' });
-            if (odgovor.ok) await cache.put(putanja, odgovor.clone());
-          } catch {
-            // Bez mreže pri instalaciji, stranica se cachea pri prvom posjetu.
-          }
-        }),
-      );
-
-      // Slike vježbi: bez ovoga offline stranica ima slomljene ikone jer se
-      // prvi posjet dogodi prije nego radnik preuzme stranicu.
-      try {
-        const odgovor = await fetch('/vjezbe/popis.json', { cache: 'reload' });
-        if (odgovor.ok) {
-          const putanje = await odgovor.json();
-          await cache.put('/vjezbe/popis.json', new Response(JSON.stringify(putanje)));
-          await Promise.all(
-            putanje.map(async (putanja) => {
-              if (await cache.match(putanja)) return;
-              try {
-                const slika = await fetch(putanja, { cache: 'reload' });
-                if (slika.ok) await cache.put(putanja, slika.clone());
-              } catch {
-                // Slika se dovuče pri sljedećem posjetu.
-              }
-            }),
-          );
-        }
-      } catch {
-        // Bez popisa se app i dalje koristi, samo slike traže mrežu.
-      }
-
+      await Promise.all(LJUSKA.map((putanja) => spremi(cache, putanja)));
       await self.skipWaiting();
     })(),
   );
@@ -65,6 +53,8 @@ self.addEventListener('activate', (e) => {
       const kljucevi = await caches.keys();
       await Promise.all(kljucevi.filter((k) => k !== VERZIJA).map((k) => caches.delete(k)));
       await self.clients.claim();
+      // Grijanje ide u pozadini, aktivacija se ne čeka.
+      e.waitUntil(ugrijOstalo());
     })(),
   );
 });

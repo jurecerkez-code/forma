@@ -10,123 +10,118 @@ const outDir = join(root, 'docs', 'images');
 mkdirSync(outDir, { recursive: true });
 
 const font = (file) => `data:font/woff2;base64,${readFileSync(join(fontDir, file)).toString('base64')}`;
-const satoshi400 = font('satoshi-400.woff2');
-const satoshi700 = font('satoshi-700.woff2');
-const boska = font('boska-400.woff2');
+const switzer400 = font('switzer-400.woff2');
+const switzer600 = font('switzer-600.woff2');
 
-const macros = (p, c, f) =>
-  `<div class="macros"><span><b>P</b> ${p}</span><span><b>C</b> ${c}</span><span><b>M</b> ${f}</span></div>`;
+// Real output of src/domain/regimes.ts for: male 28, 180 cm, 80 kg, moderate, 4 training days.
+const week = [
+  { day: 'pon', type: 'T', kcal: 2393 },
+  { day: 'uto', type: 'O', kcal: 1980 },
+  { day: 'sri', type: 'T', kcal: 2393 },
+  { day: 'cet', type: 'O', kcal: 1980 },
+  { day: 'pet', type: 'T', kcal: 2393 },
+  { day: 'sub', type: 'O', kcal: 1980 },
+  { day: 'ned', type: 'T', kcal: 2393 },
+];
+const peak = Math.max(...week.map((d) => d.kcal));
+const average = Math.round(week.reduce((sum, d) => sum + d.kcal, 0) / week.length);
+
+const rows = [
+  { label: 'Energija', value: '2393', unit: 'kcal', ri: 2000 },
+  { label: 'Proteini', value: '176', unit: 'g', ri: 50 },
+  { label: 'Ugljikohidrati', value: '179', unit: 'g', ri: 260 },
+  { label: 'Masti', value: '108', unit: 'g', ri: 70 },
+];
+
+const bar = (d) => `
+    <div class="day">
+      <div class="kcal">${d.kcal}</div>
+      <div class="bar ${d.type === 'T' ? 'train' : 'rest'}" style="height:${Math.round((d.kcal / peak) * 112)}px"></div>
+      <div class="name">${d.day}</div>
+    </div>`;
 
 const html = `<!doctype html>
 <html lang="hr"><meta charset="utf-8">
 <style>
-  @font-face { font-family: Satoshi; font-weight: 400; src: url(${satoshi400}) format('woff2'); }
-  @font-face { font-family: Satoshi; font-weight: 700; src: url(${satoshi700}) format('woff2'); }
-  @font-face { font-family: Boska; font-weight: 400; src: url(${boska}) format('woff2'); }
+  @font-face { font-family: Switzer; font-weight: 400; src: url(${switzer400}) format('woff2'); }
+  @font-face { font-family: Switzer; font-weight: 600; src: url(${switzer600}) format('woff2'); }
   :root {
-    --paper: #f2eee5;
-    --card: #fffdf7;
-    --ink: #16150f;
-    --muted: #6f6a5e;
-    --line: #e0d9cb;
-    --accent: #ad4a20;
-    --good: #2f5d46;
+    --paper: #f7f5f0;
+    --ink: #14130f;
+    --muted: #5d584d;
+    --line: #d6cfc0;
   }
   * { box-sizing: border-box; margin: 0; }
-  html, body { width: 2400px; height: 1000px; overflow: hidden; }
+  html, body { width: 2000px; height: 1040px; overflow: hidden; }
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: Satoshi, sans-serif;
-    padding: 84px 96px;
+    font-family: Switzer, sans-serif;
+    padding: 88px 92px;
     display: grid;
-    grid-template-columns: 760px 1fr;
-    gap: 72px;
+    grid-template-columns: 1fr 660px;
+    gap: 80px;
     align-items: center;
-    position: relative;
-  }
-  body::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(22,21,15,0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(22,21,15,0.045) 1px, transparent 1px);
-    background-size: 96px 96px;
-    pointer-events: none;
-  }
-  .left { position: relative; }
-  .kicker {
-    font-size: 26px;
-    color: var(--muted);
-    margin-bottom: 26px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid var(--line);
-    max-width: 520px;
   }
   h1 {
-    font-family: Boska, serif;
-    font-size: 168px;
-    line-height: 0.9;
-    letter-spacing: -0.03em;
-    margin-bottom: 34px;
+    font-size: 138px;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.84;
   }
-  h1 em { font-style: italic; color: var(--accent); }
-  .pitch { font-size: 40px; line-height: 1.28; color: #24221a; max-width: 660px; margin-bottom: 40px; }
-  .facts { display: flex; gap: 34px; font-size: 24px; color: var(--muted); }
-  .facts b { color: var(--ink); font-weight: 700; }
-  .right { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-  .card {
-    background: var(--card);
+  .tagline { font-size: 30px; line-height: 1.42; color: var(--muted); margin-top: 28px; max-width: 560px; }
+  .rule { height: 1px; background: var(--line); margin: 40px 0 28px; max-width: 500px; }
+  .week { display: flex; gap: 10px; align-items: flex-end; }
+  .day { width: 58px; text-align: center; }
+  .kcal { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 7px; }
+  .bar { border-radius: 2px 2px 0 0; }
+  .bar.train { background: var(--ink); }
+  .bar.rest { border: 1px solid var(--line); }
+  .name { font-size: 16px; color: var(--muted); margin-top: 9px; }
+  .avg { font-size: 21px; color: var(--muted); margin-top: 24px; max-width: 540px; line-height: 1.4; }
+  .avg b { color: var(--ink); font-weight: 600; }
+  .decl {
+    background: #fffdf8;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 30px 32px;
-    box-shadow: 0 1px 0 rgba(22,21,15,0.04);
+    border-top: 6px solid var(--ink);
+    padding: 34px 40px 30px;
   }
-  .label {
-    font-size: 26px;
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
-  .big { font-size: 78px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .unit { font-size: 30px; font-weight: 400; color: var(--muted); margin-left: 8px; }
-  .macros { display: flex; gap: 22px; margin-top: 14px; font-size: 25px; font-variant-numeric: tabular-nums; color: #3a372e; }
-  .macros b { color: var(--accent); font-weight: 700; }
-  .row { display: flex; justify-content: space-between; font-size: 26px; padding: 11px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-  .row:last-child { border-bottom: 0; }
-  .row span { color: var(--muted); }
-  .next { margin-top: 16px; font-size: 26px; color: var(--good); font-weight: 700; }
-  .delta { font-size: 78px; font-weight: 700; color: var(--good); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .note { margin-top: 14px; font-size: 24px; color: var(--muted); }
+  .decl-head { margin-bottom: 22px; }
+  .decl-head h2 { font-size: 27px; font-weight: 600; letter-spacing: -0.01em; }
+  .decl-head span { display: block; font-size: 20px; color: var(--muted); margin-top: 6px; }
+  .row { display: grid; grid-template-columns: 1fr auto 96px; align-items: baseline; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .label { font-size: 27px; }
+  .row .value { font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .row .value small { font-size: 19px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .row .pct { font-size: 18px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .row.big .label { font-size: 27px; }
+  .row.big .value { font-size: 56px; letter-spacing: -0.02em; }
+  .foot { font-size: 19px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; line-height: 1.4; }
 </style>
-<div class="left">
-  <div class="kicker">Mjeri ono što radi. Ostalo je šum.</div>
-  <h1>For<em>ma</em></h1>
-  <div class="pitch">Kalorije, makro i mikro nutrijenti, treninzi i progressive overload. Tri režima, šest šablona, sve u jednoj bazi.</div>
-  <div class="facts"><span><b>87</b> testova</span><span><b>3</b> režima</span><span><b>6</b> šablona</span><span><b>36</b> nutrijenata</span></div>
+<div>
+  <h1>Forma</h1>
+  <div class="tagline">Kalorije, makro i mikro nutrijenti, trening i progresija. Bez trenera i bez pretplate.</div>
+  <div class="rule"></div>
+  <div class="week">${week.map(bar).join('')}</div>
+  <div class="avg">Tjedan: <b>${average} kcal</b> prosječno. Dan treninga nosi više, dan odmora vraća razliku.</div>
 </div>
-<div class="right">
-  <div class="card">
-    <div class="label">Cut, dan treninga</div>
-    <div class="big">2393<span class="unit">kcal</span></div>
-    ${macros(176, 179, 108)}
+<div class="decl">
+  <div class="decl-head">
+    <h2>Deklaracija, dan treninga</h2>
+    <span>cut, 4 treninga tjedno, 80 kg</span>
   </div>
-  <div class="card">
-    <div class="label">Cut, dan odmora</div>
-    <div class="big">1980<span class="unit">kcal</span></div>
-    ${macros(176, 74, 109)}
-  </div>
-  <div class="card">
-    <div class="label">Bench Press, 3 × 6-8</div>
-    <div class="row"><span>80 kg × 8</span>RIR 1</div>
-    <div class="row"><span>80 kg × 8</span>RIR 1</div>
-    <div class="next">→ 82.5 kg × 6</div>
-  </div>
-  <div class="card">
-    <div class="label">Mjesec, e1RM</div>
-    <div class="delta">+4.0%</div>
-    <div class="note">101 kg → 105 kg, napredak</div>
-  </div>
+  ${rows
+    .map(
+      (r, i) => `
+  <div class="row${i === 0 ? ' big' : ''}">
+    <div class="label">${r.label}</div>
+    <div class="value">${r.value}<small>${r.unit}</small></div>
+    <div class="pct">${Math.round((Number(r.value) / r.ri) * 100)}% RI</div>
+  </div>`,
+    )
+    .join('')}
+  <div class="foot">36 nutrijenata se prati. Referentne vrijednosti iz Uredbe EU 1169/2011.</div>
 </div>
 </html>`;
 
@@ -139,7 +134,7 @@ execFileSync(chrome, [
   '--disable-gpu',
   '--hide-scrollbars',
   '--force-device-scale-factor=1',
-  '--window-size=2400,1000',
+  '--window-size=2000,1040',
   `--screenshot=${png}`,
   pathToFileURL(join(outDir, 'hero.html')).href,
 ], { stdio: 'inherit' });

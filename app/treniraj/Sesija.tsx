@@ -81,9 +81,7 @@ export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
 
       <div className="mt-6 flex items-baseline justify-between">
         <span className="text-sm text-muted">{program}</span>
-        <span className="text-sm text-muted">
-          {gotovo}/{ukupno} serija
-        </span>
+        <span className="text-sm text-muted">{datum}</span>
       </div>
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">

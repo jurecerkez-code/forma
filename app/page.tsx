@@ -40,7 +40,7 @@ export default function Danas() {
           Forma
         </a>
         <nav className="flex items-baseline gap-4 text-sm">
-          <a href="/treniraj" className="underline">
+          <a href="/treniraj" className="text-muted underline">
             Trening
           </a>
           <a href="/kalendar" className="text-muted underline">
@@ -115,7 +115,7 @@ export default function Danas() {
       </section>
 
       <footer className="mt-auto pt-12 text-xs text-muted">
-        Brojevi su iz motora, profil je privremen. Onboarding, hrana i trening dolaze u sljedećem koraku.
+        Trening, hrana i mjere se spremaju na ovom uređaju. Prijava čuva isti log na računu, na svim uređajima.
       </footer>
     </main>
   );

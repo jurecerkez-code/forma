@@ -53,6 +53,11 @@ def main() -> None:
             promijenjeno += 1
 
     JSON.write_text(json.dumps(vjezbe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Popis slika za servisnog radnika: bez njega offline ostane bez slika.
+    putanje = sorted({slika for v in vjezbe for slika in v["images"]})
+    (IZLAZ / "popis.json").write_text(json.dumps(putanje, ensure_ascii=False) + "\n", encoding="utf-8")
+
     ukupno = sum(f.stat().st_size for f in IZLAZ.glob("*.webp"))
     print(f"{len(vjezbe)} vježbi, {promijenjeno} zapisa promijenjeno")
     print(f"{len(list(IZLAZ.glob('*.webp')))} slika, {ukupno / 1024 / 1024:.2f} MB")

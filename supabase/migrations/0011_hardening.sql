@@ -5,7 +5,7 @@ alter table forma.veze add column if not exists osvjezi_istjece timestamptz;
 -- stara funkcija nije primala istek refresh tokena, pa se nikad nije znalo kad veza pada
 drop function if exists forma.veza_postavi(text, text, text, text, timestamptz, text);
 
-create function forma.veza_postavi(
+create or replace function forma.veza_postavi(
   p_health_user_id text,
   p_legacy_user_id text,
   p_pristup text,

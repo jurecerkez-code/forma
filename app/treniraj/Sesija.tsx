@@ -26,6 +26,31 @@ type SetLog = { kg: string; reps: string; gotov: boolean };
 type Log = Record<string, Record<string, Record<string, SetLog[]>>>;
 
 const KLJUC = 'forma:log';
+const VRIJEME = 'forma:vrijeme';
+
+type Vrijeme = { od: string; do: string | null };
+type SvaVremena = Record<string, Record<string, Vrijeme>>;
+
+function citajVremena(): SvaVremena {
+  try {
+    return JSON.parse(localStorage.getItem(VRIJEME) ?? '{}') as SvaVremena;
+  } catch {
+    return {};
+  }
+}
+
+function pisiVremena(v: SvaVremena) {
+  localStorage.setItem(VRIJEME, JSON.stringify(v));
+}
+
+// Trajanje treninga za prikaz: m:ss do jednog sata, dalje h:mm:ss.
+function trajanje(od: string, do_: string | null) {
+  const sek = Math.max(0, Math.round(((do_ ? new Date(do_).getTime() : Date.now()) - new Date(od).getTime()) / 1000));
+  const h = Math.floor(sek / 3600);
+  const m = Math.floor((sek % 3600) / 60);
+  const s = sek % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
 
 function danas() {
   const d = new Date();
@@ -50,12 +75,15 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const [programId, setProgramId] = useState(programi[0]?.id ?? 'ppl');
   const [danKey, setDanKey] = useState(programi[0]?.days[0]?.key ?? 'push');
   const [log, setLog] = useState<Log>({});
+  const [vremena, setVremena] = useState<SvaVremena>({});
   const [otvorena, setOtvorena] = useState<string | null>(null);
   const datum = useMemo(danas, []);
   const kasnije = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const vremenaRef = useRef<SvaVremena>({});
 
   const ucitaj = useCallback(() => {
     setLog(citaj());
+    setVremena(citajVremena());
     setCustom(vlastitiProgram());
   }, []);
 
@@ -77,6 +105,26 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const dan = program.days.find((d) => d.key === danKey) ?? program.days[0];
   const kljuc = `${program.id}:${dan.key}`;
 
+  vremenaRef.current = vremena;
+  const vrijeme = vremena[datum]?.[kljuc] ?? null;
+
+  function postaviVrijeme(novo: Vrijeme | null) {
+    const sva = { ...citajVremena() };
+    const zaDan = { ...(sva[datum] ?? {}) };
+    if (novo) zaDan[kljuc] = novo;
+    else delete zaDan[kljuc];
+    sva[datum] = zaDan;
+    pisiVremena(sva);
+    setVremena(sva);
+  }
+
+  // Sat kuca samo dok trening traje.
+  useEffect(() => {
+    if (!vrijeme || vrijeme.do) return;
+    const t = setInterval(() => setVremena(citajVremena()), 1000);
+    return () => clearInterval(t);
+  }, [vrijeme]);
+
   function spremi(novi: Log) {
     setLog(novi);
     localStorage.setItem(KLJUC, JSON.stringify(novi));
@@ -95,6 +143,11 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     const lista = (s[v.name] ??= Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false })));
     lista[i] = { ...lista[i], [polje]: vrijednost };
     spremi(novi);
+
+    // Prva kvačica pokreće sat, da ne moraš misliti na gumb.
+    if (polje === 'gotov' && vrijednost === true && !vremenaRef.current[datum]?.[kljuc]) {
+      postaviVrijeme({ od: new Date().toISOString(), do: null });
+    }
   }
 
   const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
@@ -167,6 +220,38 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           </span>
         </div>
         <p className="mt-1 text-sm text-muted">{dan.focus.join(', ')}</p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          {vrijeme ? (
+            <>
+              <span className="tabular-nums">
+                {vrijeme.do ? `Trajanje ${trajanje(vrijeme.od, vrijeme.do)}` : `Traje ${trajanje(vrijeme.od, null)}`}
+              </span>
+              {vrijeme.do ? (
+                <button
+                  onClick={() => postaviVrijeme({ od: vrijeme.od, do: null })}
+                  className="text-muted underline underline-offset-4"
+                >
+                  nastavi
+                </button>
+              ) : (
+                <button
+                  onClick={() => postaviVrijeme({ od: vrijeme.od, do: new Date().toISOString() })}
+                  className="rounded-sm border border-ink px-3 py-1"
+                >
+                  Završi trening
+                </button>
+              )}
+            </>
+          ) : (
+            <button
+              onClick={() => postaviVrijeme({ od: new Date().toISOString(), do: null })}
+              className="rounded-sm border border-line px-3 py-1 text-muted"
+            >
+              Počni trening
+            </button>
+          )}
+        </div>
       </section>
 
       <ol className="mt-8 border-t border-line">

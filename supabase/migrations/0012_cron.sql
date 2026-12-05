@@ -2,7 +2,7 @@
 -- Guard: p_user se prihvaca samo ako poziv dolazi sa service_role, inace se ignorira i baca greska.
 
 drop function if exists forma.aktivnost_upisi(jsonb);
-create function forma.aktivnost_upisi(dani jsonb, p_user uuid default null)
+create or replace function forma.aktivnost_upisi(dani jsonb, p_user uuid default null)
 returns integer
 language plpgsql
 security definer
@@ -72,7 +72,7 @@ end;
 $$;
 
 drop function if exists forma.uredaji_upisi(jsonb);
-create function forma.uredaji_upisi(treninzi jsonb, p_user uuid default null)
+create or replace function forma.uredaji_upisi(treninzi jsonb, p_user uuid default null)
 returns integer
 language plpgsql
 security definer
@@ -136,7 +136,7 @@ end;
 $$;
 
 drop function if exists forma.veza_sync_zapis(text, boolean);
-create function forma.veza_sync_zapis(p_greska text default null, p_ok boolean default true, p_user uuid default null)
+create or replace function forma.veza_sync_zapis(p_greska text default null, p_ok boolean default true, p_user uuid default null)
 returns void
 language plpgsql
 security definer
@@ -186,7 +186,7 @@ $$;
 -- cron mora moci upisati osvjezene tokene, pa i veza_postavi prima p_user
 drop function if exists forma.veza_postavi(text, text, text, text, timestamptz, text, timestamptz);
 
-create function forma.veza_postavi(
+create or replace function forma.veza_postavi(
   p_health_user_id text,
   p_legacy_user_id text,
   p_pristup text,

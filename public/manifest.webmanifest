@@ -1,0 +1,15 @@
+{
+  "name": "Forma",
+  "short_name": "Forma",
+  "description": "Hrana, trening i oporavak na jednom mjestu.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "hr",
+  "icons": [
+    { "src": "/ikone/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikone/512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

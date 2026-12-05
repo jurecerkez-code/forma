@@ -1,0 +1,228 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import type { ExerciseMedia } from '@/lib/exercises';
+import { Nav } from '@/lib/Nav';
+import { obujam, type Log as StoreLog } from '@/lib/store';
+
+export type Vjezba = {
+  name: string;
+  muscle: string;
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+  rirTarget: number;
+  incrementKg: number;
+  media: ExerciseMedia | null;
+};
+
+export type Dan = { key: string; name: string; focus: string[]; exercises: Vjezba[] };
+
+type SetLog = { kg: string; reps: string; gotov: boolean };
+type Log = Record<string, Record<string, Record<string, SetLog[]>>>;
+
+const KLJUC = 'forma:log';
+
+function danas() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function citaj(): Log {
+  try {
+    return JSON.parse(localStorage.getItem(KLJUC) ?? '{}') as Log;
+  } catch {
+    return {};
+  }
+}
+
+export function Sesija({ program, dani }: { program: string; dani: Dan[] }) {
+  const [danKey, setDanKey] = useState(dani[0].key);
+  const [log, setLog] = useState<Log>({});
+  const [otvorena, setOtvorena] = useState<string | null>(null);
+  const dan = dani.find((d) => d.key === danKey)!;
+  const datum = useMemo(danas, []);
+
+  useEffect(() => {
+    setLog(citaj());
+    const zadnji = localStorage.getItem('forma:dan');
+    if (zadnji && dani.some((d) => d.key === zadnji)) setDanKey(zadnji);
+  }, [dani]);
+
+  function spremi(novi: Log) {
+    setLog(novi);
+    localStorage.setItem(KLJUC, JSON.stringify(novi));
+  }
+
+  function setovi(v: Vjezba): SetLog[] {
+    return log[datum]?.[danKey]?.[v.name] ?? Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false }));
+  }
+
+  function promijeni(v: Vjezba, i: number, polje: keyof SetLog, vrijednost: string | boolean) {
+    const novi: Log = structuredClone(log);
+    const d = (novi[datum] ??= {});
+    const s = (d[danKey] ??= {});
+    const lista = (s[v.name] ??= Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false })));
+    lista[i] = { ...lista[i], [polje]: vrijednost };
+    spremi(novi);
+  }
+
+  const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
+  const gotovo = dan.exercises.reduce(
+    (n, v) => n + setovi(v).filter((s) => s.gotov).length,
+    0,
+  );
+
+  const vol = useMemo(() => obujam(log as StoreLog, datum), [log, datum]);
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
+      <Nav />
+
+      <div className="mt-6 flex items-baseline justify-between">
+        <span className="text-sm text-muted">{program}</span>
+        <span className="text-sm text-muted">
+          {gotovo}/{ukupno} serija
+        </span>
+      </div>
+
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {dani.map((d) => (
+          <button
+            key={d.key}
+            onClick={() => {
+              setDanKey(d.key);
+              localStorage.setItem('forma:dan', d.key);
+            }}
+            className={
+              d.key === danKey
+                ? 'whitespace-nowrap rounded-sm bg-ink px-3 py-2 text-sm text-paper'
+                : 'whitespace-nowrap rounded-sm border border-line px-3 py-2 text-sm text-muted'
+            }
+          >
+            {d.name}
+          </button>
+        ))}
+      </div>
+
+      <section className="mt-8">
+        <div className="flex items-baseline justify-between">
+          <h1 className="text-3xl font-semibold tracking-tight">{dan.name}</h1>
+          <span className="text-sm text-muted">
+            {gotovo}/{ukupno} serija
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-muted">{dan.focus.join(', ')}</p>
+      </section>
+
+      <ol className="mt-8 border-t border-line">
+        {dan.exercises.map((v) => {
+          const otv = otvorena === v.name;
+          const lista = setovi(v);
+          const zavrseno = lista.filter((s) => s.gotov).length;
+
+          return (
+            <li key={v.name} className="border-b border-line">
+              <button
+                onClick={() => setOtvorena(otv ? null : v.name)}
+                className="flex w-full items-center gap-4 py-4 text-left"
+              >
+                {v.media ? (
+                  <img
+                    src={v.media.images[0]}
+                    alt={v.name}
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 shrink-0 rounded-sm border border-line bg-card object-cover"
+                  />
+                ) : (
+                  <span className="h-16 w-16 shrink-0 rounded-sm border border-line bg-card" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-base font-medium">{v.name}</span>
+                  <span className="mt-0.5 block text-sm text-muted">
+                    {v.sets} × {v.repsMin}–{v.repsMax} · {v.muscle}
+                  </span>
+                </span>
+                <span className="text-sm text-muted">{zavrseno}/{v.sets}</span>
+              </button>
+
+              {otv ? (
+                <div className="pb-6">
+                  {v.media ? (
+                    <div className="relative aspect-4/3 w-full overflow-hidden rounded-sm border border-line bg-card">
+                      <img src={v.media.images[0]} alt={`${v.name}, početak`} className="anim-a absolute inset-0 h-full w-full object-contain" />
+                      <img src={v.media.images[1]} alt={`${v.name}, kraj`} className="anim-b absolute inset-0 h-full w-full object-contain" />
+                    </div>
+                  ) : null}
+
+                  {v.media ? (
+                    <ul className="mt-3 space-y-1 text-sm text-muted">
+                      {v.media.cues.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  <table className="mt-4 w-full text-sm">
+                    <thead>
+                      <tr className="text-muted">
+                        <th className="w-10 py-1 text-left font-normal">set</th>
+                        <th className="py-1 text-left font-normal">kg</th>
+                        <th className="py-1 text-left font-normal">ponavljanja</th>
+                        <th className="w-14 py-1 text-right font-normal">gotovo</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lista.map((s, i) => (
+                        <tr key={i} className="border-t border-line">
+                          <td className="py-2 text-muted">{i + 1}</td>
+                          <td className="py-2 pr-2">
+                            <input
+                              inputMode="decimal"
+                              value={s.kg}
+                              onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
+                              placeholder="0"
+                              className="w-20 border-b border-line bg-transparent py-1 text-base outline-none"
+                            />
+                          </td>
+                          <td className="py-2 pr-2">
+                            <input
+                              inputMode="numeric"
+                              value={s.reps}
+                              onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
+                              placeholder={`${v.repsMin}–${v.repsMax}`}
+                              className="w-24 border-b border-line bg-transparent py-1 text-base outline-none"
+                            />
+                          </td>
+                          <td className="py-2 text-right">
+                            <input
+                              type="checkbox"
+                              checked={s.gotov}
+                              onChange={(e) => promijeni(v, i, 'gotov', e.target.checked)}
+                              className="h-5 w-5 accent-black"
+                              aria-label={`Set ${i + 1} gotov`}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  <p className="mt-3 text-sm text-muted">
+                    RIR {v.rirTarget} · +{v.incrementKg} kg kad svi setovi dođu do {v.repsMax}
+                  </p>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+
+      <footer className="mt-auto pt-10 text-xs text-muted">
+        Danas: <span className="text-ink">{vol.kg} kg</span> obujma, {vol.serija} serija. Podaci se spremaju na ovom
+        uređaju; prijava ih čuva na računu.
+      </footer>
+    </main>
+  );
+}

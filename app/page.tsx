@@ -1,4 +1,5 @@
 import { targetsForDay, type BodyProfile } from '@/src/domain/regimes';
+import { Pregled } from '@/lib/Pregled';
 
 // Stand-in profile until auth and onboarding exist. Numbers come from the real engine.
 const demo: BodyProfile = {
@@ -35,9 +36,26 @@ export default function Danas() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col px-6 py-10 sm:px-8 sm:py-14">
       <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <span className="text-xl font-semibold tracking-tight">Forma</span>
-        <span className="text-sm text-muted">demo profil, 80 kg</span>
+        <a href="/" className="text-xl font-semibold tracking-tight">
+          Forma
+        </a>
+        <nav className="flex items-baseline gap-4 text-sm">
+          <a href="/treniraj" className="underline">
+            Trening
+          </a>
+          <a href="/kalendar" className="text-muted underline">
+            Kalendar
+          </a>
+          <a href="/checkin" className="text-muted underline">
+            Check-in
+          </a>
+          <a href="/hrana" className="text-muted underline">
+            Hrana
+          </a>
+        </nav>
       </header>
+
+      <Pregled />
 
       <section className="mt-12">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">

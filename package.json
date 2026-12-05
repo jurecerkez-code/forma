@@ -18,6 +18,7 @@
     "bdd:ui": "bddgen && playwright test --ui"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "next": "^15.5.4",

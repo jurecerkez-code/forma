@@ -36,3 +36,36 @@ body {
     transition: none;
   }
 }
+
+/* Dvije faze pokreta: prva slika pa druga, kao kratki prikaz izvođenja. */
+@keyframes forma-a {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes forma-b {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.anim-a {
+  opacity: 1;
+  animation: forma-a 1.8s steps(1, end) infinite;
+}
+
+.anim-b {
+  opacity: 0;
+  animation: forma-b 1.8s steps(1, end) infinite;
+}

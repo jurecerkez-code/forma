@@ -303,3 +303,47 @@ export async function potpisiSlike(putanje: string[]) {
   }
   return mapa;
 }
+
+// Trening ide na istu vremensku crtu kao Fitbit: jedan red po vjezbi.
+export async function zapisiTreningNaVremensku(trening: {
+  datum: string;
+  kljuc: string;
+  od: string;
+  do: string;
+  vjezbe: { ime: string; od: string; do: string }[];
+}) {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+
+  const sekunde = (a: string, b: string) => Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 1000));
+
+  const redovi = trening.vjezbe.length
+    ? trening.vjezbe.map((v) => ({
+        vanjski_id: `forma:${trening.datum}:${trening.kljuc}:${v.ime}`,
+        datum: trening.datum,
+        pocetak: v.od,
+        kraj: v.do,
+        tip: 'strength',
+        naziv: v.ime,
+        trajanje_s: sekunde(v.od, v.do),
+        izvor: 'forma',
+      }))
+    : [
+        {
+          vanjski_id: `forma:${trening.datum}:${trening.kljuc}`,
+          datum: trening.datum,
+          pocetak: trening.od,
+          kraj: trening.do,
+          tip: 'strength',
+          naziv: trening.kljuc,
+          trajanje_s: sekunde(trening.od, trening.do),
+          izvor: 'forma',
+        },
+      ];
+
+  const { data, error } = await sb.rpc('uredaji_upisi', { treninzi: redovi });
+  if (error) return { greska: error.message };
+  revalidatePath('/kardio');
+  return { ok: true, redova: data as number };
+}

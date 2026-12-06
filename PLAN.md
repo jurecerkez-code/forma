@@ -1233,6 +1233,12 @@ Ovo je provjereno na kodu i na živoj bazi, ne po sjećanju.
 - Provjereno Playwrightom: offline reload, upis seta, povratak mreže, pa provjera u tablicama `sessions` i `sets`. Testni zapis je poslije obrisan.
 - Popravak istog dana: red se sada prazni nakon što se prijava osvježi. Prije je prvi push znao pasti na isteklu sesiju i zapis je čekao sljedeći prelazak na aplikaciju.
 
+### Vremenska crta (6.12.2026)
+
+- Kad završiš trening, svaka vježba ide na istu vremensku crtu na kojoj su Fitbit treninzi (`forma.uredaji_treninzi`, `izvor = 'forma'`). Jedan red po vježbi, s početkom, krajem i trajanjem.
+- Red se piše preko `uredaji_upisi` i ponavlja po `vanjski_id`, pa završavanje istog treninga ne pravi duplikate.
+- Kardio ekran ih prikazuje s oznakom "iz Forme". Puls i zone još ne stoje uz njih jer Fitbit uzorci nisu spojeni po vremenu. To je sljedeći korak.
+
 ### Dizajn gate
 
 `npm run design:check` sada gleda `app` (prije je pokazivao na `src/app` koji ne postoji). Nalazi 7 FAIL, 1 REFLEX i 4 WARN, sve u `app/globals.css`, strelicama "›" na dva ekrana, srednjoj točki u meti vježbe i `:active` stanju. Gate još nije čist.

@@ -7,6 +7,8 @@ import { obujam, type Log as StoreLog } from '@/lib/store';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { rekord, sazetak, zadnji } from '@/lib/povijest';
 import { vlastitiProgram } from '@/lib/vlastiti';
+import { zapisiTreningNaVremensku } from '@/lib/actions';
+import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTreninga } from '@/src/domain/sesija';
 
 export type Vjezba = {
   name: string;
@@ -28,7 +30,7 @@ type Log = Record<string, Record<string, Record<string, SetLog[]>>>;
 const KLJUC = 'forma:log';
 const VRIJEME = 'forma:vrijeme';
 
-type Vrijeme = { od: string; do: string | null };
+type Vrijeme = VrijemeTreninga;
 type SvaVremena = Record<string, Record<string, Vrijeme>>;
 
 function citajVremena(): SvaVremena {
@@ -37,6 +39,29 @@ function citajVremena(): SvaVremena {
   } catch {
     return {};
   }
+}
+
+// Trening zavrsi pa salje na vremensku. Ako mreze nema, salje se pri prvom
+// sljedecem otvaranju, jer se u localStorage pamti sto je vec poslano.
+const VREMENSKA = 'forma:vremenska';
+
+function posaljiNaVremensku(datum: string, kljuc: string, v: Vrijeme) {
+  if (!v.do) return;
+  const oznaka = `${datum}:${kljuc}:${v.do}`;
+  if (localStorage.getItem(VREMENSKA) === oznaka) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+  const vjezbe = Object.entries(v.vjezbe ?? {})
+    .filter(([, t]) => t.od && t.do)
+    .map(([ime, t]) => ({ ime, od: t.od, do: t.do as string }));
+
+  zapisiTreningNaVremensku({ datum, kljuc, od: v.od, do: v.do, vjezbe })
+    .then((r) => {
+      if ('ok' in r && r.ok) localStorage.setItem(VREMENSKA, oznaka);
+    })
+    .catch(() => {
+      // Bez mreze, probaj opet sljedeci put.
+    });
 }
 
 function pisiVremena(v: SvaVremena) {
@@ -56,6 +81,10 @@ function danas() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const brojTekst = (n: number) => String(n).replace('.', ',');
+
+const minTekst = (m: number) => (m > 0 ? `${m} min` : 'manje od minute');
 
 function citaj(): Log {
   try {
@@ -118,6 +147,60 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     setVremena(sva);
   }
 
+  function nastaviTrening() {
+    if (!vrijeme) return;
+    postaviVrijeme({ ...vrijeme, do: null });
+  }
+
+  // Otvaranje vjezbe upravlja satom: nova vjezba zatvara prethodnu.
+  function otvoriVjezbu(v: Vjezba) {
+    const zatvori = otvorena === v.name;
+    setOtvorena(zatvori ? null : v.name);
+    const sva = citajVremena();
+    const ses = sva[datum]?.[kljuc];
+    const sada = new Date().toISOString();
+    if (!ses) {
+      // Prvi dodir s vjezbom pokrece i trening i sat te vjezbe.
+      if (zatvori) return;
+      postaviVrijeme({ od: sada, do: null, vjezbe: { [v.name]: { od: sada, do: null } } });
+      return;
+    }
+    if (ses.do) return;
+    const vj = { ...(ses.vjezbe ?? {}) };
+    if (zatvori) {
+      if (vj[v.name] && !vj[v.name].do) vj[v.name] = { ...vj[v.name], do: sada };
+    } else {
+      for (const [ime, t] of Object.entries(vj)) if (!t.do) vj[ime] = { ...t, do: sada };
+      if (!vj[v.name]) vj[v.name] = { od: sada, do: null };
+    }
+    postaviVrijeme({ ...ses, vjezbe: vj });
+  }
+
+  function zavrsiTrening() {
+    const sva = citajVremena();
+    const ses = sva[datum]?.[kljuc];
+    if (!ses || ses.do) return;
+    const sada = new Date().toISOString();
+    const vj = { ...(ses.vjezbe ?? {}) };
+    for (const [ime, t] of Object.entries(vj)) if (!t.do) vj[ime] = { ...t, do: sada };
+    const novo = { ...ses, do: sada, vjezbe: vj };
+    postaviVrijeme(novo);
+    setOtvorena(null);
+    posaljiNaVremensku(datum, kljuc, novo);
+  }
+
+  // Zavrsen trening koji nije otisao na vremensku salje se kad se mreza vrati.
+  useEffect(() => {
+    const posalji = () => {
+      const sva = citajVremena();
+      const ses = sva[datum]?.[kljuc];
+      if (ses?.do) posaljiNaVremensku(datum, kljuc, ses);
+    };
+    if (vrijeme?.do) posalji();
+    window.addEventListener('online', posalji);
+    return () => window.removeEventListener('online', posalji);
+  }, [datum, kljuc, vrijeme]);
+
   // Sat kuca samo dok trening traje.
   useEffect(() => {
     if (!vrijeme || vrijeme.do) return;
@@ -146,7 +229,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
 
     // Prva kvačica pokreće sat, da ne moraš misliti na gumb.
     if (polje === 'gotov' && vrijednost === true && !vremenaRef.current[datum]?.[kljuc]) {
-      postaviVrijeme({ od: new Date().toISOString(), do: null });
+      const sada = new Date().toISOString();
+      postaviVrijeme({ od: sada, do: null, vjezbe: { [v.name]: { od: sada, do: null } } });
     }
   }
 
@@ -228,17 +312,11 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 {vrijeme.do ? `Trajanje ${trajanje(vrijeme.od, vrijeme.do)}` : `Traje ${trajanje(vrijeme.od, null)}`}
               </span>
               {vrijeme.do ? (
-                <button
-                  onClick={() => postaviVrijeme({ od: vrijeme.od, do: null })}
-                  className="text-muted underline underline-offset-4"
-                >
+                <button onClick={nastaviTrening} className="text-muted underline underline-offset-4">
                   nastavi
                 </button>
               ) : (
-                <button
-                  onClick={() => postaviVrijeme({ od: vrijeme.od, do: new Date().toISOString() })}
-                  className="rounded-sm border border-ink px-3 py-1"
-                >
+                <button onClick={zavrsiTrening} className="rounded-sm border border-ink px-3 py-1">
                   Završi trening
                 </button>
               )}
@@ -252,6 +330,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
             </button>
           )}
         </div>
+
+        {vrijeme?.do ? <Sažetak log={log} datum={datum} kljuc={kljuc} vrijeme={vrijeme} /> : null}
       </section>
 
       <ol className="mt-8 border-t border-line">
@@ -261,13 +341,11 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           const zavrseno = lista.filter((s) => s.gotov).length;
           const prije = zadnji(log as StoreLog, v.name, datum);
           const pr = rekord(log as StoreLog, v.name);
+          const vVrijeme = vrijeme?.vjezbe?.[v.name] ?? null;
 
           return (
             <li key={v.name} className="border-b border-line">
-              <button
-                onClick={() => setOtvorena(otv ? null : v.name)}
-                className="flex w-full items-center gap-4 py-4 text-left"
-              >
+              <button onClick={() => otvoriVjezbu(v)} className="flex w-full items-center gap-4 py-4 text-left">
                 {v.media ? (
                   <img
                     src={v.media.images[0]}
@@ -289,8 +367,15 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                     {pr ? ` · rekord ${pr.kg} kg x ${pr.reps}` : ''}
                   </span>
                 </span>
-                <span className="text-sm text-muted">
-                  {zavrseno}/{v.sets}
+                <span className="text-right text-sm text-muted">
+                  <span className="block">
+                    {zavrseno}/{v.sets}
+                  </span>
+                  {vVrijeme ? (
+                    <span className="mt-0.5 block text-xs tabular-nums">
+                      {vVrijeme.do ? minTekst(minuteIzmedju(vVrijeme.od, vVrijeme.do)) : trajanje(vVrijeme.od, null)}
+                    </span>
+                  ) : null}
                 </span>
               </button>
 
@@ -370,5 +455,54 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         Danas: <span className="text-ink">{vol.kg} kg</span> obujma, {vol.serija} serija.
       </footer>
     </main>
+  );
+}
+
+// Sto je trening napravio: trajanje, obujam, rekordi i minute po vjezbi.
+function Sažetak({ log, datum, kljuc, vrijeme }: { log: Log; datum: string; kljuc: string; vrijeme: Vrijeme }) {
+  const ob = obujamKljuca(log, datum, kljuc);
+  const reci = noviRekordi(log, datum, kljuc);
+  const vjezbe = minuteVjezbi(vrijeme);
+  const min = minuteIzmedju(vrijeme.od, vrijeme.do);
+  const nf = new Intl.NumberFormat('hr-HR');
+
+  return (
+    <div className="mt-5 border border-line p-4">
+      <p className="text-xs text-muted">Trening gotov</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums">{minTekst(min)}</p>
+      <p className="mt-1 text-sm text-muted">
+        {nf.format(ob.kg)} kg obujma, {ob.serija} serija, {ob.ponavljanja} ponavljanja
+      </p>
+
+      {reci.length ? (
+        <>
+          <p className="mt-4 text-xs text-muted">Rekordi</p>
+          <ul className="mt-1 space-y-1 text-sm">
+            {reci.map((r) => (
+              <li key={r.vjezba}>
+                {r.vjezba} {brojTekst(r.danas.kg)} kg x {r.danas.reps}
+                <span className="text-muted">
+                  {r.prije ? `, prije ${brojTekst(r.prije.kg)} kg x ${r.prije.reps}` : ', prvi put'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {vjezbe.length ? (
+        <>
+          <p className="mt-4 text-xs text-muted">Po vježbama</p>
+          <ul className="mt-1 space-y-1 text-sm">
+            {vjezbe.map((x) => (
+              <li key={x.ime} className="flex justify-between gap-4">
+                <span className="truncate">{x.ime}</span>
+                <span className="tabular-nums text-muted">{minTekst(x.minuta)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
   );
 }

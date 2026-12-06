@@ -31,6 +31,7 @@ type Trening = {
   zona_umereno_s: number | null;
   zona_jako_s: number | null;
   zona_vrh_s: number | null;
+  izvor: string | null;
 };
 
 export default async function Kardio() {
@@ -41,7 +42,7 @@ export default async function Kardio() {
   const od = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
   const { data } = await supabase
     .from('uredaji_treninzi')
-    .select('id, datum, pocetak, tip, naziv, trajanje_s, kcal, dist_m, puls_prosj, zona_lako_s, zona_umereno_s, zona_jako_s, zona_vrh_s')
+    .select('id, datum, pocetak, tip, naziv, trajanje_s, kcal, dist_m, puls_prosj, zona_lako_s, zona_umereno_s, zona_jako_s, zona_vrh_s, izvor')
     .gte('datum', od)
     .order('pocetak', { ascending: false });
 
@@ -87,16 +88,22 @@ export default async function Kardio() {
                 </span>
               </div>
 
-              <div className="mt-2 flex h-2 w-full overflow-hidden rounded-sm bg-line/50">
-                {udjeli(z)
-                  .filter((zona2) => zona2.udio > 0)
-                  .map((zona2) => (
-                    <div key={zona2.kljuc} className={BOJA_ZONE[zona2.kljuc]} style={{ width: `${zona2.udio * 100}%` }} />
-                  ))}
-              </div>
+              {t.izvor === 'forma' ? null : (
+                <div className="mt-2 flex h-2 w-full overflow-hidden rounded-sm bg-line/50">
+                  {udjeli(z)
+                    .filter((zona2) => zona2.udio > 0)
+                    .map((zona2) => (
+                      <div key={zona2.kljuc} className={BOJA_ZONE[zona2.kljuc]} style={{ width: `${zona2.udio * 100}%` }} />
+                    ))}
+                </div>
+              )}
 
               <p className="mt-2 text-sm text-muted">
-                {t.puls_prosj ? `${t.puls_prosj} otkucaja u minuti` : 'bez pulsa'}
+                {t.izvor === 'forma'
+                  ? 'iz Forme, stroj je zapisao minute po vježbi'
+                  : t.puls_prosj
+                    ? `${t.puls_prosj} otkucaja u minuti`
+                    : 'bez pulsa'}
                 {t.kcal ? `, ${broj.format(t.kcal)} kcal` : ''}
                 {t.dist_m ? `, ${(t.dist_m / 1000).toFixed(2)} km` : ''}
                 {ukupno > 0 ? `, ${aktivneZoneMinute(z)} aktivnih zona minuta` : ''}

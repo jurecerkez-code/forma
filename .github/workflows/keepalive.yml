@@ -21,8 +21,9 @@ jobs:
           echo "supabase=$code"
           test "$code" = "200"
 
+      # Naslovna trazi prijavu i vraca 307, pa se provjerava stranica za prijavu.
       - name: Sajt
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://forma-five-beryl.vercel.app/)
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://forma-five-beryl.vercel.app/login)
           echo "site=$code"
           test "$code" = "200"

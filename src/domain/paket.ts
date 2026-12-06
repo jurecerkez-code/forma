@@ -2,6 +2,8 @@
 // a baza prima samo tocku i cijele brojeve gdje treba. Ovdje se to sredjuje,
 // prije slanja, da jedan zarez ne zaglavi cijeli dan u redu cekanja.
 
+import { ocistiNutrijente } from './obrok';
+
 export type Vrsta = 'checkin' | 'log' | 'hrana';
 
 /** "72,5" -> "72.5", " 80 " -> "80", "abc" -> "". Negativno i beskonacno ne prolazi. */
@@ -59,12 +61,19 @@ export function ocistiPaket(vrsta: Vrsta, podatak: unknown): unknown {
   const obroci = Array.isArray(podatak) ? podatak : [];
   return obroci.map((o) => {
     const r = (o ?? {}) as Record<string, unknown>;
-    return {
+    const obrok: Record<string, unknown> = {
       ime: String(r.ime ?? '').slice(0, 120),
       kcal: Number(decimalni(r.kcal) || 0),
       p: Number(decimalni(r.p) || 0),
       u: Number(decimalni(r.u) || 0),
       m: Number(decimalni(r.m) || 0),
     };
+    // Grami, nutrijenti porcije i izvor idu s obrokom kad ih ima; baza prima do 4 kB nutrijenata.
+    const g = Number(decimalni(r.g));
+    if (decimalni(r.g) !== '' && g > 0 && g <= 5000) obrok.g = g;
+    const n = ocistiNutrijente(r.n);
+    if (n && JSON.stringify(n).length <= 4096) obrok.n = n;
+    if (typeof r.izvor === 'string' && r.izvor) obrok.izvor = r.izvor.slice(0, 60);
+    return obrok;
   });
 }

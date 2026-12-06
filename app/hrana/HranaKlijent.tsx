@@ -1,19 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { citaj, danas, obujam, pisi, zbrojiHranu, type Hrana, type Log, type Obrok } from '@/lib/store';
-import { SASTOJCI, type Sastojak } from '@/lib/sastojci';
 import { posalji, useSinkronizacija } from '@/lib/sync';
-import { bezKvakica, traziUSDA, type Namirnica } from '@/lib/trazi';
 import { dnevniCiljevi } from '@/lib/profil';
+import { Skener } from '@/lib/Skener';
+import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
+import { spremiMojProizvod } from '@/lib/actions';
+import { traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
+import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
 
+type Izabran = { ime: string; na100: Record<string, number>; izvor?: string; opis?: string };
 type RucniUnos = { ime: string; kcal: string; p: string; u: string; m: string };
+type Deklaracija = { naziv: string; kcal: string; p: string; u: string; m: string; secer: string; sol: string };
+
 const PRAZNO: RucniUnos = { ime: '', kcal: '', p: '', u: '', m: '' };
+const PRAZNA_DEKLARACIJA: Deklaracija = { naziv: '', kcal: '', p: '', u: '', m: '', secer: '', sol: '' };
+
 const br = (v: string) => {
   const n = Number(v.replace(',', '.'));
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 const dec = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+const recenica = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
+const iznos = (n: number) => n.toLocaleString('hr-HR', { maximumFractionDigits: n >= 10 ? 0 : n >= 1 ? 1 : 2 });
+const makro = (kcal: number, p: number, u: number, m: number) => `${Math.round(kcal)} kcal, P ${dec(p)}, UH ${dec(u)}, M ${dec(m)}`;
 
 export function HranaKlijent() {
   const [ciljevi, setCiljevi] = useState<{ trening: ReturnType<typeof dnevniCiljevi>; odmor: ReturnType<typeof dnevniCiljevi> }>({
@@ -22,50 +33,26 @@ export function HranaKlijent() {
   });
   const [datum, setDatum] = useState(danas());
   const [trenirano, setTrenirano] = useState(false);
+  const [sve, setSve] = useState<Hrana>({});
 
-  useEffect(() => {
-    setCiljevi({ trening: dnevniCiljevi('training'), odmor: dnevniCiljevi('rest') });
-  }, []);
+  const [baza, setBaza] = useState<Namirnica[] | null>(null);
+  const [bazaGreska, setBazaGreska] = useState(false);
+  const [trazi, setTrazi] = useState('');
+  const [izabran, setIzabran] = useState<Izabran | null>(null);
+  const [grama, setGrama] = useState('100');
+  const [skener, setSkener] = useState(false);
+  const [nepoznat, setNepoznat] = useState<string | null>(null);
+  const [deklaracija, setDeklaracija] = useState<Deklaracija>(PRAZNA_DEKLARACIJA);
+  const [rucno, setRucno] = useState(false);
+  const [novi, setNovi] = useState<RucniUnos>(PRAZNO);
+  const [uredi, setUredi] = useState<number | null>(null);
+  const [novaKolicina, setNovaKolicina] = useState('');
+  const [poruka, setPoruka] = useState<string | null>(null);
+  const gramaPolje = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setTrenirano(obujam(citaj<Log>('log'), datum).serija > 0);
   }, [datum]);
-
-  const cilj = trenirano ? ciljevi.trening : ciljevi.odmor;
-
-  const [sve, setSve] = useState<Hrana>({});
-  const [trazi, setTrazi] = useState('');
-  const [izabran, setIzabran] = useState<Sastojak | null>(null);
-  const [grama, setGrama] = useState('100');
-  const [rucno, setRucno] = useState(false);
-  const [novi, setNovi] = useState<RucniUnos>(PRAZNO);
-  const [usda, setUsda] = useState<Namirnica[]>([]);
-  const [barkod, setBarkod] = useState('');
-  const [poruka, setPoruka] = useState<string | null>(null);
-
-  async function osigurajBazu() {
-    if (usda.length) return;
-    const m = await import('@/lib/namirnice.json');
-    setUsda(((m as { default?: Namirnica[] }).default ?? (m as unknown as Namirnica[])) as Namirnica[]);
-  }
-
-  async function poBarkodu(kod = barkod) {
-    const c = kod.replace(/\D/g, '');
-    if (c.length < 6) return;
-    setPoruka('Tražim proizvod.');
-    try {
-      const r = await fetch(`/api/namirnica/${c}`);
-      const d = await r.json();
-      if (!r.ok) {
-        setPoruka(d.greska ?? 'Nema tog proizvoda.');
-        return;
-      }
-      setIzabran({ ime: d.ime, kcal: d.kcal, p: d.p, u: d.u, m: d.m } as Sastojak);
-      setPoruka(`${d.ime}, ${d.kcal} kcal na 100 g.`);
-    } catch {
-      setPoruka('Barkod traži mrežu. Pretraga namirnica radi i bez nje.');
-    }
-  }
 
   const ucitaj = useCallback(() => {
     setSve(citaj<Hrana>('hrana'));
@@ -78,70 +65,119 @@ export function HranaKlijent() {
 
   useSinkronizacija(ucitaj);
 
-  const obroci = sve[datum] ?? [];
+  // Baza namirnica je staticna datoteka; servisni radnik je cuva za rad bez mreze.
+  useEffect(() => {
+    let ziv = true;
+    fetch('/podaci/namirnice.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { namirnice: Namirnica[] }) => ziv && setBaza(d.namirnice))
+      .catch(() => ziv && setBazaGreska(true));
+    return () => {
+      ziv = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (izabran) gramaPolje.current?.focus();
+  }, [izabran]);
+
+  const cilj = trenirano ? ciljevi.trening : ciljevi.odmor;
+  const obroci = useMemo(() => sve[datum] ?? [], [sve, datum]);
   const zbroj = useMemo(() => zbrojiHranu(obroci), [obroci]);
+  const mikro = useMemo(() => nutrijentiDana(obroci), [obroci]);
+  const zadnje = useMemo(() => nedavno(sve, 8), [sve]);
+  const rezultati = useMemo(() => (baza ? traziNamirnice(baza, trazi, 8) : []), [baza, trazi]);
 
-  const rezultati = useMemo(() => {
-    const t = bezKvakica(trazi.trim());
-    if (t.length < 2) return [] as Sastojak[];
-    const hrvatski = SASTOJCI.filter((s) => bezKvakica(s.ime).includes(t)).slice(0, 4);
-    const izBaze = traziUSDA(usda, trazi, 6)
-      .filter((n) => !hrvatski.some((h) => bezKvakica(h.ime) === bezKvakica(n.i)))
-      .map((n) => ({ ime: n.i, kcal: n.k, p: n.p, u: n.u, m: n.m }) as Sastojak);
-    return [...hrvatski, ...izBaze].slice(0, 8);
-  }, [trazi, usda]);
-
-  function dodajObrok(o: Obrok) {
-    const sljedece = { ...sve, [datum]: [...obroci, o] };
+  function spremiDan(lista: Obrok[]) {
+    const sljedece = { ...sve, [datum]: lista };
     setSve(sljedece);
     pisi('hrana', sljedece);
-    posalji('hrana', datum, sljedece[datum]);
+    posalji('hrana', datum, lista);
+  }
+
+  function izaberi(i: Izabran, g = 100) {
+    setIzabran(i);
+    setGrama(String(g));
+    setNepoznat(null);
+    setPoruka(null);
   }
 
   function dodajIzabran() {
     if (!izabran) return;
-    const g = Number(grama.replace(',', '.')) || 0;
-    const k = g / 100;
-    dodajObrok({
-      ime: `${izabran.ime} ${Math.round(g)} g`,
-      kcal: Math.round(izabran.kcal * k),
-      p: Math.round(izabran.p * k * 10) / 10,
-      u: Math.round(izabran.u * k * 10) / 10,
-      m: Math.round(izabran.m * k * 10) / 10,
-    });
+    const g = br(grama);
+    if (g <= 0) return;
+    spremiDan([...obroci, obrokIzNamirnice(izabran.ime, izabran.na100, g, izabran.izvor)]);
+    setPoruka(`${izabran.ime}, ${dec(g)} g dodano.`);
     setIzabran(null);
     setTrazi('');
     setGrama('100');
   }
 
+  async function poBarkodu(kod: string) {
+    setSkener(false);
+    setPoruka('Tražim proizvod.');
+    const ishod = await nadjiProizvod(kod);
+    if (ishod.ok) {
+      izaberi({ ime: ishod.proizvod.ime, na100: ishod.proizvod.n, izvor: `barkod:${kod}`, opis: 'Vrijednosti s pakiranja, na 100 g.' });
+      setPoruka(recenica(`Pronađeno: ${ishod.proizvod.ime}`));
+      return;
+    }
+    setPoruka(ishod.poruka);
+    if (ishod.nepoznat) {
+      setNepoznat(kod);
+      setDeklaracija({ ...PRAZNA_DEKLARACIJA, naziv: ishod.ime ?? '' });
+    }
+  }
+
+  async function spremiDeklaraciju() {
+    if (!nepoznat || !deklaracija.naziv.trim() || deklaracija.kcal.trim() === '') return;
+    const n: Record<string, number> = {
+      kcal: Math.round(br(deklaracija.kcal)),
+      protein_g: br(deklaracija.p),
+      carbs_g: br(deklaracija.u),
+      fat_g: br(deklaracija.m),
+    };
+    if (deklaracija.secer.trim()) n.sugar_g = br(deklaracija.secer);
+    if (deklaracija.sol.trim()) n.salt_g = br(deklaracija.sol);
+    const ime = deklaracija.naziv.trim().slice(0, 200);
+    const kod = nepoznat;
+    spremiNaUredjaj({ barkod: kod, ime, n, izvor: 'moj' });
+    izaberi({ ime, na100: n, izvor: `barkod:${kod}`, opis: 'Tvoj upis s deklaracije, na 100 g.' });
+    setDeklaracija(PRAZNA_DEKLARACIJA);
+    // Na racun ide u pozadini; bez mreze ostaje na uredjaju.
+    const r = await spremiMojProizvod(kod, ime, JSON.stringify(n)).catch(() => null);
+    setPoruka(r && 'ok' in r ? 'Proizvod je spremljen. Sljedeći put se nađe sam.' : 'Proizvod je spremljen na ovom uređaju.');
+  }
+
   function dodajRucno() {
     if (!novi.ime.trim()) return;
-    dodajObrok({ ime: novi.ime.trim(), kcal: Math.round(br(novi.kcal)), p: br(novi.p), u: br(novi.u), m: br(novi.m) });
+    spremiDan([...obroci, { ime: novi.ime.trim().slice(0, 120), kcal: Math.round(br(novi.kcal)), p: br(novi.p), u: br(novi.u), m: br(novi.m) }]);
     setNovi(PRAZNO);
     setPoruka('Obrok je dodan.');
   }
 
   function obrisi(i: number) {
-    const sljedece = { ...sve, [datum]: obroci.filter((_, j) => j !== i) };
-    setSve(sljedece);
-    pisi('hrana', sljedece);
-    posalji('hrana', datum, sljedece[datum]);
+    spremiDan(obroci.filter((_, j) => j !== i));
+    setUredi(null);
+  }
+
+  function spremiKolicinu(i: number) {
+    const g = br(novaKolicina);
+    if (g <= 0) return;
+    spremiDan(obroci.map((o, j) => (j === i ? promijeniKolicinu(o, g) : o)));
+    setUredi(null);
   }
 
   function kopirajJucer() {
     const d = new Date(`${datum}T12:00:00`);
     d.setDate(d.getDate() - 1);
-    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const iz = sve[k] ?? [];
+    const iz = sve[danas(d)] ?? [];
     if (!iz.length) {
-      setPoruka('Jučer nema zapisa.');
+      setPoruka('Prethodni dan nema zapisa.');
       return;
     }
-    // Dodaje na ono sto je vec upisano danas, nikad ne brise.
-    const sljedece = { ...sve, [datum]: [...obroci, ...iz] };
-    setSve(sljedece);
-    pisi('hrana', sljedece);
-    posalji('hrana', datum, sljedece[datum]);
+    // Dodaje na ono sto je vec upisano, nikad ne brise.
+    spremiDan([...obroci, ...iz]);
     setPoruka(`Dodano ${iz.length} ${iz.length === 1 ? 'obrok' : 'obroka'} s prethodnog dana.`);
   }
 
@@ -172,6 +208,9 @@ export function HranaKlijent() {
       </div>
     );
   };
+
+  const izabranG = br(grama);
+  const pregled = izabran ? obrokIzNamirnice(izabran.ime, izabran.na100, izabranG) : null;
 
   return (
     <>
@@ -217,8 +256,23 @@ export function HranaKlijent() {
           Dodaj
         </h2>
 
-        <label htmlFor="hrana-trazi" className="oznaka mt-3 block">
-          Namirnica
+        <button
+          type="button"
+          onClick={() => {
+            setSkener(!skener);
+            setIzabran(null);
+            setNepoznat(null);
+          }}
+          aria-expanded={skener}
+          className="gumb-glavni mt-3 w-full sm:w-auto"
+        >
+          {skener ? 'Zatvori skener' : 'Skeniraj barkod'}
+        </button>
+
+        {skener ? <Skener onKod={(kod) => void poBarkodu(kod)} onZatvori={() => setSkener(false)} /> : null}
+
+        <label htmlFor="hrana-trazi" className="oznaka mt-5 block">
+          Ili potraži namirnicu
         </label>
         <input
           id="hrana-trazi"
@@ -228,40 +282,64 @@ export function HranaKlijent() {
           onChange={(e) => {
             setTrazi(e.target.value);
             setIzabran(null);
-            void osigurajBazu();
           }}
-          onFocus={() => void osigurajBazu()}
-          placeholder="npr. piletina, zobene"
+          placeholder="npr. piletina, zobene, jogurt"
           aria-describedby="hrana-trazi-p"
           className="polje mt-1"
         />
         <p id="hrana-trazi-p" className="mt-1 text-xs text-muted">
-          7.748 namirnica, radi i bez mreže. Vrijednosti su na 100 g.
+          {bazaGreska
+            ? 'Baza namirnica se nije učitala. Otvori stranicu jednom s mrežom.'
+            : baza
+              ? `${baza.length.toLocaleString('hr-HR')} namirnica s vitaminima i mineralima, radi i bez mreže.`
+              : 'Učitavam bazu namirnica.'}
         </p>
 
-        {rezultati.length ? (
-          <ul className="mt-2 border-t border-line" aria-label="Rezultati pretrage">
-            {rezultati.map((s) => (
-              <li key={s.ime}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIzabran(s);
-                    setTrazi(s.ime);
-                  }}
-                  className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 border-b border-line py-2 text-left text-sm hover:bg-card"
-                >
-                  <span>{s.ime}</span>
-                  <span className="text-muted">
-                    {s.kcal} kcal, P {dec(s.p)}, UH {dec(s.u)}, M {dec(s.m)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        {trazi.trim().length >= 2 && baza && !izabran ? (
+          rezultati.length ? (
+            <ul className="mt-2 border-t border-line" aria-label="Rezultati pretrage">
+              {rezultati.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      izaberi({ ime: s.i, na100: s.n, izvor: `baza:${s.id}`, opis: 'Vrijednosti na 100 g.' });
+                      setTrazi(s.i);
+                    }}
+                    className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 border-b border-line py-2 text-left text-sm hover:bg-card"
+                  >
+                    <span>{s.i}</span>
+                    <span className="text-muted">{makro(s.n.kcal ?? 0, s.n.protein_g ?? 0, s.n.carbs_g ?? 0, s.n.fat_g ?? 0)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Nema te namirnice. Probaj drugu riječ ili je upiši ručno.</p>
+          )
         ) : null}
 
-        {izabran ? (
+        {!trazi.trim() && !izabran && !skener && zadnje.length ? (
+          <div className="mt-4">
+            <h3 className="oznaka">Nedavno</h3>
+            <ul className="mt-1 border-t border-line">
+              {zadnje.map((z) => (
+                <li key={z.ime}>
+                  <button
+                    type="button"
+                    onClick={() => izaberi({ ime: z.ime, na100: z.na100, izvor: z.izvor }, z.g)}
+                    className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 border-b border-line py-2 text-left text-sm hover:bg-card"
+                  >
+                    <span>{z.ime}</span>
+                    <span className="text-muted">zadnje {dec(z.g)} g</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {izabran && pregled ? (
           <form
             className="mt-3 rounded-sm border border-edge p-4"
             onSubmit={(e) => {
@@ -270,11 +348,13 @@ export function HranaKlijent() {
             }}
           >
             <p className="text-sm font-semibold">{izabran.ime}</p>
+            {izabran.opis ? <p className="text-xs text-muted">{izabran.opis}</p> : null}
             <div className="mt-2 flex items-center gap-3">
               <label htmlFor="hrana-grama" className="sr-only">
                 Količina u gramima
               </label>
               <input
+                ref={gramaPolje}
                 id="hrana-grama"
                 inputMode="decimal"
                 value={grama}
@@ -284,50 +364,97 @@ export function HranaKlijent() {
               <span aria-hidden="true" className="text-sm text-muted">
                 g
               </span>
-              <span className="flex-1 text-right text-sm text-muted">
-                {Math.round((izabran.kcal * br(grama)) / 100)} kcal
+              <span className="flex-1 text-right text-sm text-muted" aria-live="polite">
+                {makro(pregled.kcal, pregled.p, pregled.u, pregled.m)}
               </span>
             </div>
-            <button type="submit" className="gumb-glavni mt-3 w-full">
-              Dodaj u dan
-            </button>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="submit" disabled={izabranG <= 0} className="gumb-glavni flex-1">
+                Dodaj u dan
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIzabran(null);
+                  setTrazi('');
+                }}
+                className="gumb-sporedni"
+              >
+                Odustani
+              </button>
+            </div>
           </form>
         ) : null}
 
-        <form
-          className="mt-6 flex items-end gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void poBarkodu();
-          }}
-        >
-          <div className="min-w-0 flex-1">
-            <label htmlFor="hrana-barkod" className="oznaka">
-              Barkod s pakiranja
-            </label>
-            <input
-              id="hrana-barkod"
-              value={barkod}
-              onChange={(e) => setBarkod(e.target.value)}
-              inputMode="numeric"
-              autoComplete="off"
-              className="polje mt-1"
-            />
-          </div>
-          <button type="submit" className="gumb-sporedni">
-            Traži
-          </button>
-        </form>
+        {nepoznat ? (
+          <form
+            className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 rounded-sm border border-edge p-4 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void spremiDeklaraciju();
+            }}
+          >
+            <p className="col-span-2 text-sm sm:col-span-3">
+              Proizvoda {nepoznat} nema u bazi. Prepiši vrijednosti na 100 g s deklaracije; sljedeći put se nađe sam.
+            </p>
+            <div className="col-span-2 sm:col-span-3">
+              <label htmlFor="dekl-naziv" className="oznaka">
+                Naziv
+              </label>
+              <input
+                id="dekl-naziv"
+                value={deklaracija.naziv}
+                onChange={(e) => setDeklaracija({ ...deklaracija, naziv: e.target.value })}
+                className="polje mt-1"
+              />
+            </div>
+            {(
+              [
+                ['kcal', 'Energija, kcal'],
+                ['p', 'Bjelančevine, g'],
+                ['u', 'Ugljikohidrati, g'],
+                ['m', 'Masti, g'],
+                ['secer', 'Od toga šećeri, g'],
+                ['sol', 'Sol, g'],
+              ] as const
+            ).map(([k, label]) => (
+              <div key={k}>
+                <label htmlFor={`dekl-${k}`} className="oznaka">
+                  {label}
+                </label>
+                <input
+                  id={`dekl-${k}`}
+                  inputMode="decimal"
+                  value={deklaracija[k]}
+                  onChange={(e) => setDeklaracija({ ...deklaracija, [k]: e.target.value })}
+                  className="polje mt-1"
+                />
+              </div>
+            ))}
+            <div className="col-span-2 flex flex-wrap gap-3 sm:col-span-3">
+              <button
+                type="submit"
+                disabled={!deklaracija.naziv.trim() || deklaracija.kcal.trim() === ''}
+                className="gumb-glavni flex-1"
+              >
+                Spremi proizvod
+              </button>
+              <button type="button" onClick={() => setNepoznat(null)} className="gumb-sporedni">
+                Odustani
+              </button>
+            </div>
+          </form>
+        ) : null}
 
         <p role="status" className="mt-2 text-sm text-muted">
           {poruka ?? ''}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-x-5">
+        <div className="mt-2 flex flex-wrap gap-x-5">
           <button type="button" onClick={() => setRucno(!rucno)} aria-expanded={rucno} className="veza text-sm text-muted">
             {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
           </button>
-          <button type="button" onClick={kopirajJucer} className="veza text-sm text-muted">
+          <button type="button" onClick={kopirajJucer} className="veza whitespace-nowrap text-sm text-muted">
             Dodaj obroke s prethodnog dana
           </button>
         </div>
@@ -385,24 +512,122 @@ export function HranaKlijent() {
         </h2>
         {obroci.length ? (
           <ul className="mt-2 border-t border-line">
-            {obroci.map((o, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 border-b border-line py-1 text-sm">
-                <span className="min-w-0">
-                  <span className="block">{o.ime}</span>
-                  <span className="block text-muted">
-                    {o.kcal} kcal, P {dec(o.p)}, UH {dec(o.u)}, M {dec(o.m)}
-                  </span>
-                </span>
-                <button type="button" onClick={() => obrisi(i)} className="veza shrink-0 text-muted">
-                  Obriši<span className="sr-only"> {o.ime}</span>
-                </button>
-              </li>
-            ))}
+            {obroci.map((o, i) => {
+              const { ime, g } = imeIGrami(o);
+              return (
+                <li key={i} className="border-b border-line py-2 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block">{ime}</span>
+                      <span className="block text-muted">
+                        {g ? `${dec(g)} g, ` : ''}
+                        {makro(o.kcal, o.p, o.u, o.m)}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 gap-x-4">
+                      {o.g ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUredi(uredi === i ? null : i);
+                            setNovaKolicina(String(o.g));
+                          }}
+                          aria-expanded={uredi === i}
+                          className="veza text-muted"
+                        >
+                          Količina<span className="sr-only"> za {ime}</span>
+                        </button>
+                      ) : null}
+                      <button type="button" onClick={() => obrisi(i)} className="veza text-muted">
+                        Obriši<span className="sr-only"> {ime}</span>
+                      </button>
+                    </span>
+                  </div>
+                  {uredi === i ? (
+                    <form
+                      className="mt-2 flex items-center gap-3"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        spremiKolicinu(i);
+                      }}
+                    >
+                      <label htmlFor={`kolicina-${i}`} className="sr-only">
+                        Nova količina u gramima za {ime}
+                      </label>
+                      <input
+                        id={`kolicina-${i}`}
+                        inputMode="decimal"
+                        value={novaKolicina}
+                        onChange={(e) => setNovaKolicina(e.target.value)}
+                        className="polje w-24"
+                        autoFocus
+                      />
+                      <span aria-hidden="true" className="text-muted">
+                        g
+                      </span>
+                      <button type="submit" disabled={br(novaKolicina) <= 0} className="gumb-sporedni">
+                        Spremi
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-muted">Za ovaj dan još nema obroka. Potraži namirnicu gore.</p>
+          <p className="mt-2 text-sm text-muted">Za ovaj dan još nema obroka. Skeniraj barkod ili potraži namirnicu gore.</p>
         )}
       </section>
+
+      {mikro.stavke.length ? (
+        <section aria-labelledby="hrana-mikro" className="sekcija">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center">
+              <h2 id="hrana-mikro" className="text-base font-semibold">
+                Vitamini i minerali
+              </h2>
+            </summary>
+            <p className="mt-1 text-xs text-muted">
+              Zbroj iz {mikro.saPodacima} od {mikro.ukupno} obroka koji imaju podatke. Ručni unos ih nema. Postotak je od EU
+              referentne vrijednosti za odrasle.
+            </p>
+            <table className="mt-3 w-full text-sm">
+              <thead className="sr-only">
+                <tr>
+                  <th scope="col">Nutrijent</th>
+                  <th scope="col">Količina</th>
+                  <th scope="col">Postotak preporuke</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mikro.stavke.map((s) => (
+                  <tr key={s.kod} className="border-b border-line">
+                    <th scope="row" className="py-2 text-left font-normal text-muted">
+                      {s.label}
+                    </th>
+                    <td className="py-2 text-right">
+                      {iznos(s.iznos)} {s.jedinica}
+                    </td>
+                    <td className="w-16 py-2 text-right">{s.postotak === null ? '' : `${s.postotak} %`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </section>
+      ) : null}
+
+      <p className="mt-10 text-xs text-muted">
+        Namirnice:{' '}
+        <a href="https://ciqual.anses.fr" className="underline" rel="noopener noreferrer" target="_blank">
+          ANSES CIQUAL 2020
+        </a>
+        , licenca CC BY 4.0, uz domaća jela. Proizvodi s barkodom:{' '}
+        <a href="https://world.openfoodfacts.org" className="underline" rel="noopener noreferrer" target="_blank">
+          Open Food Facts
+        </a>
+        , licenca ODbL.
+      </p>
     </>
   );
 }

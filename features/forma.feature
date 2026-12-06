@@ -21,6 +21,28 @@ Feature: Forma radi od prijave do odjave
     Then Danas pokazuje 150 pojedenih kcal
     And današnja hrana je poslana na račun
 
+  Scenario: Namirnica iz baze nosi vitamine i minerale
+    Given sam prijavljen s punim profilom
+    When na Hrani potražim "zobene" i dodam 60 g prvog rezultata
+    Then u Pojedenom piše "60 g"
+    And vidim vitamine i minerale dana
+    And današnja hrana na računu ima grame i nutrijente
+
+  Scenario: Proizvod s barkodom nađe se u Open Food Factsu
+    Given sam prijavljen s punim profilom
+    When na Hrani otvorim skener i upišem barkod "3850000000015"
+    Then piše "Pronađeno: Mljekara Primjer Jogurt 2,8 % m.m."
+    When dodam 150 g
+    Then u Pojedenom piše "Mljekara Primjer Jogurt"
+
+  Scenario: Proizvod kojeg nema u bazi upiše se s deklaracije
+    Given sam prijavljen s punim profilom
+    When na Hrani otvorim skener i upišem barkod "4006381333931"
+    And s deklaracije upišem "Domaći ajvar" od 90 kcal
+    And dodam 50 g
+    Then u Pojedenom piše "Domaći ajvar"
+    And na računu je moj proizvod "4006381333931"
+
   Scenario: Dijeljenja s drugim ljudima više nema
     Given sam prijavljen s punim profilom
     When otvorim "/ljudi"

@@ -1,0 +1,63 @@
+'use client';
+
+// Proizvodi s barkodom, spremljeni na uredjaju. Jednom skeniran proizvod se
+// drugi put nadje odmah i bez mreze. Cuva se zadnjih 300; odjava ih brise s
+// ostalim forma: kljucevima.
+
+export type Proizvod = { barkod: string; ime: string; n: Record<string, number>; izvor: 'off' | 'moj' };
+
+const KLJUC = 'forma:proizvodi';
+const NAJVISE = 300;
+
+function sve(): Record<string, Proizvod & { ts: number }> {
+  try {
+    return JSON.parse(localStorage.getItem(KLJUC) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function spremiNaUredjaj(p: Proizvod) {
+  const s = sve();
+  s[p.barkod] = { ...p, ts: Date.now() };
+  const kljucevi = Object.keys(s);
+  if (kljucevi.length > NAJVISE) {
+    kljucevi
+      .sort((a, b) => s[a].ts - s[b].ts)
+      .slice(0, kljucevi.length - NAJVISE)
+      .forEach((k) => delete s[k]);
+  }
+  try {
+    localStorage.setItem(KLJUC, JSON.stringify(s));
+  } catch {
+    // Pun spremnik: proizvod radi sad, samo se nece pamtiti.
+  }
+}
+
+export type Ishod =
+  | { ok: true; proizvod: Proizvod }
+  | { ok: false; nepoznat: boolean; poruka: string; ime?: string };
+
+/** Uredjaj prvo, onda server (vlastiti, kes, Open Food Facts). */
+export async function nadjiProizvod(barkod: string): Promise<Ishod> {
+  const lokalno = sve()[barkod];
+  if (lokalno) return { ok: true, proizvod: { barkod, ime: lokalno.ime, n: lokalno.n, izvor: lokalno.izvor } };
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, nepoznat: false, poruka: 'Ovaj proizvod još nije na uređaju, a za prvo traženje treba mreža.' };
+  }
+
+  try {
+    const r = await fetch(`/api/namirnica/${barkod}`);
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d?.n) {
+      const proizvod: Proizvod = { barkod, ime: d.ime, n: d.n, izvor: d.izvor === 'moj' ? 'moj' : 'off' };
+      spremiNaUredjaj(proizvod);
+      return { ok: true, proizvod };
+    }
+    if (r.status === 401) return { ok: false, nepoznat: false, poruka: 'Prijava je istekla. Prijavi se ponovno.' };
+    return { ok: false, nepoznat: Boolean(d?.nepoznat), poruka: d?.greska ?? 'Proizvod nije pronađen.', ime: d?.ime };
+  } catch {
+    return { ok: false, nepoznat: false, poruka: 'Za prvo traženje proizvoda treba mreža.' };
+  }
+}

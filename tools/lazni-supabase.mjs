@@ -15,6 +15,14 @@ const USER = {
   created_at: '2026-12-01T10:00:00Z',
 };
 
+const OFF_KOD = '3850000000015';
+const OFF_PROIZVOD = {
+  product_name: 'Jogurt 2,8 % m.m.',
+  brands: 'Mljekara Primjer',
+  quantity: '500 g',
+  nutriments: { 'energy-kcal_100g': 61, proteins_100g: 3.4, carbohydrates_100g: 4.6, fat_100g: 2.8, calcium_100g: 0.12, sodium_100g: 0.04 },
+};
+
 const dan = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 
 function aktivnost() {
@@ -46,7 +54,7 @@ function postavi({ profil = 'pun', fitbit = true } = {}) {
       profiles: [{ ...(profil === 'prazan' ? PRAZAN : PUN) }],
       aktivnost: fitbit ? aktivnost() : [],
       uredaji_treninzi: fitbit ? uredaji() : [],
-      checkins: [], sessions: [], meals: [],
+      checkins: [], sessions: [], meals: [], proizvodi: [], moji_proizvodi: [],
     },
     fitbit,
     dani: {},
@@ -103,6 +111,12 @@ http
 
       if (url.pathname === '/__stanje') { postavi(tijelo); return json({ ok: true }); }
       if (url.pathname === '/__dani') return json(stanje.dani);
+      // Lazni Open Food Facts: jedan poznat proizvod, sve ostalo nije u bazi.
+      if (url.pathname.startsWith('/off/api/v2/product/')) {
+        const kod = url.pathname.split('/').pop().replace('.json', '');
+        if (kod !== OFF_KOD) return json({ status: 0, status_verbose: 'product not found' }, 404);
+        return json({ status: 1, product: OFF_PROIZVOD });
+      }
       if (url.pathname === '/auth/v1/user') return json(USER);
       if (url.pathname.startsWith('/auth/v1/')) return json({});
       if (url.pathname.startsWith('/rest/v1/rpc/')) return json(rpc(url.pathname.split('/').pop(), tijelo));
@@ -112,11 +126,17 @@ http
         if (req.method === 'POST' || req.method === 'PATCH') {
           const redovi = Array.isArray(tijelo) ? tijelo : [tijelo];
           if (t === 'profiles') stanje.tablice.profiles = [{ ...stanje.tablice.profiles[0], ...redovi[0] }];
+          if (t === 'moji_proizvodi') {
+            for (const r of redovi) {
+              stanje.tablice.moji_proizvodi = [...stanje.tablice.moji_proizvodi.filter((x) => x.barkod !== r.barkod), r];
+            }
+          }
           return json(redovi, 201);
         }
         let rows = stanje.tablice[t] ?? [];
         for (const [k, v] of url.searchParams) {
           if (v.startsWith('gte.')) rows = rows.filter((r) => String(r[k]) >= v.slice(4));
+          if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
         }
         const order = url.searchParams.get('order');
         if (order) {

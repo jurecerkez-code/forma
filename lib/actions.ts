@@ -1,5 +1,6 @@
 'use server';
 
+import { ocistiNutrijente } from '@/src/domain/obrok';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
@@ -297,4 +298,29 @@ export async function obrisiSlike(putanje: string[]) {
   if (!svoje.length) return { ok: true };
   const { error } = await sb.storage.from('checkini').remove(svoje);
   return error ? { greska: error.message } : { ok: true };
+}
+
+/** Proizvod kojeg nema u Open Food Factsu, upisan s deklaracije. Vidi ga samo ovaj korisnik. */
+export async function spremiMojProizvod(barkod: string, naziv: string, nutrijenti: string): Promise<{ ok: true } | { greska: string }> {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  const kod = barkod.replace(/\D/g, '');
+  if (!/^\d{6,14}$/.test(kod)) return { greska: 'Barkod nije valjan.' };
+  const ime = naziv.trim().slice(0, 200);
+  if (!ime) return { greska: 'Upiši naziv proizvoda.' };
+
+  let n: Record<string, number> | undefined;
+  try {
+    n = ocistiNutrijente(JSON.parse(nutrijenti));
+  } catch {
+    n = undefined;
+  }
+  if (!n || n.kcal === undefined) return { greska: 'Upiši barem kalorije na 100 g.' };
+
+  const { error } = await sb
+    .from('moji_proizvodi')
+    .upsert({ user_id: ja.user.id, barkod: kod, naziv: ime, nutrijenti: n, azurirano: new Date().toISOString() });
+  if (error) return { greska: 'Proizvod je spremljen na uređaju, na račun ide kad baza bude spremna.' };
+  return { ok: true };
 }

@@ -37,6 +37,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${LAZNI_PORT}`,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: 'lazni-anon-kljuc',
         SUPABASE_SCHEMA: 'forma',
+        OFF_URL: `http://127.0.0.1:${LAZNI_PORT}/off`,
       },
     },
   ],

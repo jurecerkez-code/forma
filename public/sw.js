@@ -4,7 +4,7 @@
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
 // Nova verzija brise stare spremljene stranice pri aktivaciji.
-const VERZIJA = 'forma-v3';
+const VERZIJA = 'forma-v4';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
@@ -23,6 +23,8 @@ async function spremi(cache, putanja) {
 async function ugrijOstalo() {
   const cache = await caches.open(VERZIJA);
   await Promise.all(OSTALO.map((putanja) => spremi(cache, putanja)));
+  // Baza namirnica, da pretraga hrane radi i bez mreze.
+  await spremi(cache, '/podaci/namirnice.json');
 
   try {
     const odgovor = await fetch('/vjezbe/popis.json', { cache: 'reload' });
@@ -90,8 +92,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // /zxing je citac barkoda za iPhone; spremi se kad se skener prvi put upali.
   const statika =
-    url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/vjezbe') || url.pathname.startsWith('/ikone');
+    url.pathname.startsWith('/_next/static') ||
+    url.pathname.startsWith('/vjezbe') ||
+    url.pathname.startsWith('/ikone') ||
+    url.pathname.startsWith('/podaci/') ||
+    url.pathname.startsWith('/zxing/');
 
   if (statika) {
     e.respondWith(

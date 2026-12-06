@@ -98,6 +98,66 @@ Then('današnja hrana je poslana na račun', async () => {
     .toContain(`hrana:${danas()}`);
 });
 
+When('na Hrani potražim {string} i dodam {int} g prvog rezultata', async ({ page }, upit: string, g: number) => {
+  await page.goto('/hrana');
+  await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
+  await page.getByLabel('Ili potraži namirnicu').fill(upit);
+  await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button').first().click();
+  await page.getByLabel('Količina u gramima', { exact: true }).fill(String(g));
+  await page.getByRole('button', { name: 'Dodaj u dan' }).click();
+});
+
+When('na Hrani otvorim skener i upišem barkod {string}', async ({ page }, kod: string) => {
+  await page.goto('/hrana');
+  await page.getByRole('button', { name: 'Skeniraj barkod' }).click();
+  await page.getByRole('button', { name: 'Ne čita? Upiši broj' }).click();
+  await page.getByLabel('Broj ispod barkoda').fill(kod);
+  await page.getByRole('button', { name: 'Traži', exact: true }).click();
+});
+
+When('s deklaracije upišem {string} od {int} kcal', async ({ page }, naziv: string, kcal: number) => {
+  await page.getByLabel('Naziv', { exact: true }).fill(naziv);
+  await page.getByLabel('Energija, kcal').fill(String(kcal));
+  await page.getByRole('button', { name: 'Spremi proizvod' }).click();
+});
+
+When('dodam {int} g', async ({ page }, g: number) => {
+  await page.getByLabel('Količina u gramima', { exact: true }).fill(String(g));
+  await page.getByRole('button', { name: 'Dodaj u dan' }).click();
+});
+
+Then('piše {string}', async ({ page }, tekst: string) => {
+  await expect(page.getByRole('status').filter({ hasText: tekst })).toBeVisible();
+});
+
+Then('u Pojedenom piše {string}', async ({ page }, tekst: string) => {
+  await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(tekst);
+});
+
+Then('vidim vitamine i minerale dana', async ({ page }) => {
+  await page.getByText('Vitamini i minerali').click();
+  await expect(page.getByRole('rowheader', { name: 'Željezo' })).toBeVisible();
+});
+
+Then('današnja hrana na računu ima grame i nutrijente', async () => {
+  await expect
+    .poll(async () => {
+      const dani = (await (await fetch(`${LAZNI}/__dani`)).json()) as Record<string, { g?: number; n?: Record<string, number> }[]>;
+      const obrok = dani[`hrana:${danas()}`]?.[0];
+      return Boolean(obrok?.g === 60 && obrok?.n?.iron_mg);
+    })
+    .toBe(true);
+});
+
+Then('na računu je moj proizvod {string}', async ({}, kod: string) => {
+  await expect
+    .poll(async () => {
+      const r = await fetch(`${LAZNI}/rest/v1/moji_proizvodi?barkod=eq.${kod}`);
+      return ((await r.json()) as unknown[]).length;
+    })
+    .toBe(1);
+});
+
 Then('na stranici ne piše {string}', async ({ page }, tekst: string) => {
   await expect(page.locator('main')).not.toContainText(tekst);
 });
@@ -132,9 +192,12 @@ Given('Forma je jednom otvorena s mrežom', async ({ page }) => {
       () =>
         page.evaluate(async () => {
           const popis = (await (await fetch('/vjezbe/popis.json')).json()) as string[];
-          const cache = await caches.open('forma-v3');
+          // Verzija spremnika raste s izdanjima; uzima se ona koju je radnik napravio.
+          const ime = (await caches.keys()).find((k) => k.startsWith('forma-'));
+          if (!ime) return false;
+          const cache = await caches.open(ime);
           const ima = await Promise.all(popis.map((p) => cache.match(p)));
-          return ima.every(Boolean) && !!(await cache.match('/treniraj'));
+          return ima.every(Boolean) && !!(await cache.match('/treniraj')) && !!(await cache.match('/podaci/namirnice.json'));
         }),
       { timeout: 30_000 },
     )

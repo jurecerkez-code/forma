@@ -13,7 +13,9 @@ export type Checkin = {
 
 export type Checkini = Record<string, Checkin>;
 
-export type Obrok = { ime: string; kcal: number; p: number; u: number; m: number };
+import type { Obrok } from '@/src/domain/obrok';
+
+export type { Obrok };
 export type Hrana = Record<string, Obrok[]>;
 
 const KLJUC = {

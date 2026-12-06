@@ -23,3 +23,6 @@ supabase/.temp/
 tsconfig.tsbuildinfo
 .next/
 !.env.example
+
+# kopira se iz node_modules prije builda
+public/zxing/

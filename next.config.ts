@@ -4,11 +4,12 @@ import type { NextConfig } from 'next';
 // Sve sto stranica smije ucitati. Supabase je jedini vanjski izvor podataka:
 // slike check-ina dolaze kao potpisani linkovi iz Supabase storagea.
 // U razvoju React treba eval za poruke o greskama; u produkciji ga nema.
+// wasm-unsafe-eval pusta samo WebAssembly (skener barkoda na iPhoneu), ne i eval.
 const razvoj = process.env.NODE_ENV === 'development';
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${razvoj ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${razvoj ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
@@ -41,7 +42,7 @@ const config: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+            value: 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
           },
           {
             key: 'Strict-Transport-Security',

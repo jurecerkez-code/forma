@@ -1205,3 +1205,34 @@ Jezik: svi natpisi, poruke i izvještaji na hrvatskom. Nazivi vježbi, tablice, 
 - Kad je faza gotova, dobiješ tri rečenice: što je napravljeno, što je provjereno, što ostaje.
 
 Prvi potez kad kažeš "kreni": prazan repo, specifikacija kao `docs/plan.md`, Faza 0, i link na Vercel preview koji vraća 200.
+
+---
+
+## 18. Stanje 6.12.2026
+
+Ovo je provjereno na kodu i na živoj bazi, ne po sjećanju.
+
+| Faza | Stanje | Što fali |
+|---|---|---|
+| 0 kostur | gotovo | ništa |
+| 1 login i ljuska | gotovo | prijava je Google, ne e-pošta i lozinka. PWA manifest, ikone i servisni radnik rade |
+| 2 motor i ciljevi | gotovo | ništa |
+| 3 baza namirnica | djelomično | 104 sastojka su u kodu (`lib/sastojci.ts`). Postgres tablica s USDA bazom ne postoji. Barkod ide preko Open Food Facts |
+| 4 dnevnik hrane | djelomično | unos, jela i kopiranje jučerašnjeg rade. Mikro nutrijenti se računaju u motoru (`src/domain/nutrients.ts`) ali se ne prikazuju na ekranu Hrana |
+| 5 treninzi | gotovo | šest šablona, vlastiti raspored, setovi, sat, rekordi |
+| 6 napredak i check-in | gotovo | check-in s težinama, mjerama i slikama, kalendar, spremnost |
+| 7 Fitbit preko Google Health | gotovo | cron `/api/zdravlje/cron` u 04:30 |
+| 8 izvještaji | djelomično | tjedni i mjesečni izvještaj rade u aplikaciji. Nema PDF-a, nema LLM sažetka, nema ponedjeljka u 06:00 |
+| 9 poliranje | djelomično | offline radi, vidi dolje. Nema izvoza CSV ili JSON. Nema onboardinga u tri koraka |
+| Gherkin | djelomično | jedan feature (`features/danas.feature`). Plan traži scenarij po fazi |
+
+### Offline, provjereno 6.12.2026
+
+- `/treniraj` se otvori bez mreže iz cachea, sat kuca, set se zapiše u `localStorage`.
+- Kad mreže nema, zapis ide u red čekanja `forma:red`. Kad se mreža vrati, red se isprazni sam i zapis dođe na server.
+- Provjereno Playwrightom: offline reload, upis seta, povratak mreže, pa provjera u tablicama `sessions` i `sets`. Testni zapis je poslije obrisan.
+- Popravak istog dana: red se sada prazni nakon što se prijava osvježi. Prije je prvi push znao pasti na isteklu sesiju i zapis je čekao sljedeći prelazak na aplikaciju.
+
+### Dizajn gate
+
+`npm run design:check` sada gleda `app` (prije je pokazivao na `src/app` koji ne postoji). Nalazi 7 FAIL, 1 REFLEX i 4 WARN, sve u `app/globals.css`, strelicama "›" na dva ekrana, srednjoj točki u meti vježbe i `:active` stanju. Gate još nije čist.

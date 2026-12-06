@@ -444,15 +444,15 @@ npm run design:check
 - [x] Šest šablona treninga i vlastiti raspored
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
 - [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
-- [x] Baza namirnica iz USDA i pretraga po barkodu
+- [ ] Baza namirnica iz USDA: 104 sastojka su u kodu, tablica u Postgresu još ne
 - [x] Supabase projekt, šest tablica, RLS, RPC po danu
 - [x] Prijava, sinkronizacija zapisa, slike u storage
 - [x] Veze između ljudi s odobrenjem
 - [x] Trening, hrana, check-in, kalendar, vlastiti program
 - [x] Fitbit Air preko Google Health API-ja: san, HRV, puls, zone, treninzi
-- [ ] Tjedni i mjesečni izvještaj, PDF iz repoa
+- [ ] PDF izvještaj: tjedni i mjesečni izvještaj u aplikaciji rade, PDF ne
 - [ ] Onboarding za novi račun u tri koraka
-- [ ] Puni offline rad, sve iz reda čekanja bez mreže
+- [x] Puni offline rad: ljuska, sat i zapis rade bez mreže, red čekanja se prazni sam
 
 Otvoreno, da se ne zaboravi: Google provider i Exposed schemas se postavljaju ručno po projektu, u dashboardu. Kad se doda novi Supabase projekt, četiri polja iz tablice gore su obavezna, inače prijava i REST ne rade.
 

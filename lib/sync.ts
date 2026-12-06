@@ -117,9 +117,12 @@ export function useSinkronizacija(nakon: () => void) {
 
     const potezi = async () => {
       try {
-        await isprazniRed();
+        // Prvo povlacenje osvjezava prijavu; bez njega prvi push zna pasti na isteklu sesiju.
         const promjene = await povuci();
         if (ziv && promjene.length) ref.current();
+        await isprazniRed();
+        const nakon = await povuci();
+        if (ziv && nakon.length) ref.current();
       } catch {
         // bez mreze ostaje lokalno, red se prazni kad se vrati
       }

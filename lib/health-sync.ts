@@ -1,11 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { addDays, danasU } from '../src/domain/dates';
 import { dnevniPodaci, osvjeziToken, uredajiTreninzi } from './health';
 
-const DAN = 86_400_000;
 const PREDNOST = 120_000;
 
-function datumOd(dana: number) {
-  return new Date(Date.now() - (dana - 1) * DAN).toISOString().slice(0, 10);
+/** supabase-js ne baca gresku, nego je vraca u { error }. Ovdje se pretvara u iznimku. */
+async function rpc(sb: SupabaseClient<any, any, any>, ime: string, args: Record<string, unknown>) {
+  const { data, error } = await sb.rpc(ime, args);
+  if (error) throw new Error(`${ime}: ${error.message}`);
+  return data;
 }
 
 export type VezaRed = {
@@ -56,7 +59,7 @@ export async function sinhronizirajVezu(
     try {
       const novi = await osvjeziToken(veza.osvjezi_token);
       pristup = novi.access_token;
-      await sb.rpc('veza_postavi', {
+      await rpc(sb, 'veza_postavi', {
         p_health_user_id: veza.health_user_id,
         p_legacy_user_id: null,
         p_pristup: novi.access_token,
@@ -74,17 +77,17 @@ export async function sinhronizirajVezu(
   }
 
   try {
-    const od = datumOd(dana);
-    const do_ = new Date().toISOString().slice(0, 10);
+    const do_ = danasU();
+    const od = addDays(do_, -(dana - 1));
     const dani = await dnevniPodaci(pristup, od, do_);
-    await sb.rpc('aktivnost_upisi', { dani, ...p_user });
+    await rpc(sb, 'aktivnost_upisi', { dani, ...p_user });
 
     const treninzi = await uredajiTreninzi(pristup, od, do_).catch(() => []);
     if (treninzi.length) {
-      await sb.rpc('uredaji_upisi', { treninzi, ...p_user });
+      await rpc(sb, 'uredaji_upisi', { treninzi, ...p_user });
     }
 
-    await sb.rpc('veza_sync_zapis', { p_greska: null, p_ok: true, ...p_user });
+    await rpc(sb, 'veza_sync_zapis', { p_greska: null, p_ok: true, ...p_user });
     return { dana: dani.length, treninga: treninzi.length };
   } catch (e) {
     const poruka = e instanceof Error ? e.message : 'Google Health nije odgovorio.';

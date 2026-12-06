@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 
 export function GreskaPrijave({ poruka }: { poruka: string }) {
   return (
-    <div className="mt-6 rounded-sm border border-ink px-4 py-3">
-      <p className="text-base font-medium">Prijava nije prošla.</p>
-      <p className="mt-1 text-sm text-muted">Pošalji Alfred ovo:</p>
+    <div role="alert" className="mt-6 rounded-sm border border-ink px-4 py-3">
+      <p className="text-base font-semibold">Prijava nije prošla.</p>
+      <p className="mt-1 text-sm text-muted">Pokušaj ponovno. Ako se ponovi, ovo je poruka greške:</p>
       <p className="mt-2 break-words font-mono text-xs">{poruka}</p>
     </div>
   );

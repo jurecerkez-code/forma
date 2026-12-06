@@ -4,13 +4,13 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-108%20prolaze-2f5d46" alt="108 testova">
+  <img src="https://img.shields.io/badge/testovi-185%20prolaze-2f5d46" alt="185 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/namirnice-7.748-b4471f" alt="7.748 namirnica">
-  <img src="https://img.shields.io/badge/baza-10%20tablica-6f6a5e" alt="10 tablica">
+  <img src="https://img.shields.io/badge/baza-9%20tablica-6f6a5e" alt="9 tablica">
 </p>
 
-<h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Za mene, Tinu i rodbinu.</h3>
+<h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Svatko ima svoj račun i vidi samo svoje.</h3>
 
 <p align="center">
   Motor je gotov i pokriven testovima. Aplikacija je živa, prijava ide preko Googlea, zapis se veže na račun.
@@ -78,16 +78,17 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Baza namirnica | 7.748 namirnica iz USDA SR Legacy, pretraga sa sinonima i bez kvačica | `lib/namirnice.json`, `lib/trazi.ts` |
 | Barkod | Open Food Facts preko vlastitog routea, 400, 404 i 502 na hrvatskom | `app/api/namirnica/[code]/route.ts` |
 | Prijava | Google preko Supabase Autha, middleware čuva sve osim `/login` i `/auth` | `middleware.ts` |
-| Sinkronizacija | zapis prvo lokalno u `localStorage`, pa red čekanja i push na račun | `lib/sync.ts`, `lib/actions.ts` |
-| Ljudi | veza po kodu, druga osoba vidi tvoje podatke tek nakon odobrenja | `app/ljudi`, `app/u/[id]` |
-| Check-in | težina, struk, ruka, noga i tri slike u storage | `app/checkin`, `lib/actions.ts` |
+| Dobrodošli | tri koraka za novi račun: tijelo, cilj i tjedan, pa odmah tvoji brojevi | `app/dobrodosli` |
+| Sinkronizacija | zapis prvo lokalno, pa red čekanja i push na račun; zarez u brojevima, slike bez mreže i promjena računa riješeni prije slanja | `lib/sync.ts`, `src/domain/paket.ts` |
+| Privatnost | nema dijeljenja; odjava briše uređaj, drugi račun na istom uređaju ne vidi ni ne šalje tuđe | `supabase/migrations/0013_privatno.sql`, `lib/Odjava.tsx` |
+| Check-in | težina, struk, ruka, bedro i tri slike u privatni storage | `app/checkin`, `lib/slike.ts` |
 | Kalendar | mjesec s oznakama za trening, check-in i hranu | `app/kalendar` |
 | Fitbit | Google Health u četiri koraka: koraci i kalorije, san po fazama, HRV i puls, zone i treninzi | `lib/health.ts`, `lib/health-sync.ts` |
-| Danas | spremnost iz sna, HRV-a i pulsa, san, kardio zone, zadnji trening, koraci do 10.000 | `app/page.tsx`, `src/domain/spremnost.ts` |
+| Danas | hrana prema cilju dana, trening i check-in bez Fitbita; s Fitbitom spremnost, san, kardio zone i koraci | `app/page.tsx`, `app/DanasPlan.tsx` |
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-108 testova u 12 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju.
+185 testova u 19 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost, a pet scenarija u `features/` prolazi cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -98,7 +99,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 ### Nalog
 
 <div align="center">
-  <img src="docs/images/nalog.png" alt="Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, dijeljenje" width="860">
+  <img src="docs/images/nalog.png" alt="Nalog: tijelo i ciljevi, Fitbit veza, AI ključ" width="860">
 </div>
 
 Slike nisu crtane rukom: `node tools/screens.mjs` ih snimi s produkcije u 1440 px, s pravim podacima. E-mail je maskiran prije snimke.
@@ -181,17 +182,17 @@ supabase migration list --remote
 
 ## Baza i sigurnost
 
-Deset tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `connections`, `aktivnost`, `uredaji_treninzi`, `veze`, `api_kljucevi`. Sve imaju uključen RLS i grant samo za `authenticated`.
+Devet tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `aktivnost`, `uredaji_treninzi`, `veze`, `api_kljucevi`. Sve imaju uključen RLS i grant samo za `authenticated`.
 
 Pravila, ukratko:
 
-- Vidiš svoj red. Tuđi red vidiš samo ako te ta osoba odobrila u `connections`.
+- Vidiš samo svoj red. Dijeljenja nema: `0013_privatno.sql` je uklonio veze između ljudi i svaku politiku koja je tuđem računu davala čitanje.
 - Pišeš isključivo svoj red. Nijedna politika ne dopušta upis u tuđe ime.
 - Jedan dan hrane, treninga ili check-ina ide kroz `gurni_dan` RPC, sve u jednoj transakciji, pa nema pola zapisa.
 - `gurni_dan` provjerava raspon svakog broja prije upisa. Težina, ponavljanja, makro, sve ima granicu.
 - Slike su u bucketu `checkini`, putanja je `<user_id>/...`, vlasnik piše i čita, povezana osoba čita.
 
-Funkcije u shemi: `novi_profil`, `dotakni`, `povezan`, `nadji_kod`, `odobri_vezu`, `gurni_dan`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`.
+Funkcije u shemi: `novi_profil`, `dotakni`, `gurni_dan`, `veza_za_sync`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`.
 
 ---
 
@@ -293,34 +294,40 @@ Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon kl
 
 Što se može kliknuti:
 
-- `/` Danas: spremnost, san, kardio zone, zadnji trening, koraci i kalorije iz Fitbita. Bez povezanog Fitbita nema dashboarda, samo gumb na nalog.
+- `/` Danas: hrana prema cilju dana, trening i check-in, a s Fitbitom i spremnost, san, kardio zone i koraci.
+- `/dobrodosli` Dobrodošli: novi račun u tri koraka, tijelo, cilj i tjedan, pa brojevi. Danas vodi ovamo dok profil nije potpun.
 - `/treniraj` Trening: dan iz programa, vježbe sa slikama izvođenja, unos kg i ponavljanja po seriji, obujam se zbraja.
 - `/treniraj/vlastiti` Vlastiti program: slažeš dane i vježbe sam.
 - `/kalendar` Kalendar: mjesec s oznakama za trening, check-in i hranu, detalj po danu.
-- `/checkin` Check-in: težina, struk, ruka, noga i tri slike (prednja, strana, otraga).
+- `/checkin` Check-in: težina, struk, ruka, bedro i tri slike (sprijeda, sa strane, straga).
 - `/hrana` Hrana: pretraga 7.748 namirnica, barkod, obroci i zbroj prema cilju iz motora.
 - `/kardio` Kardio: treninzi po danu i vrijeme po zonama.
-- `/nalog` Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, veza s ljudima, prijenos lokalnog zapisa na račun.
-- `/ljudi` Ljudi: zahtjev po kodu, odobravanje, popis veza. Isto kao i sekcija u nalogu.
+- `/izvjestaj` Izvještaj: tjedan ili mjesec, s ispisom u PDF.
+- `/nalog` Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, prijenos lokalnog zapisa na račun, odjava.
 - `/profil`, `/kljuc`, `/spremnost` ne postoje kao zasebni ekrani, preusmjeravaju na `/nalog` odnosno `/`.
-- `/u/[id]` Tuđi profil: ono što je ta osoba odobrila.
+- `/ljudi` i `/u/[id]` više ne postoje i trajno vode na `/nalog`.
 - `/login` Google prijava.
 
-Zapis se drži u pregledu na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`.
+Zapis se drži na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlasnik`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`, `forma:vrijeme`. Odjava ih sve briše.
 
 `npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
 
-Scenariji ponašanja su u `features/`, a vrte se nad pravim buildom:
+Scenariji ponašanja su u `features/`, a vrte se nad pravim produkcijskim buildom protiv lažnog Supabasea (`tools/lazni-supabase.mjs`), bez mreže i bez prave baze:
 
 ```bash
+npx playwright install chromium
 npm run bdd
 ```
 
-Shema baze je u `src/db/schema.ts` (Drizzle, sve tablice u semi `forma`), migracija se generira lokalno:
+Izvor istine za bazu su SQL migracije u `supabase/migrations/`. `src/db/schema.ts` (Drizzle) pokriva samo `profiles` i nije u upotrebi u aplikaciji. Migracije se lokalno provjere ovako:
 
 ```bash
-npm run db:generate
+psql -f supabase/test/0000_supabase_okvir.sql
+for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$f"; done
+psql -v ON_ERROR_STOP=1 -f supabase/test/provjera.sql
 ```
+
+Broj `0009` je preskočen. Postojeće migracije se ne preimenuju, jer Supabase pamti njihove brojeve u povijesti.
 
 Slika za README se regenerira skriptom, ne rukom:
 
@@ -342,7 +349,7 @@ https://forma-five-beryl.vercel.app/api/mcp
 Authorization: Bearer [kljuc]
 ```
 
-Prijenos je Streamable HTTP, JSON-RPC 2.0, protokol `2025-06-18`. Alati: `forma_sazetak`, `forma_dan`, `forma_treninzi`, `forma_prehrana`, `forma_tezina`, `forma_aktivnost`, `forma_profil`.
+Prijenos je Streamable HTTP, JSON-RPC 2.0, protokol `2025-06-18`. Alati: `forma_sazetak`, `forma_dan`, `forma_treninzi`, `forma_prehrana`, `forma_tezina`, `forma_aktivnost`, `forma_oporavak`, `forma_kardio`, `forma_profil`. `forma_dan` i `/api/v1/dan` dosežu bilo koji dan unazad 730 dana, a "danas" je dan u Berlinu.
 
 REST, za sve ostalo:
 
@@ -406,19 +413,21 @@ forma/
 │  ├─ progression.ts    dvostruka progresija, RIR, deload
 │  ├─ metrics.ts        težina, readiness, adherencija
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
-├─ src/db/schema.ts     Drizzle shema, ista kao migracija
+├─ src/db/schema.ts     Drizzle shema, samo profiles, nije u upotrebi
 ├─ app/                 ekrani i rute
 ├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
-├─ supabase/migrations/ SQL koji ide na bazu
+├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
+├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
 ├─ data/exercises.json  37 vježbi s opisom
-├─ test/                108 testova
-├─ features/            Gherkin scenariji
+├─ test/                185 testova
+├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
 │  ├─ design-rules.md   pravila koja se provjeravaju prije svakog UI PR-a
 │  ├─ kako-je-napravljeno.md  redoslijed gradnje, odluke i greške
 │  └─ images/           hero i figure
 ├─ tools/
 │  ├─ make-hero.mjs     generira hero iz HTML-a
+│  ├─ lazni-supabase.mjs  lažni Supabase za scenarije
 │  └─ sloplint.mjs      gate za dizajn, MIT
 └─ PLAN.md              plan i obrazloženja
 ```
@@ -445,13 +454,13 @@ npm run design:check
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
 - [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
 - [ ] Baza namirnica iz USDA: 104 sastojka su u kodu, tablica u Postgresu još ne
-- [x] Supabase projekt, šest tablica, RLS, RPC po danu
+- [x] Supabase projekt, RLS, RPC po danu
 - [x] Prijava, sinkronizacija zapisa, slike u storage
-- [x] Veze između ljudi s odobrenjem
+- [x] Privatnost: bez dijeljenja, odjava briše uređaj
 - [x] Trening, hrana, check-in, kalendar, vlastiti program
 - [x] Fitbit Air preko Google Health API-ja: san, HRV, puls, zone, treninzi
-- [ ] PDF izvještaj: tjedni i mjesečni izvještaj u aplikaciji rade, PDF ne
-- [ ] Onboarding za novi račun u tri koraka
+- [x] Tjedni i mjesečni izvještaj, ispis u PDF iz preglednika
+- [x] Dobrodošli za novi račun u tri koraka
 - [x] Puni offline rad: ljuska, sat i zapis rade bez mreže, red čekanja se prazni sam
 
 Otvoreno, da se ne zaboravi: Google provider i Exposed schemas se postavljaju ručno po projektu, u dashboardu. Kad se doda novi Supabase projekt, četiri polja iz tablice gore su obavezna, inače prijava i REST ne rade.

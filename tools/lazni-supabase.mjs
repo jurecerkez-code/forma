@@ -1,0 +1,111 @@
+// Lazni Supabase za BDD i lokalne snimke ekrana. Ne ide nikamo osim na 127.0.0.1.
+// Drzi jedan racun u memoriji: auth, nekoliko tablica i RPC-ova koje Forma zove.
+// POST /__stanje { profil: 'prazan' | 'pun', fitbit: boolean } vraca pocetno stanje.
+import http from 'node:http';
+
+const PORT = Number(process.env.LAZNI_PORT ?? 54321);
+const ID = '11111111-2222-3333-4444-555555555555';
+const USER = {
+  id: ID,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'ana@primjer.hr',
+  user_metadata: { full_name: 'Ana Primjer', given_name: 'Ana' },
+  app_metadata: { provider: 'google' },
+  created_at: '2026-12-01T10:00:00Z',
+};
+
+const dan = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
+function aktivnost() {
+  return Array.from({ length: 35 }, (_, i) => ({
+    user_id: ID, datum: dan(34 - i), koraci: 4000 + ((i * 2371) % 9000), aktivne_kcal: 180 + ((i * 97) % 500),
+    dist_m: 3000 + ((i * 811) % 7000), ukupno_kcal: 2300 + ((i * 53) % 600), tezina_kg: null,
+    san_min: 380 + ((i * 37) % 160), san_duboki_min: 60 + (i % 30), san_rem_min: 90 + (i % 40), san_budan_min: 15 + (i % 20),
+    puls_odmor: 54 + (i % 6), hrv_ms: 70 + ((i * 7) % 35), azm_min: 10 + ((i * 13) % 60), zona_sagor_min: 8 + (i % 40),
+    zona_kardio_min: i % 9, zona_vrh_min: i % 4 === 0 ? 3 : 0, spo2_pct: 95.8, disanje_bpm: 14.2,
+  }));
+}
+
+function uredaji() {
+  return [1, 2, 4, 6].map((n, i) => ({
+    id: `t${i}`, user_id: ID, vanjski_id: `x${i}`, datum: dan(n), pocetak: `${dan(n)}T16:1${i}:00Z`, kraj: `${dan(n)}T16:4${i}:00Z`,
+    tip: i % 2 ? 'walking' : 'running', naziv: i % 2 ? 'Intenzivno hodanje' : 'Trčanje', trajanje_s: 1400 + i * 300,
+    kcal: 129 + i * 60, dist_m: 800 + i * 1500, koraci: 1053 + i * 900, puls_prosj: 101 + i * 12,
+    zona_lako_s: 600, zona_umereno_s: 400, zona_jako_s: 200 * i, zona_vrh_s: 0,
+  }));
+}
+
+const PUN = { id: ID, name: 'Ana', sex: 'female', birth_year: 1996, height_cm: 168, weight_kg: 61, activity: 'light', regime: 'maintain', training_days: 3 };
+const PRAZAN = { id: ID, name: 'Ana Primjer', sex: null, birth_year: null, height_cm: null, weight_kg: null, activity: null, regime: null, training_days: null };
+
+let stanje;
+function postavi({ profil = 'pun', fitbit = true } = {}) {
+  stanje = {
+    tablice: {
+      profiles: [{ ...(profil === 'prazan' ? PRAZAN : PUN) }],
+      aktivnost: fitbit ? aktivnost() : [],
+      uredaji_treninzi: fitbit ? uredaji() : [],
+      checkins: [], sessions: [], meals: [],
+    },
+    fitbit,
+    dani: {},
+  };
+}
+postavi();
+
+function rpc(ime, tijelo) {
+  if (ime === 'veza_stanje') return stanje.fitbit ? { povezano: true, zadnji_sync: new Date().toISOString(), zadnja_greska: null, osvjezi_istjece: null } : null;
+  if (ime === 'api_kljucevi_lista') return [];
+  if (ime === 'gurni_dan') {
+    stanje.dani[`${tijelo.p_vrsta}:${tijelo.p_datum}`] = tijelo.p_podaci;
+    return new Date().toISOString();
+  }
+  return null;
+}
+
+http
+  .createServer((req, res) => {
+    const url = new URL(req.url, 'http://x');
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      const json = (v, s = 200) => {
+        res.writeHead(s, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(v));
+      };
+      const tijelo = body ? JSON.parse(body) : {};
+
+      if (url.pathname === '/__stanje') { postavi(tijelo); return json({ ok: true }); }
+      if (url.pathname === '/__dani') return json(stanje.dani);
+      if (url.pathname === '/auth/v1/user') return json(USER);
+      if (url.pathname.startsWith('/auth/v1/')) return json({});
+      if (url.pathname.startsWith('/rest/v1/rpc/')) return json(rpc(url.pathname.split('/').pop(), tijelo));
+
+      if (url.pathname.startsWith('/rest/v1/')) {
+        const t = url.pathname.split('/').pop();
+        if (req.method === 'POST' || req.method === 'PATCH') {
+          const redovi = Array.isArray(tijelo) ? tijelo : [tijelo];
+          if (t === 'profiles') stanje.tablice.profiles = [{ ...stanje.tablice.profiles[0], ...redovi[0] }];
+          return json(redovi, 201);
+        }
+        let rows = stanje.tablice[t] ?? [];
+        for (const [k, v] of url.searchParams) {
+          if (v.startsWith('gte.')) rows = rows.filter((r) => String(r[k]) >= v.slice(4));
+        }
+        const order = url.searchParams.get('order');
+        if (order) {
+          const [c, dir] = order.split('.');
+          rows = [...rows].sort((a, b) => (a[c] < b[c] ? -1 : 1) * (dir === 'desc' ? -1 : 1));
+        }
+        const limit = Number(url.searchParams.get('limit'));
+        if (limit) rows = rows.slice(0, limit);
+        if ((req.headers.accept ?? '').includes('vnd.pgrst.object')) return rows[0] ? json(rows[0]) : json({ message: 'nema' }, 406);
+        return json(rows);
+      }
+      if (url.pathname.startsWith('/storage/v1/')) return json([]);
+      json({ message: 'nepoznato' }, 404);
+    });
+  })
+  .listen(PORT, '127.0.0.1', () => console.log(`lazni supabase na ${PORT}`));
+

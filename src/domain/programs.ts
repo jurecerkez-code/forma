@@ -328,3 +328,19 @@ export function volumeVerdict(muscle: string, sets: number): 'low' | 'ok' | 'hig
   if (sets > landmark.max) return 'high';
   return 'ok';
 }
+
+/** Hrvatski nazivi misicnih skupina za prikaz. Imena vjezbi ostaju engleska. */
+export const MISICI: Record<Muscle, string> = {
+  chest: 'prsa',
+  back: 'leđa',
+  shoulders: 'ramena',
+  biceps: 'biceps',
+  triceps: 'triceps',
+  quads: 'prednja loža',
+  hamstrings: 'stražnja loža',
+  glutes: 'gluteusi',
+  calves: 'listovi',
+  abs: 'trbuh',
+};
+
+export const nazivMisica = (m: string) => MISICI[m as Muscle] ?? m;

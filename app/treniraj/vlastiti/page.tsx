@@ -69,94 +69,106 @@ export default function VlastitiPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
+    <main className="stranica">
       <Nav />
 
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Vlastiti program</h1>
+      <h1 className="naslov mt-8">Vlastiti program</h1>
       <p className="mt-2 text-sm text-muted">Dani i vježbe kako ih ti radiš. Sve ostalo u aplikaciji radi isto.</p>
 
       <div className="mt-8 space-y-8">
         {v.days.map((d, i) => (
-          <section key={d.key} className="border-t border-line pt-4">
-            <div className="flex items-baseline gap-2">
-              <input
-                value={d.name}
-                onChange={(e) => promijeniDan(i, 'name', e.target.value)}
-                className="min-w-0 flex-1 border-b border-line bg-transparent py-1 text-lg font-medium outline-none"
-                placeholder="ime dana"
-              />
-              <button onClick={() => obrisiDan(i)} className="text-xs text-muted underline">
-                obriši dan
+          <fieldset key={d.key} className="border-t border-line pt-4">
+            <legend className="sr-only">Dan {i + 1}</legend>
+            <div className="flex items-end gap-3">
+              <div className="min-w-0 flex-1">
+                <label htmlFor={`dan-${i}`} className="oznaka">
+                  Dan {i + 1}
+                </label>
+                <input
+                  id={`dan-${i}`}
+                  value={d.name}
+                  onChange={(e) => promijeniDan(i, 'name', e.target.value)}
+                  className="polje mt-1 text-lg font-semibold"
+                />
+              </div>
+              <button type="button" onClick={() => obrisiDan(i)} className="veza text-sm text-muted">
+                Obriši dan<span className="sr-only"> {d.name || i + 1}</span>
               </button>
             </div>
+            <label htmlFor={`fokus-${i}`} className="oznaka mt-3 block">
+              Mišići, odvojeni zarezom
+            </label>
             <input
+              id={`fokus-${i}`}
               value={d.focus}
               onChange={(e) => promijeniDan(i, 'focus', e.target.value)}
-              className="mt-2 w-full border-b border-line bg-transparent py-1 text-sm outline-none"
-              placeholder="mišići, odvojeno zarezom"
+              className="polje mt-1 text-sm"
             />
 
-            <div className="mt-3 space-y-2">
+            <ol className="mt-4 space-y-4">
               {d.exercises.map((e, j) => (
-                <div key={j} className="grid grid-cols-12 items-end gap-2">
-                  <input
-                    value={e.name}
-                    onChange={(ev) => promijeniVjezbu(i, j, 'name', ev.target.value)}
-                    placeholder="vježba"
-                    className="col-span-12 border-b border-line bg-transparent py-1 text-sm outline-none sm:col-span-5"
-                  />
-                  <input
-                    value={e.sets}
-                    onChange={(ev) => promijeniVjezbu(i, j, 'sets', Number(ev.target.value) || 0)}
-                    inputMode="numeric"
-                    className="col-span-3 border-b border-line bg-transparent py-1 text-sm outline-none sm:col-span-1"
-                    aria-label="serije"
-                  />
-                  <input
-                    value={e.repsMin}
-                    onChange={(ev) => promijeniVjezbu(i, j, 'repsMin', Number(ev.target.value) || 0)}
-                    inputMode="numeric"
-                    className="col-span-3 border-b border-line bg-transparent py-1 text-sm outline-none sm:col-span-1"
-                    aria-label="min ponavljanja"
-                  />
-                  <input
-                    value={e.repsMax}
-                    onChange={(ev) => promijeniVjezbu(i, j, 'repsMax', Number(ev.target.value) || 0)}
-                    inputMode="numeric"
-                    className="col-span-3 border-b border-line bg-transparent py-1 text-sm outline-none sm:col-span-1"
-                    aria-label="max ponavljanja"
-                  />
-                  <button
-                    onClick={() => obrisiVjezbu(i, j)}
-                    className="col-span-3 text-xs text-muted underline sm:col-span-1"
-                  >
-                    obriši
+                <li key={j} className="grid grid-cols-12 items-end gap-x-3 gap-y-2">
+                  <div className="col-span-12 sm:col-span-5">
+                    <label htmlFor={`vj-${i}-${j}`} className="oznaka">
+                      Vježba {j + 1}
+                    </label>
+                    <input
+                      id={`vj-${i}-${j}`}
+                      value={e.name}
+                      onChange={(ev) => promijeniVjezbu(i, j, 'name', ev.target.value)}
+                      className="polje mt-1 text-sm"
+                    />
+                  </div>
+                  {(
+                    [
+                      ['sets', 'Serije'],
+                      ['repsMin', 'Pon. od'],
+                      ['repsMax', 'Pon. do'],
+                    ] as const
+                  ).map(([polje, naziv]) => (
+                    <div key={polje} className="col-span-3 sm:col-span-2">
+                      <label htmlFor={`${polje}-${i}-${j}`} className="oznaka">
+                        {naziv}
+                      </label>
+                      <input
+                        id={`${polje}-${i}-${j}`}
+                        value={e[polje]}
+                        onChange={(ev) => promijeniVjezbu(i, j, polje, Number(ev.target.value) || 0)}
+                        inputMode="numeric"
+                        className="polje mt-1 text-sm"
+                      />
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => obrisiVjezbu(i, j)} className="veza col-span-3 text-sm text-muted sm:col-span-1">
+                    Obriši<span className="sr-only"> vježbu {e.name || j + 1}</span>
                   </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
 
-            <button onClick={() => dodajVjezbu(i)} className="mt-3 text-sm text-muted underline">
+            <button type="button" onClick={() => dodajVjezbu(i)} className="gumb-sporedni mt-4 text-sm">
               Dodaj vježbu
             </button>
-          </section>
+          </fieldset>
         ))}
       </div>
 
-      <button onClick={dodajDan} className="mt-6 self-start text-sm text-muted underline">
+      <button type="button" onClick={dodajDan} className="gumb-sporedni mt-6 self-start text-sm">
         Dodaj dan
       </button>
 
-      <div className="mt-8 flex items-baseline gap-4">
-        <button onClick={spremi} className="rounded-sm bg-ink px-5 py-3 text-base font-medium text-paper">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button type="button" onClick={spremi} className="gumb-glavni">
           Spremi program
         </button>
-        <a href="/treniraj" className="text-sm text-muted underline">
+        <a href="/treniraj" className="veza text-sm text-muted">
           Natrag na trening
         </a>
       </div>
 
-      {spremljeno ? <p className="mt-3 text-sm text-muted">Spremljeno. Program Vlastiti je u popisu.</p> : null}
+      <p role="status" className="mt-3 text-sm text-muted">
+        {spremljeno ? 'Spremljeno. Program Vlastiti je u popisu na Treningu.' : ''}
+      </p>
     </main>
   );
 }

@@ -1,0 +1,158 @@
+import { createBdd } from 'playwright-bdd';
+import { expect, type BrowserContext } from '@playwright/test';
+
+const { Given, When, Then } = createBdd();
+
+const LAZNI = `http://127.0.0.1:${process.env.LAZNI_PORT ?? '54321'}`;
+const ID = '11111111-2222-3333-4444-555555555555';
+
+/** Kolacic sesije koji @supabase/ssr cita za lazni projekt na 127.0.0.1. */
+function kolacic() {
+  const b64u = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const jwt = `${b64u({ alg: 'HS256', typ: 'JWT' })}.${b64u({ sub: ID, role: 'authenticated', exp: 4102444800, aud: 'authenticated' })}.potpis`;
+  const sesija = {
+    access_token: jwt,
+    refresh_token: 'r',
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: 4102444800,
+    user: { id: ID, aud: 'authenticated', role: 'authenticated', email: 'ana@primjer.hr' },
+  };
+  return 'base64-' + Buffer.from(JSON.stringify(sesija)).toString('base64url');
+}
+
+async function prijavi(context: BrowserContext, baseURL: string, profil: 'prazan' | 'pun') {
+  const r = await fetch(`${LAZNI}/__stanje`, { method: 'POST', body: JSON.stringify({ profil, fitbit: true }) });
+  expect(r.ok).toBe(true);
+  await context.addCookies([{ name: 'sb-127-auth-token', value: kolacic(), url: baseURL }]);
+}
+
+const danas = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+Given('sam prijavljen s praznim profilom', async ({ context, baseURL }) => {
+  await prijavi(context, baseURL!, 'prazan');
+});
+
+Given('sam prijavljen s punim profilom', async ({ context, baseURL }) => {
+  await prijavi(context, baseURL!, 'pun');
+});
+
+When('otvorim {string}', async ({ page }, put: string) => {
+  await page.goto(put);
+});
+
+Then('sam na {string}', async ({ page }, put: string) => {
+  await expect(page).toHaveURL((url) => url.pathname === put);
+});
+
+When('upišem tijelo: žensko, {int} godina, {int} cm, {int} kg', async ({ page }, god: number, cm: number, kg: number) => {
+  await page.getByText('Žensko', { exact: true }).click();
+  await page.getByLabel('Godine').fill(String(god));
+  await page.getByLabel(/^Visina/).fill(String(cm));
+  await page.getByLabel(/^Težina/).fill(String(kg));
+  await page.getByRole('button', { name: 'Dalje' }).click();
+});
+
+When('odaberem cilj {string} i {int} treninga tjedno', async ({ page }, cilj: string, n: number) => {
+  await page.getByText(cilj, { exact: true }).click();
+  await page.getByRole('group', { name: 'Koliko treninga tjedno' }).getByText(String(n), { exact: true }).click();
+});
+
+When('spremim profil', async ({ page }) => {
+  await page.getByRole('button', { name: 'Spremi i nastavi' }).click();
+});
+
+Then('vidim ciljeve za dan treninga i odmora', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tvoji brojevi su spremni');
+  await expect(page.getByRole('rowheader', { name: 'Trening' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Odmor' })).toBeVisible();
+});
+
+Then('naslov kaže {string}', async ({ page }, naslov: string) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(naslov);
+});
+
+When('na Hrani ručno upišem {string} od {int} kcal', async ({ page }, ime: string, kcal: number) => {
+  await page.goto('/hrana');
+  await page.getByRole('button', { name: 'Ručni unos' }).click();
+  await page.getByLabel('Što si jeo').fill(ime);
+  await page.getByLabel('Kalorije, kcal').fill(String(kcal));
+  await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
+  await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(ime);
+});
+
+Then('Danas pokazuje {int} pojedenih kcal', async ({ page }, kcal: number) => {
+  const plan = page.locator('section[aria-labelledby="plan-naslov"]');
+  await expect(plan).toContainText(`${kcal} od`);
+});
+
+Then('današnja hrana je poslana na račun', async () => {
+  await expect
+    .poll(async () => {
+      const dani = (await (await fetch(`${LAZNI}/__dani`)).json()) as Record<string, unknown>;
+      return Object.keys(dani);
+    })
+    .toContain(`hrana:${danas()}`);
+});
+
+Then('na stranici ne piše {string}', async ({ page }, tekst: string) => {
+  await expect(page.locator('main')).not.toContainText(tekst);
+});
+
+Given('na uređaju postoji zapis hrane', async ({ page }) => {
+  await page.goto('/hrana');
+  await page.evaluate(
+    ([d]) => localStorage.setItem('forma:hrana', JSON.stringify({ [d]: [{ ime: 'Kruh', kcal: 200, p: 6, u: 40, m: 2 }] })),
+    [danas()],
+  );
+});
+
+When('se odjavim na Nalogu', async ({ page }) => {
+  await page.goto('/nalog');
+  await page.locator('main').getByRole('button', { name: 'Odjava' }).click();
+});
+
+Then('na uređaju nema Forminih zapisa', async ({ page }) => {
+  const kljucevi = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('forma:')));
+  expect(kljucevi).toEqual([]);
+});
+
+Given('Forma je jednom otvorena s mrežom', async ({ page }) => {
+  await page.goto('/treniraj');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  // Servisni radnik u pozadini sprema ostale stranice i slike vjezbi.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const popis = (await (await fetch('/vjezbe/popis.json')).json()) as string[];
+          const cache = await caches.open('forma-v3');
+          const ima = await Promise.all(popis.map((p) => cache.match(p)));
+          return ima.every(Boolean) && !!(await cache.match('/treniraj'));
+        }),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+});
+
+When('ostanem bez mreže i otvorim {string}', async ({ page, context }, put: string) => {
+  await context.setOffline(true);
+  await page.goto(put);
+});
+
+When('otvorim prvu vježbu', async ({ page }) => {
+  await page.locator('ol > li').first().getByRole('button').first().click();
+});
+
+Then('vidim obje slike izvođenja', async ({ page }) => {
+  const slike = page.locator('figure img');
+  await expect(slike).toHaveCount(2);
+  await expect
+    .poll(() => slike.evaluateAll((s) => s.map((img) => (img as HTMLImageElement).naturalWidth > 0)))
+    .toEqual([true, true]);
+});

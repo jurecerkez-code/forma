@@ -12,26 +12,22 @@ export default async function Login({
   const { dalje, greska } = await searchParams;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Forma</h1>
+    <main className="stranica max-w-md justify-center">
+      <h1 className="naslov">Forma</h1>
       <p className="mt-3 text-base text-muted">
-        Kalorije, makro i treninzi na jednom mjestu. Prijavi se da vidiš svoj profil.
+        Hrana, trening i napredak na jednom mjestu. Radi i bez mreže, a tvoje podatke vidiš samo ti.
       </p>
 
       {greska ? <GreskaPrijave poruka={greska} /> : null}
       <GreskaIzHasha />
 
       <div className="mt-8">
-        <GoogleDugme dalje={dalje ?? '/nalog'} />
+        <GoogleDugme dalje={dalje ?? '/'} />
       </div>
 
       <p className="mt-6 text-sm text-muted">
-        Koristimo samo tvoje ime i email. Ništa se ne objavljuje.
+        Od Googlea uzimamo samo ime i e-mail. Ništa se ne objavljuje i nitko drugi ne vidi tvoje podatke.
       </p>
-
-      <a href="/" className="mt-10 text-sm text-muted underline">
-        Natrag na primjer
-      </a>
     </main>
   );
 }

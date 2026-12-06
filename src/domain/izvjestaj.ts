@@ -6,6 +6,16 @@
 import { daysBetween, eachDay } from './dates.js';
 
 /** Jedan dan, već sveden na ono što izvještaj koristi. */
+
+/** Hrvatska mnozina: 1 serija, 2 do 4 serije, 5 i vise serija (21 serija, 22 serije). */
+export function oblikSerija(n: number): string {
+  const d = Math.abs(Math.round(n)) % 100;
+  const j = d % 10;
+  if (j === 1 && d !== 11) return 'serija';
+  if (j >= 2 && j <= 4 && (d < 12 || d > 14)) return 'serije';
+  return 'serija';
+}
+
 export type UnosDana = {
   datum: string;
   kcal: number | null;
@@ -185,7 +195,7 @@ export function sastaviIzvjestaj(
       recenica:
         sTreningom.length === 0
           ? 'Nijedan trening nije zabilježen u razdoblju.'
-          : `Obujam ${hrBroj(volumen)} kg u ${hrBroj(serija)} serija${
+          : `Obujam ${hrBroj(volumen)} kg u ${hrBroj(serija)} ${oblikSerija(serija)}${
               promjenaVolumena === null ? '' : `, ${predznak(promjenaVolumena, 0)} posto prema prošlom razdoblju`
             }.`,
     },

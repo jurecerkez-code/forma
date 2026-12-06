@@ -1,12 +1,16 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
-// Sve sto stranica smije ucitati. Supabase je jedini vanjski izvor podataka.
+// Sve sto stranica smije ucitati. Supabase je jedini vanjski izvor podataka:
+// slike check-ina dolaze kao potpisani linkovi iz Supabase storagea.
+// U razvoju React treba eval za poruke o greskama; u produkciji ga nema.
+const razvoj = process.env.NODE_ENV === 'development';
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://*.supabase.co",
+  `script-src 'self' 'unsafe-inline'${razvoj ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
   "form-action 'self'",
@@ -19,6 +23,13 @@ const config: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.resolve(import.meta.dirname),
   poweredByHeader: false,
+  // Dijeljenje s drugim ljudima je uklonjeno; stari linkovi vode na nalog.
+  async redirects() {
+    return [
+      { source: '/ljudi', destination: '/nalog', permanent: true },
+      { source: '/u/:id*', destination: '/nalog', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

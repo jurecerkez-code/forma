@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { daysBetween, danasU } from '../../src/domain/dates';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -140,9 +141,26 @@ export function greska(poruka: string, status: number) {
   return odgovor({ greska: poruka }, status);
 }
 
+/**
+ * Koliko dana unatrag treba ucitati da trazeni datum bude u rezultatu.
+ * Null kad je datum u buducnosti, nije pravi datum ili je stariji od 730 dana.
+ */
+export function danaZaDatum(datum: string, danas = danasU()): number | null {
+  let razlika: number;
+  try {
+    razlika = daysBetween(datum, danas);
+  } catch {
+    return null;
+  }
+  if (razlika < 0 || razlika > 729) return null;
+  return razlika + 1;
+}
+
 /** Procitaj dane iz queryja, 1 do 730. */
 export function danaIz(zahtjev: Request, pad = 30): number {
   const v = new URL(zahtjev.url).searchParams.get('dana');
+  // Bez parametra Number(null) je 0, pa bi izostavljen ?dana vratio jedan dan umjesto pada.
+  if (v === null || v.trim() === '') return pad;
   const n = Number(v);
   if (!Number.isFinite(n)) return pad;
   return Math.max(1, Math.min(730, Math.round(n)));

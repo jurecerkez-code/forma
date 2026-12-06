@@ -28,11 +28,15 @@ export function GoogleDugme({ dalje }: { dalje: string }) {
         type="button"
         onClick={prijavi}
         disabled={radi}
-        className="w-full rounded-sm bg-ink px-5 py-3 text-base font-medium text-paper disabled:opacity-60"
+        className="gumb-glavni w-full"
       >
-        {radi ? 'Prijava...' : 'Nastavi s Google računom'}
+        {radi ? 'Otvaram Google' : 'Nastavi s Google računom'}
       </button>
-      {greska ? <p className="mt-3 text-sm text-ink underline">{greska}</p> : null}
+      {greska ? (
+        <p role="alert" className="mt-3 text-sm">
+          Prijava nije krenula: {greska}. Pokušaj ponovno.
+        </p>
+      ) : null}
     </div>
   );
 }

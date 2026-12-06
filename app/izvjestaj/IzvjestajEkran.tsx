@@ -220,55 +220,45 @@ export function IzvjestajEkran({
   const danasISO = danas();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
+    <main className="stranica">
       <div className="print:hidden">
         <Nav />
       </div>
 
       <header className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{naslov}</h1>
-        <div className="flex items-center gap-2 print:hidden">
-          <div className="flex rounded-sm border border-line text-sm">
+        <h1 className="naslov">{naslov}</h1>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <div role="group" aria-label="Razdoblje" className="flex gap-1">
             {(['tjedan', 'mjesec'] as const).map((v) => (
               <button
                 key={v}
+                type="button"
+                aria-pressed={vrsta === v}
                 onClick={() => {
                   setVrsta(v);
                   setPomak(0);
                 }}
                 className={
                   vrsta === v
-                    ? 'px-3 py-1 text-ink underline underline-offset-4'
-                    : 'px-3 py-1 text-muted'
+                    ? 'min-h-11 rounded-sm bg-ink px-3 text-sm font-semibold text-paper'
+                    : 'min-h-11 rounded-sm border border-edge px-3 text-sm'
                 }
               >
                 {v === 'tjedan' ? 'Tjedan' : 'Mjesec'}
               </button>
             ))}
           </div>
-          <button onClick={() => setPomak(pomak - 1)} className="rounded-sm border border-line px-3 py-1 text-sm" aria-label="Prethodno razdoblje">
-            ‹
+          <button type="button" onClick={() => setPomak(pomak - 1)} className="gumb-sporedni text-sm">
+            Prethodni
           </button>
-          <button
-            onClick={() => setPomak(0)}
-            disabled={pomak === 0}
-            className="rounded-sm border border-line px-3 py-1 text-sm disabled:opacity-40"
-          >
-            sada
+          <button type="button" onClick={() => setPomak(0)} disabled={pomak === 0} className="gumb-sporedni text-sm">
+            Ovaj
           </button>
-          <button
-            onClick={() => setPomak(pomak + 1)}
-            disabled={pomak >= 0}
-            className="rounded-sm border border-line px-3 py-1 text-sm disabled:opacity-40"
-            aria-label="Sljedeće razdoblje"
-          >
-            ›
+          <button type="button" onClick={() => setPomak(pomak + 1)} disabled={pomak >= 0} className="gumb-sporedni text-sm">
+            Sljedeći
           </button>
-          <button
-            onClick={() => window.print()}
-            className="rounded-sm border border-ink px-3 py-1 text-sm"
-          >
-            PDF
+          <button type="button" onClick={() => window.print()} className="gumb-sporedni text-sm">
+            Spremi PDF
           </button>
         </div>
       </header>

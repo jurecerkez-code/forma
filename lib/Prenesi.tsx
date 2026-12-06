@@ -16,21 +16,19 @@ export function Prenesi() {
       checkin: JSON.parse(localStorage.getItem(KLJUCEVI[1]) ?? '{}'),
       hrana: JSON.parse(localStorage.getItem(KLJUCEVI[2]) ?? '{}'),
     };
-    const r = await prenesi(JSON.stringify(paket));
-    setPoruka(r.greska ?? r.ok ?? 'Gotovo.');
+    const r = await prenesi(JSON.stringify(paket)).catch(() => ({ greska: 'Nema mreže. Pokušaj kad se spojiš.' }));
+    setPoruka(('greska' in r ? r.greska : r.ok) ?? 'Gotovo.');
     setRadi(false);
   }
 
   return (
-    <div className="mt-6">
-      <button
-        onClick={posalji}
-        disabled={radi}
-        className="w-full rounded-sm border border-line px-4 py-3 text-sm disabled:opacity-60"
-      >
-        {radi ? 'Prenosim...' : 'Prenesi zapise s ovog uređaja na račun'}
+    <div className="mt-4">
+      <button type="button" onClick={posalji} disabled={radi} className="gumb-sporedni">
+        {radi ? 'Prenosim' : 'Prenesi na račun'}
       </button>
-      {poruka ? <p className="mt-2 text-sm text-muted">{poruka}</p> : null}
+      <p role="status" className="mt-2 text-sm text-muted">
+        {poruka ?? ''}
+      </p>
     </div>
   );
 }

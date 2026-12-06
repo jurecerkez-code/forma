@@ -17,4 +17,46 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run design:check
       - run: npm run build
+
+  # Sve migracije redom na prazan Postgres, pa provjera privatnosti i upisa.
+  baza:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase okvir
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/test/0000_supabase_okvir.sql
+      - name: Migracije
+        run: for f in supabase/migrations/*.sql; do echo "$f"; psql -v ON_ERROR_STOP=1 -q -f "$f" > /dev/null; done
+      - name: Provjera
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/test/provjera.sql
+
+  # Cijeli put kroz pravi build protiv laznog Supabasea: Dobrodošli, Hrana, odjava, offline.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run bdd

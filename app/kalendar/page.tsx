@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
+import { useSinkronizacija } from '@/lib/sync';
+import { useSlike } from '@/lib/slike';
+import { prikaziDatum } from '@/src/domain/dates';
+
+const DANI_PUNO = ['ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota', 'nedjelja'];
 
 const MJESECI = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj', 'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
 const DANI = ['pon', 'uto', 'sri', 'čet', 'pet', 'sub', 'ned'];
@@ -14,11 +19,14 @@ export default function Kalendar() {
   const [hrana, setHrana] = useState<Hrana>({});
   const [odabran, setOdabran] = useState(danas());
 
-  useEffect(() => {
+  const ucitaj = useCallback(() => {
     setLog(citaj<Log>('log'));
     setCheckini(citaj<Checkini>('checkin'));
     setHrana(citaj<Hrana>('hrana'));
   }, []);
+
+  useEffect(() => ucitaj(), [ucitaj]);
+  useSinkronizacija(ucitaj);
 
   const osnova = useMemo(() => {
     const d = new Date();
@@ -46,29 +54,39 @@ export default function Kalendar() {
 
   const d = podaci(odabran);
   const obroci = hrana[odabran] ?? [];
+  const izvor = useSlike(d.checkin?.foto ?? []);
+
+  const opisCelije = (kljuc: string, dan: number) => {
+    const p = podaci(kljuc);
+    const dijelovi = [`${dan}.`];
+    if (p.obujam.serija > 0) dijelovi.push(`trening ${p.obujam.serija} serija`);
+    if (p.checkin) dijelovi.push('check-in');
+    if (p.hranaKcal > 0) dijelovi.push(`${Math.round(p.hranaKcal)} kcal`);
+    return dijelovi.join(', ');
+  };
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
+    <main className="stranica">
       <Nav />
 
-      <div className="mt-8 flex items-baseline justify-between">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {MJESECI[osnova.getMonth()]} {osnova.getFullYear()}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="naslov" aria-live="polite">
+          {MJESECI[osnova.getMonth()].charAt(0).toUpperCase() + MJESECI[osnova.getMonth()].slice(1)} {osnova.getFullYear()}
         </h1>
         <div className="flex gap-2">
-          <button onClick={() => setPomak(pomak - 1)} className="rounded-sm border border-line px-3 py-1 text-sm" aria-label="Prethodni mjesec">
-            ‹
+          <button type="button" onClick={() => setPomak(pomak - 1)} className="gumb-sporedni text-sm">
+            Prethodni
           </button>
-          <button onClick={() => setPomak(0)} className="rounded-sm border border-line px-3 py-1 text-sm">
-            danas
+          <button type="button" onClick={() => { setPomak(0); setOdabran(danas()); }} className="gumb-sporedni">
+            Danas
           </button>
-          <button onClick={() => setPomak(pomak + 1)} className="rounded-sm border border-line px-3 py-1 text-sm" aria-label="Sljedeći mjesec">
-            ›
+          <button type="button" onClick={() => setPomak(pomak + 1)} className="gumb-sporedni text-sm">
+            Sljedeći
           </button>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-7 gap-px text-center text-xs text-muted">
+      <div aria-hidden="true" className="mt-6 grid grid-cols-7 gap-px text-center text-xs text-muted">
         {DANI.map((n) => (
           <div key={n} className="pb-2">
             {n}
@@ -83,7 +101,11 @@ export default function Kalendar() {
           return (
             <button
               key={c.kljuc}
+              type="button"
               disabled={!c.dan}
+              aria-hidden={!c.dan || undefined}
+              aria-label={c.dan ? opisCelije(c.kljuc, c.dan) : undefined}
+              aria-pressed={c.dan ? aktivan : undefined}
               onClick={() => setOdabran(c.kljuc)}
               className={
                 !c.dan
@@ -109,17 +131,19 @@ export default function Kalendar() {
       </div>
 
       <section className="mt-8 border-t border-line pt-6">
-        <h2 className="text-sm text-muted">{odabran}</h2>
+        <h2 className="text-base font-semibold">
+          {DANI_PUNO[(new Date(`${odabran}T12:00:00`).getDay() + 6) % 7]}, {prikaziDatum(odabran)}
+        </h2>
 
         <div className="mt-3 grid grid-cols-3 gap-px">
           <div>
             <p className="text-xs text-muted">Trening</p>
             <p className="mt-1 text-2xl font-semibold">{d.obujam.kg}</p>
-            <p className="text-xs text-muted">kg obujam · {d.obujam.serija} serija</p>
+            <p className="text-xs text-muted">kg obujma, {d.obujam.serija} serija</p>
           </div>
           <div>
             <p className="text-xs text-muted">Težina</p>
-            <p className="mt-1 text-2xl font-semibold">{d.checkin?.kg ?? '–'}</p>
+            <p className="mt-1 text-2xl font-semibold">{d.checkin?.kg ? d.checkin.kg.replace('.', ',') : '–'}</p>
             <p className="text-xs text-muted">kg jutro</p>
           </div>
           <div>
@@ -134,10 +158,10 @@ export default function Kalendar() {
             {[
               ['Struk', d.checkin.struk],
               ['Ruka', d.checkin.ruka],
-              ['Noga', d.checkin.noga],
+              ['Bedro', d.checkin.noga],
             ].map(([k, v]) => (
               <span key={String(k)} className="text-muted">
-                {k} <span className="text-ink">{v ? `${v} cm` : '–'}</span>
+                {k} <span className="text-ink">{v ? `${String(v).replace('.', ',')} cm` : '–'}</span>
               </span>
             ))}
           </div>
@@ -145,9 +169,20 @@ export default function Kalendar() {
 
         {d.checkin?.foto?.length ? (
           <div className="mt-4 grid grid-cols-3 gap-2">
-            {d.checkin.foto.map((f, i) => (
-              <img key={i} src={f} alt={`Slika ${i + 1}`} className="aspect-3/4 w-full rounded-sm border border-line object-cover" />
-            ))}
+            {d.checkin.foto.map((f, i) =>
+              izvor(f) ? (
+                <img
+                  key={i}
+                  src={izvor(f)}
+                  alt={`Check-in slika ${i + 1}`}
+                  className="aspect-3/4 w-full rounded-sm border border-line object-cover"
+                />
+              ) : (
+                <span key={i} className="flex aspect-3/4 items-center justify-center rounded-sm border border-line text-xs text-muted">
+                  Slika {i + 1}
+                </span>
+              ),
+            )}
           </div>
         ) : null}
 
@@ -162,7 +197,11 @@ export default function Kalendar() {
           </ul>
         ) : null}
 
-        <p className="mt-6 flex gap-4 text-xs text-muted">
+        {!d.obujam.serija && !d.checkin && !obroci.length ? (
+          <p className="mt-6 text-sm text-muted">Za ovaj dan nema zapisa.</p>
+        ) : null}
+
+        <p aria-hidden="true" className="mt-6 flex gap-4 text-xs text-muted">
           <span className="flex items-center gap-1">
             <span className="h-1 w-4 rounded-full bg-ink" /> trening
           </span>

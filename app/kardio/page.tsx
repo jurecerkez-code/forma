@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/lib/Nav';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
+import { addDays, danasU } from '@/src/domain/dates';
 import { aktivneZoneMinute, formatTrajanje, udjeli, ukupnoSekundi } from '@/src/domain/kardio';
 
-export const metadata: Metadata = { title: 'Kardio - Forma' };
+export const metadata: Metadata = { title: 'Kardio · Forma' };
 export const dynamic = 'force-dynamic';
 
 const broj = new Intl.NumberFormat('hr-HR');
@@ -39,7 +40,7 @@ export default async function Kardio() {
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const od = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
+  const od = addDays(danasU(), -60);
   const { data } = await supabase
     .from('uredaji_treninzi')
     .select('id, datum, pocetak, tip, naziv, trajanje_s, kcal, dist_m, puls_prosj, zona_lako_s, zona_umereno_s, zona_jako_s, zona_vrh_s, izvor')
@@ -105,7 +106,7 @@ export default async function Kardio() {
                     ? `${t.puls_prosj} otkucaja u minuti`
                     : 'bez pulsa'}
                 {t.kcal ? `, ${broj.format(t.kcal)} kcal` : ''}
-                {t.dist_m ? `, ${(t.dist_m / 1000).toFixed(2)} km` : ''}
+                {t.dist_m ? `, ${new Intl.NumberFormat('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.dist_m / 1000)} km` : ''}
                 {ukupno > 0 ? `, ${aktivneZoneMinute(z)} aktivnih zona minuta` : ''}
               </p>
             </li>
@@ -116,11 +117,11 @@ export default async function Kardio() {
   );
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-10 sm:px-8 sm:py-14">
+    <main className="stranica">
       <Nav />
 
       <header className="mt-10">
-        <h1 className="text-3xl font-semibold tracking-tight">Kardio</h1>
+        <h1 className="naslov">Kardio</h1>
         <p className="mt-2 text-sm text-muted">
           Treninzi i zone koje je Fitbit Air zabilježio. Ništa se ne upisuje ručno.
         </p>

@@ -1,43 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-
-export async function zatraziPristup(kod: string) {
-  const sb = await supabaseServer();
-  const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
-
-  const cist = kod.trim().toLowerCase();
-  if (cist.length < 4) return { greska: 'Kod ima najmanje 4 znaka.' };
-
-  const { data: vlasnik, error } = await sb.rpc('nadji_kod', { k: cist });
-  if (error || !vlasnik) return { greska: 'Taj kod ne postoji.' };
-  if (vlasnik === ja.user.id) return { greska: 'To je tvoj kod.' };
-
-  const { error: upis } = await sb
-    .from('connections')
-    .upsert({ owner_id: vlasnik, viewer_id: ja.user.id, status: 'pending' }, { onConflict: 'owner_id,viewer_id' });
-
-  if (upis) return { greska: upis.message };
-  revalidatePath('/ljudi');
-  return { ok: 'Zahtjev je poslan. Osoba ga mora odobriti.' };
-}
-
-export async function odobri(veza: string) {
-  const sb = await supabaseServer();
-  const { error } = await sb.rpc('odobri_vezu', { veza });
-  revalidatePath('/ljudi');
-  return error ? { greska: error.message } : { ok: 'Odobreno, sada vidite jedno drugo.' };
-}
-
-export async function ukloni(veza: string) {
-  const sb = await supabaseServer();
-  const { error } = await sb.from('connections').delete().eq('id', veza);
-  revalidatePath('/ljudi');
-  return error ? { greska: error.message } : { ok: 'Veza je uklonjena.' };
-}
+import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
 
 type Lokalno = {
   log?: Record<string, Record<string, Record<string, { kg?: string; reps?: string; gotov?: boolean }[]>>>;
@@ -45,11 +10,16 @@ type Lokalno = {
   hrana?: Record<string, { ime: string; kcal: number; p: number; u: number; m: number }[]>;
 };
 
-const broj = (v?: string | number) => {
-  const n = Number(String(v ?? '').replace(',', '.'));
-  return Number.isFinite(n) && n > 0 ? n : null;
-};
+const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Slike koje jos nisu na racunu (data: URL) ne idu u bazu, samo putanje u storageu. */
+const samoPutanje = (foto?: string[]) => (foto ?? []).filter((f) => typeof f === 'string' && f && !f.startsWith('data:'));
+
+/**
+ * Prenesi lokalni zapis na racun. Svaki dan ide kroz isti gurni_dan kao i obicna
+ * sinkronizacija, pa vrijede iste provjere raspona i program se cita iz kljuca dana.
+ * Hrana se ne prepisuje ako na racunu za taj dan vec postoji.
+ */
 export async function prenesi(paket: string) {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
@@ -59,135 +29,81 @@ export async function prenesi(paket: string) {
   try {
     l = JSON.parse(paket) as Lokalno;
   } catch {
-    return { greska: 'Zapisi nisu citljivi.' };
+    return { greska: 'Zapisi nisu čitljivi.' };
   }
 
   let checkina = 0;
-  let serija = 0;
+  let treninga = 0;
   let obroka = 0;
+  let palo = 0;
 
   for (const [datum, c] of Object.entries(l.checkin ?? {})) {
-    const { error } = await sb.from('checkins').upsert(
-      {
-        user_id: ja.user.id,
-        date: datum,
-        weight_kg: broj(c.kg),
-        waist_cm: broj(c.struk),
-        arm_cm: broj(c.ruka),
-        thigh_cm: broj(c.noga),
-        photos: c.foto ?? [],
-      },
-      { onConflict: 'user_id,date' },
-    );
-    if (!error) checkina += 1;
+    if (!DATUM.test(datum)) continue;
+    const { error } = await sb.rpc('gurni_dan', {
+      p_vrsta: 'checkin',
+      p_datum: datum,
+      p_podaci: { ...c, foto: samoPutanje(c.foto) },
+    });
+    if (error) palo += 1;
+    else checkina += 1;
   }
 
   for (const [datum, dani] of Object.entries(l.log ?? {})) {
-    for (const [danKey, vjezbe] of Object.entries(dani)) {
-      let obujam = 0;
-      let brojSerija = 0;
-      const redovi: { exercise: string; set_no: number; kg: number | null; reps: number | null }[] = [];
-
-      for (const [vjezba, setovi] of Object.entries(vjezbe)) {
-        setovi.forEach((s, i) => {
-          if (!s.gotov) return;
-          const kg = broj(s.kg);
-          const reps = broj(s.reps);
-          obujam += (kg ?? 0) * (reps ?? 0);
-          brojSerija += 1;
-          redovi.push({ exercise: vjezba, set_no: i + 1, kg, reps });
-        });
-      }
-
-      if (brojSerija === 0) continue;
-
-      const { data: sesija } = await sb
-        .from('sessions')
-        .upsert(
-          { user_id: ja.user.id, date: datum, program: 'ppl', day_key: danKey, volume_kg: Math.round(obujam), sets: brojSerija },
-          { onConflict: 'user_id,date,day_key' },
-        )
-        .select('id')
-        .maybeSingle();
-
-      if (!sesija) continue;
-      await sb.from('sets').delete().eq('session_id', sesija.id);
-      await sb.from('sets').insert(redovi.map((r) => ({ ...r, session_id: sesija.id })));
-      serija += brojSerija;
-    }
+    if (!DATUM.test(datum)) continue;
+    const gotovih = Object.values(dani ?? {}).some((vjezbe) =>
+      Object.values(vjezbe ?? {}).some((setovi) => (setovi ?? []).some((s) => s?.gotov)),
+    );
+    if (!gotovih) continue;
+    const { error } = await sb.rpc('gurni_dan', { p_vrsta: 'log', p_datum: datum, p_podaci: dani });
+    if (error) palo += 1;
+    else treninga += 1;
   }
 
   for (const [datum, obroci] of Object.entries(l.hrana ?? {})) {
-    const { data: postojeci } = await sb.from('meals').select('id').eq('user_id', ja.user.id).eq('date', datum);
+    if (!DATUM.test(datum) || !obroci?.length) continue;
+    const { data: postojeci } = await sb.from('meals').select('id').eq('user_id', ja.user.id).eq('date', datum).limit(1);
     if (postojeci?.length) continue;
-    if (!obroci.length) continue;
-    const { error } = await sb.from('meals').insert(
-      obroci.map((o) => ({
-        user_id: ja.user.id,
-        date: datum,
-        name: o.ime,
-        kcal: o.kcal,
-        protein_g: o.p,
-        carbs_g: o.u,
-        fat_g: o.m,
-      })),
-    );
-    if (!error) obroka += obroci.length;
+    const { error } = await sb.rpc('gurni_dan', { p_vrsta: 'hrana', p_datum: datum, p_podaci: obroci });
+    if (error) palo += 1;
+    else obroka += obroci.length;
   }
 
-  revalidatePath('/ljudi');
   revalidatePath('/kalendar');
-  return { ok: `Preneseno: ${checkina} check-ina, ${serija} serija, ${obroka} obroka.` };
+  revalidatePath('/nalog');
+  const dio = `Preneseno: ${checkina} check-ina, ${treninga} dana treninga, ${obroka} obroka.`;
+  return palo ? { ok: `${dio} ${palo} dana nije prošlo provjeru, ostaju samo na uređaju.` } : { ok: dio };
 }
 
-export async function zatraziIzForme(fd: FormData) {
-  const r = await zatraziPristup(String(fd.get('kod') ?? ''));
-  redirect(`/ljudi?poruka=${encodeURIComponent(r.greska ?? r.ok ?? '')}`);
-}
-
-export async function odobriIzForme(fd: FormData) {
-  const r = await odobri(String(fd.get('veza') ?? ''));
-  redirect(`/ljudi?poruka=${encodeURIComponent(r.greska ?? r.ok ?? '')}`);
-}
-
-export async function ukloniIzForme(fd: FormData) {
-  const r = await ukloni(String(fd.get('veza') ?? ''));
-  redirect(`/ljudi?poruka=${encodeURIComponent(r.greska ?? r.ok ?? '')}`);
-}
-
-export async function spremiProfil(podatak: string) {
+export async function spremiProfil(podatak: string): Promise<{ ok: true } | { greska: string }> {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
   if (!ja.user) return { greska: 'Nisi prijavljen.' };
 
-  let p: { ime?: string; sex?: string; godina?: number; visinaCm?: number; tezinaKg?: number; aktivnost?: string; rezim?: string; danaTjedno?: number };
+  let p: ProfilPodaci;
   try {
-    p = JSON.parse(podatak);
+    p = JSON.parse(podatak) as ProfilPodaci;
   } catch {
-    return { greska: 'Profil nije citljiv.' };
+    return { greska: 'Profil nije čitljiv.' };
   }
 
-  const { error } = await sb.from('profiles').upsert(
-    {
-      id: ja.user.id,
-      name: p.ime || null,
-      sex: p.sex ?? 'male',
-      birth_year: p.godina ? new Date().getFullYear() - Number(p.godina) : null,
-      height_cm: p.visinaCm ?? null,
-      weight_kg: p.tezinaKg ?? null,
-      activity: p.aktivnost ?? 'moderate',
-      regime: p.rezim ?? 'cut',
-      training_days: p.danaTjedno ?? 4,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'id' },
-  );
+  const red = redIzProfila(p, new Date().getFullYear());
+  if (!red) return { greska: 'Provjeri brojeve: godine 10 do 110, visina 100 do 250 cm, težina 30 do 400 kg, 1 do 7 treninga.' };
 
-  if (error) return { greska: error.message };
+  const { error } = await sb
+    .from('profiles')
+    .upsert({ id: ja.user.id, ...red, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+
+  if (error) return { greska: 'Profil nije spremljen. Pokušaj ponovno kad bude mreže.' };
+  revalidatePath('/');
+  revalidatePath('/nalog');
   return { ok: true };
 }
 
 export type Paket = {
+  /** Ciji je zapis. Uredjaj ga pamti da tudji lokalni zapis nikad ne ode na krivi racun. */
+  korisnik: string;
+  /** Profil s racuna; on je izvor istine, uredjaj ga samo cuva za rad bez mreze. */
+  profil: ProfilPodaci;
   checkin: Record<string, { kg?: string; struk?: string; ruka?: string; noga?: string; foto?: string[] }>;
   log: Record<string, Record<string, Record<string, { kg: string; reps: string; gotov: boolean }[]>>>;
   hrana: Record<string, { ime: string; kcal: number; p: number; u: number; m: number }[]>;
@@ -199,7 +115,7 @@ export async function povuciSve(): Promise<Paket | null> {
   const { data: ja } = await sb.auth.getUser();
   if (!ja.user) return null;
 
-  const [{ data: checkini }, { data: sesije }, { data: obroci }] = await Promise.all([
+  const [{ data: checkini }, { data: sesije }, { data: obroci }, { data: profilRed }] = await Promise.all([
     sb
       .from('checkins')
       .select('date,weight_kg,waist_cm,arm_cm,thigh_cm,photos,updated_at')
@@ -210,9 +126,21 @@ export async function povuciSve(): Promise<Paket | null> {
       .select('date,name,kcal,protein_g,carbs_g,fat_g,updated_at')
       .eq('user_id', ja.user.id)
       .order('id'),
+    sb
+      .from('profiles')
+      .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
+      .eq('id', ja.user.id)
+      .maybeSingle(),
   ]);
 
-  const paket: Paket = { checkin: {}, log: {}, hrana: {}, izmjene: { checkin: {}, log: {}, hrana: {} } };
+  const paket: Paket = {
+    korisnik: ja.user.id,
+    profil: profilIzReda(profilRed, new Date().getFullYear()),
+    checkin: {},
+    log: {},
+    hrana: {},
+    izmjene: { checkin: {}, log: {}, hrana: {} },
+  };
 
   for (const c of checkini ?? []) {
     paket.checkin[c.date] = {
@@ -257,12 +185,13 @@ export async function gurniDan(vrsta: 'checkin' | 'log' | 'hrana', datum: string
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
   if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!DATUM.test(datum)) return { greska: 'Datum mora biti YYYY-MM-DD.' };
 
   let l: unknown;
   try {
     l = JSON.parse(podatak);
   } catch {
-    return { greska: 'Zapis nije citljiv.' };
+    return { greska: 'Zapis nije čitljiv.' };
   }
 
   const { data, error } = await sb.rpc('gurni_dan', { p_vrsta: vrsta, p_datum: datum, p_podaci: l });
@@ -280,9 +209,9 @@ export async function posaljiSliku(datum: string, mjesto: number, slika: string)
   if (bajtovi.length > 5 * 1024 * 1024) return { greska: 'Slika je prevelika.' };
   if (bajtovi.length < 1024) return { greska: 'Slika je prazna.' };
 
+  if (!DATUM.test(datum)) return { greska: 'Datum mora biti YYYY-MM-DD.' };
   const mjestoSigurno = Math.max(0, Math.min(5, Math.trunc(mjesto)));
-  const datumSiguran = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : new Date().toISOString().slice(0, 10);
-  const putanja = `${ja.user.id}/${datumSiguran}-${mjestoSigurno}.jpg`;
+  const putanja = `${ja.user.id}/${datum}-${mjestoSigurno}.jpg`;
   const { error } = await sb.storage.from('checkini').upload(putanja, bajtovi, {
     contentType: 'image/jpeg',
     upsert: true,
@@ -296,7 +225,9 @@ export async function potpisiSlike(putanje: string[]) {
   const { data: ja } = await sb.auth.getUser();
   if (!ja.user || putanje.length === 0) return {} as Record<string, string>;
 
-  const { data } = await sb.storage.from('checkini').createSignedUrls(putanje, 3600);
+  const svoje = putanje.filter((p) => typeof p === 'string' && p.startsWith(`${ja.user.id}/`)).slice(0, 60);
+  if (!svoje.length) return {} as Record<string, string>;
+  const { data } = await sb.storage.from('checkini').createSignedUrls(svoje, 3600);
   const mapa: Record<string, string> = {};
   for (const s of data ?? []) {
     if (s.signedUrl && s.path) mapa[s.path] = s.signedUrl;

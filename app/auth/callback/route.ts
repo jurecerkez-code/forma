@@ -4,8 +4,8 @@ import { createServerClient } from '@supabase/ssr';
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const kod = url.searchParams.get('code');
-  const trazeno = url.searchParams.get('dalje') ?? '/nalog';
-  const dalje = trazeno.startsWith('/') && !trazeno.startsWith('//') ? trazeno : '/nalog';
+  const trazeno = url.searchParams.get('dalje') ?? '/';
+  const dalje = trazeno.startsWith('/') && !trazeno.startsWith('//') ? trazeno : '/';
 
   if (!kod) return NextResponse.redirect(new URL('/login', url.origin));
 

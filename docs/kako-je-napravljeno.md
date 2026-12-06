@@ -35,7 +35,7 @@ Supabase projekt `wlninanpqzgrjymohcsm`, regija Frankfurt, shema `forma`, odvoje
 
 Prva greška koja je pojela sat: PostgREST nije vidio shemu `forma` (`PGRST205`, `404 na forma.profiles`). Rješenje nije kod, nego postavka projekta: Settings > API > Exposed schemas `public, forma`. Isto vrijedi za Google provider, koji se uključuje ručno po projektu.
 
-Pravilo za bazu: svaka tablica nosi `user_id` i RLS policy `user_id = auth.uid()`. Piše se samo svoj red, a tuđi se vidi tek kroz `connections` s odobrenjem.
+Pravilo za bazu: svaka tablica nosi `user_id` i RLS policy `user_id = auth.uid()`. Piše se i čita samo svoj red. Dijeljenje kroz `connections` je postojalo do `0013_privatno.sql`, pa je uklonjeno jer je onaj koji traži pristup mogao sam postaviti vezu na aktivnu.
 
 ---
 
@@ -116,7 +116,7 @@ Sada:
 
 - `/` Danas: spremnost, san, kardio zone, zadnji trening, koraci i kalorije. Ako Fitbit nije povezan, nema dashboarda nego jedna rečenica i gumb na nalog. Nema praznih prstena.
 - `/kardio` Kardio: treninzi po danu, zone po treningu, tjedni zbroj.
-- `/nalog` Nalog: tijelo i ciljevi, Fitbit, AI ključ, dijeljenje.
+- `/nalog` Nalog: tijelo i ciljevi, Fitbit, AI ključ, prijenos s uređaja, odjava.
 - `/profil`, `/kljuc`, `/spremnost` samo preusmjeravaju na `/nalog`, odnosno `/`.
 
 Spremnost se računa lokalno iz sna, HRV-a, pulsa u miru i tereta zadnjih dana. To nije Fitbitova ocjena i tako i piše na ekranu.
@@ -125,7 +125,7 @@ Spremnost se računa lokalno iz sna, HRV-a, pulsa u miru i tereta zadnjih dana. 
 
 ## 9. Kako se točnost drži
 
-- Testovi: `npm run test`, 108 testova u 12 fajlova.
+- Testovi: `npm run test`, 185 testova u 19 fajlova. `npm run bdd` vrti pet scenarija nad pravim buildom, a CI pusti migracije na prazan Postgres.
 - Tipovi: `npm run typecheck`, strict, bez `any` na granicama.
 - Build: `npm run build` prije svakog commita, isto u CI-u.
 - Dizajn: `npm run design:check` (sloplint). `FAIL` se popravlja, `REFLEX` se popravlja ili odbacuje s razlogom.
@@ -151,3 +151,14 @@ Migracije: `supabase link --project-ref wlninanpqzgrjymohcsm`, `supabase db push
 - Onboarding za novi račun u tri koraka.
 - `/api/v1` još ne vraća san po fazama ni zone, iako baza ih ima.
 - Trajno rješenje za 7-dnevni refresh token (verifikacija ili agregator).
+
+
+## Popravci nakon audita, 6.12.2026.
+
+- Dijeljenje uklonjeno. Stara politika na `connections` dopuštala je samoodobrenje; ručno potvrđeno na lokalnom Postgresu, pa zatvoreno migracijom `0013_privatno.sql`.
+- Odjava briše `forma:*` ključeve i stranice servisnog radnika, a uređaj pamti čiji je zapis, pa drugi račun ne dobije tuđi red čekanja.
+- Slike check-ina: CSP sad pušta potpisane linkove iz Supabasea, kalendar ih potpisuje, a slika snimljena bez mreže ide u storage prije dana.
+- Brojevi sa zarezom ("72,5") više ne zaglave dan u redu: klijent ih čisti, a `gurni_dan` ih i sam prima.
+- Fitbit sync više ne javlja uspjeh kad upis u bazu padne. `/api/v1/dan` i `forma_dan` dosežu bilo koji dan, a "danas" je dan u Berlinu. `/api/v1/sazetak` bez `?dana` vraća 30 dana, ne jedan.
+- Novi račun ide kroz Dobrodošli u tri koraka. Profil s računa je izvor istine, bez izmišljenih početnih brojeva.
+- Navigacija: na telefonu donja traka s četiri odredišta i Više, na širem ekranu jedan red. Svi gumbi i polja imaju najmanje 44 px, oznake za čitače ekrana i vidljiv fokus.

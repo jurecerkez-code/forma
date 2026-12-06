@@ -9,6 +9,9 @@ import { rekord, sazetak, zadnji } from '@/lib/povijest';
 import { vlastitiProgram } from '@/lib/vlastiti';
 import { zapisiTreningNaVremensku } from '@/lib/actions';
 import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTreninga } from '@/src/domain/sesija';
+import { prikaziDatum } from '@/src/domain/dates';
+import { nazivMisica } from '@/src/domain/programs';
+import { oblikSerija } from '@/src/domain/izvjestaj';
 
 export type Vjezba = {
   name: string;
@@ -81,6 +84,8 @@ function danas() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const velikoSlovo = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const brojTekst = (n: number) => String(n).replace('.', ',');
 
@@ -239,47 +244,46 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const vol = useMemo(() => obujam(log as StoreLog, datum), [log, datum]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 py-8 sm:px-8 sm:py-12">
+    <main className="stranica">
       <Nav />
 
-      <div className="mt-6 flex items-baseline justify-between">
-        <span className="text-sm text-muted">{program.daysPerWeek} dana tjedno</span>
-        <span className="text-sm text-muted">{datum}</span>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        {programi.map((p, i) => (
-          <button
-            key={p.id}
-            onClick={() => {
+      <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="program" className="oznaka">
+            Program, {program.daysPerWeek} dana tjedno
+          </label>
+          <select
+            id="program"
+            value={programId}
+            onChange={(e) => {
+              const p = programi.find((x) => x.id === e.target.value);
+              if (!p) return;
               setProgramId(p.id);
               setDanKey(p.days[0].key);
               setOtvorena(null);
               localStorage.setItem('forma:program', p.id);
             }}
-            className={
-              (p.id === programId
-                ? 'w-full rounded-sm bg-ink px-3 py-2 text-sm text-paper'
-                : 'w-full rounded-sm border border-line px-3 py-2 text-sm text-muted') +
-              (i === programi.length - 1 && programi.length % 2 === 1 ? ' col-span-2' : '')
-            }
+            className="polje mt-1"
           >
-            {p.name}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <p className="text-sm text-muted">{program.summary}</p>
-        <a href="/treniraj/vlastiti" className="whitespace-nowrap text-sm text-muted underline">
-          Uredi vlastiti
+            {programi.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <a href="/treniraj/vlastiti" className="veza text-sm text-muted">
+          Složi vlastiti
         </a>
       </div>
+      <p className="mt-2 text-sm text-muted">{program.summary}</p>
 
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+      <div role="group" aria-label="Dan programa" className="mt-5 flex gap-2 overflow-x-auto pb-1">
         {program.days.map((d) => (
           <button
             key={d.key}
+            type="button"
+            aria-pressed={d.key === dan.key}
             onClick={() => {
               setDanKey(d.key);
               setOtvorena(null);
@@ -287,8 +291,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
             }}
             className={
               d.key === dan.key
-                ? 'whitespace-nowrap border-b-2 border-ink px-2 pb-1 text-sm font-medium'
-                : 'whitespace-nowrap px-2 pb-1 text-sm text-muted'
+                ? 'min-h-11 whitespace-nowrap rounded-sm bg-ink px-3 text-sm font-semibold text-paper'
+                : 'min-h-11 whitespace-nowrap rounded-sm border border-edge px-3 text-sm'
             }
           >
             {d.name}
@@ -296,35 +300,38 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         ))}
       </div>
 
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-3xl font-semibold tracking-tight">{dan.name}</h1>
+      <section className="mt-8" aria-labelledby="dan-naslov">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 id="dan-naslov" className="naslov">
+            {dan.name}
+          </h1>
           <span className="text-sm text-muted">
-            {gotovo}/{ukupno} serija
+            {prikaziDatum(datum)}, {gotovo} od {ukupno} {oblikSerija(ukupno)}
           </span>
         </div>
-        <p className="mt-1 text-sm text-muted">{dan.focus.join(', ')}</p>
+        <p className="mt-1 text-sm text-muted">{velikoSlovo(dan.focus.map(nazivMisica).join(', '))}</p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           {vrijeme ? (
             <>
-              <span className="tabular-nums">
+              <span className="text-lg tabular-nums" aria-live="off">
                 {vrijeme.do ? `Trajanje ${trajanje(vrijeme.od, vrijeme.do)}` : `Traje ${trajanje(vrijeme.od, null)}`}
               </span>
               {vrijeme.do ? (
-                <button onClick={nastaviTrening} className="text-muted underline underline-offset-4">
-                  nastavi
+                <button type="button" onClick={nastaviTrening} className="gumb-sporedni">
+                  Nastavi trening
                 </button>
               ) : (
-                <button onClick={zavrsiTrening} className="rounded-sm border border-ink px-3 py-1">
+                <button type="button" onClick={zavrsiTrening} className="gumb-glavni">
                   Završi trening
                 </button>
               )}
             </>
           ) : (
             <button
+              type="button"
               onClick={() => postaviVrijeme({ od: new Date().toISOString(), do: null })}
-              className="rounded-sm border border-line px-3 py-1 text-muted"
+              className="gumb-glavni"
             >
               Počni trening
             </button>
@@ -345,11 +352,17 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
 
           return (
             <li key={v.name} className="border-b border-line">
-              <button onClick={() => otvoriVjezbu(v)} className="flex w-full items-center gap-4 py-4 text-left">
+              <button
+                type="button"
+                onClick={() => otvoriVjezbu(v)}
+                aria-expanded={otv}
+                aria-controls={`vjezba-${v.name.replace(/\W+/g, '-')}`}
+                className="flex w-full items-center gap-4 py-4 text-left"
+              >
                 {v.media ? (
                   <img
                     src={v.media.images[0]}
-                    alt={v.name}
+                    alt=""
                     width={64}
                     height={64}
                     className="h-16 w-16 shrink-0 rounded-sm border border-line bg-card object-cover"
@@ -360,15 +373,16 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-medium">{v.name}</span>
                   <span className="mt-0.5 block text-sm text-muted">
-                    {v.sets} serije · {v.repsMin}-{v.repsMax} ponavljanja · {v.muscle}
+                    {v.sets} {oblikSerija(v.sets)}, {v.repsMin} do {v.repsMax} ponavljanja, {nazivMisica(v.muscle)}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">
-                    {prije ? `zadnji put ${prije.datum}: ${sazetak(prije)}` : 'prvi put'}
-                    {pr ? ` · rekord ${pr.kg} kg x ${pr.reps}` : ''}
+                  <span className="mt-0.5 block truncate text-sm text-muted">
+                    {prije ? `Zadnji put ${prikaziDatum(prije.datum)}: ${sazetak(prije)}` : 'Prvi put'}
+                    {pr ? `. Rekord ${brojTekst(pr.kg)} kg x ${pr.reps}` : ''}
                   </span>
                 </span>
                 <span className="text-right text-sm text-muted">
                   <span className="block">
+                    <span className="sr-only">Gotovo </span>
                     {zavrseno}/{v.sets}
                   </span>
                   {vVrijeme ? (
@@ -380,12 +394,23 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               </button>
 
               {otv ? (
-                <div className="pb-6">
+                <div id={`vjezba-${v.name.replace(/\W+/g, '-')}`} className="pb-6">
                   {v.media ? (
-                    <div className="relative aspect-4/3 w-full overflow-hidden rounded-sm border border-line bg-card">
-                      <img src={v.media.images[0]} alt={`${v.name}, pocetak`} className="anim-a absolute inset-0 h-full w-full object-contain" />
-                      <img src={v.media.images[1]} alt={`${v.name}, kraj`} className="anim-b absolute inset-0 h-full w-full object-contain" />
-                    </div>
+                    <figure>
+                      <div className="dvije-faze relative aspect-4/3 w-full overflow-hidden rounded-sm border border-line bg-card">
+                        <img
+                          src={v.media.images[0]}
+                          alt={`${v.name}, početni položaj`}
+                          className="anim-a absolute inset-0 h-full w-full object-contain"
+                        />
+                        <img
+                          src={v.media.images[1]}
+                          alt={`${v.name}, završni položaj`}
+                          className="anim-b absolute inset-0 h-full w-full object-contain"
+                        />
+                      </div>
+                      <figcaption className="mt-1 text-xs text-muted">Početni pa završni položaj, izmjenjuju se.</figcaption>
+                    </figure>
                   ) : null}
 
                   {v.media ? (
@@ -397,12 +422,21 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                   ) : null}
 
                   <table className="mt-4 w-full text-sm">
+                    <caption className="sr-only">Serije za {v.name}</caption>
                     <thead>
                       <tr className="text-muted">
-                        <th className="w-10 py-1 text-left font-normal">set</th>
-                        <th className="py-1 text-left font-normal">kg</th>
-                        <th className="py-1 text-left font-normal">ponavljanja</th>
-                        <th className="w-14 py-1 text-right font-normal">gotovo</th>
+                        <th scope="col" className="w-10 py-1 text-left font-normal">
+                          Set
+                        </th>
+                        <th scope="col" className="py-1 text-left font-normal">
+                          kg
+                        </th>
+                        <th scope="col" className="py-1 text-left font-normal">
+                          Ponavljanja
+                        </th>
+                        <th scope="col" className="w-16 py-1 text-right font-normal">
+                          Gotovo
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -415,7 +449,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                               value={s.kg}
                               onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
                               placeholder={prije?.setovi[i]?.kg || '0'}
-                              className="w-20 border-b border-line bg-transparent py-1 text-base outline-none"
+                              aria-label={`Set ${i + 1}, kilogrami`}
+                              className="polje w-20"
                             />
                           </td>
                           <td className="py-2 pr-2">
@@ -424,17 +459,20 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                               value={s.reps}
                               onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
                               placeholder={prije?.setovi[i]?.reps || `${v.repsMin}-${v.repsMax}`}
-                              className="w-24 border-b border-line bg-transparent py-1 text-base outline-none"
+                              aria-label={`Set ${i + 1}, ponavljanja`}
+                              className="polje w-24"
                             />
                           </td>
-                          <td className="py-2 text-right">
-                            <input
-                              type="checkbox"
-                              checked={s.gotov}
-                              onChange={(e) => promijeni(v, i, 'gotov', e.target.checked)}
-                              className="h-5 w-5 accent-black"
-                              aria-label={`Set ${i + 1} gotov`}
-                            />
+                          <td className="py-1 text-right">
+                            <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-end">
+                              <input
+                                type="checkbox"
+                                checked={s.gotov}
+                                onChange={(e) => promijeni(v, i, 'gotov', e.target.checked)}
+                                className="h-6 w-6 accent-[var(--color-ink)]"
+                              />
+                              <span className="sr-only">Set {i + 1} gotov</span>
+                            </label>
                           </td>
                         </tr>
                       ))}
@@ -442,7 +480,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                   </table>
 
                   <p className="mt-3 text-sm text-muted">
-                    RIR {v.rirTarget} · +{v.incrementKg} kg kad svi setovi dođu do {v.repsMax}
+                    Ostavi {v.rirTarget} ponavljanja u rezervi. Kad svi setovi dođu do {v.repsMax}, dodaj{' '}
+                    {brojTekst(v.incrementKg)} kg.
                   </p>
                 </div>
               ) : null}
@@ -451,9 +490,10 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         })}
       </ol>
 
-      <footer className="mt-auto pt-10 text-xs text-muted">
-        Danas: <span className="text-ink">{vol.kg} kg</span> obujma, {vol.serija} serija.
-      </footer>
+      <p className="mt-auto pt-10 text-sm text-muted">
+        Danas ukupno: <span className="text-ink">{new Intl.NumberFormat('hr-HR').format(vol.kg)} kg</span> obujma,{' '}
+        {vol.serija} serija.
+      </p>
     </main>
   );
 }

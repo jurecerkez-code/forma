@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { REGIMES, targetsForDay, type BodyProfile, type RegimeId } from '@/src/domain/regimes';
-import { addDays, weekStart } from '@/src/domain/dates';
+import { addDays, danasU, weekStart } from '@/src/domain/dates';
 import { IzvjestajEkran, type AktivnostRed, type DnevnikRed, type UredajTrening } from './IzvjestajEkran';
 
-export const metadata: Metadata = { title: 'Izvještaj - Forma' };
+export const metadata: Metadata = { title: 'Izvještaj · Forma' };
 export const dynamic = 'force-dynamic';
 
 const broj = (v: unknown): number | null => {
@@ -23,7 +23,7 @@ export default async function Izvjestaj() {
     .eq('id', user.id)
     .maybeSingle();
 
-  const danas = new Date().toISOString().slice(0, 10);
+  const danas = danasU();
   const od = addDays(danas, -400);
 
   const [{ data: aktivnost }, { data: treninzi }, { data: obroci }, { data: sesije }, { data: checkini }] =

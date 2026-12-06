@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { Nav } from '@/lib/Nav';
 import { TrakaTjedna } from './TrakaTjedna';
+import { DanasPlan } from './DanasPlan';
+import { addDays, danasU } from '@/src/domain/dates';
+import { imaPodatkeZaCiljeve, profilIzReda } from '@/src/domain/profile';
+import { targetsForDay } from '@/src/domain/regimes';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { REGIMES, type BodyProfile } from '@/src/domain/regimes';
 import { targets } from '@/src/domain/tdee';
@@ -15,10 +20,12 @@ import {
 } from '@/src/domain/spremnost';
 import { formatTrajanje, udjeli, ukupnoSekundi, usporedi } from '@/src/domain/kardio';
 
-export const metadata: Metadata = { title: 'Danas - Forma' };
+export const metadata: Metadata = { title: 'Danas · Forma' };
 export const dynamic = 'force-dynamic';
 
 const broj = new Intl.NumberFormat('hr-HR');
+const decimalno = (n: number, mjesta = 1) =>
+  new Intl.NumberFormat('hr-HR', { minimumFractionDigits: mjesta, maximumFractionDigits: mjesta }).format(n);
 
 const hhmm = (min: number) => {
   const h = Math.floor(min / 60);
@@ -85,7 +92,7 @@ function Redak({ label, value, note }: { label: string; value: string; note?: st
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line/60 py-2 last:border-b-0">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-right">
+      <dd className="whitespace-nowrap text-right">
         <span className="text-lg font-medium">{value}</span>
         {note ? <span className="ml-2 text-sm text-muted">{note}</span> : null}
       </dd>
@@ -125,7 +132,7 @@ function Legenda({ zone, samoPopunjeno = false }: { zone: ZoneSekundi; samoPopun
             <span className={`inline-block h-2 w-2 rounded-sm ${BOJA_ZONE[z.kljuc]}`} aria-hidden="true" />
             {z.naziv}
           </dt>
-          <dd className="text-sm font-medium">{formatTrajanje(z.sekunde)}</dd>
+          <dd className="whitespace-nowrap text-sm font-medium">{formatTrajanje(z.sekunde)}</dd>
         </div>
       ))}
     </dl>
@@ -196,16 +203,37 @@ export default async function Danas() {
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const [{ data: profil }, { data: stanje }] = await Promise.all([
+  const [{ data: profil, error: greskaProfila }, { data: stanje }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
+      .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
       .eq('id', user.id)
       .maybeSingle(),
     supabase.rpc('veza_stanje'),
   ]);
 
-  const od = new Date(Date.now() - 34 * 86_400_000).toISOString().slice(0, 10);
+  // Novi racun prvo prolazi tri koraka; bez tijela i cilja motor nema sto izracunati.
+  // Samo kad je profil stvarno procitan: greska baze ne smije poslati postojeceg korisnika na pocetak.
+  const mojProfil = profilIzReda(profil, new Date().getFullYear());
+  const profilGotov = imaPodatkeZaCiljeve(mojProfil);
+  if (!greskaProfila && !profilGotov) redirect('/dobrodosli');
+
+  const tijelo = {
+    sex: mojProfil.sex,
+    age: mojProfil.godina,
+    heightCm: mojProfil.visinaCm,
+    weightKg: mojProfil.tezinaKg,
+    activity: mojProfil.aktivnost,
+  };
+  const ciljevi = profilGotov
+    ? {
+        trening: targetsForDay(tijelo, mojProfil.rezim, mojProfil.danaTjedno, 'training'),
+        odmor: targetsForDay(tijelo, mojProfil.rezim, mojProfil.danaTjedno, 'rest'),
+      }
+    : null;
+
+  const danas = danasU();
+  const od = addDays(danas, -34);
   const [{ data: redovi }, { data: treninzi }] = await Promise.all([
     supabase
       .from('aktivnost')
@@ -233,7 +261,6 @@ export default async function Danas() {
     hrv_ms: r.hrv_ms as number | null,
   })) as DanOporavka[];
 
-  const danas = new Date().toISOString().slice(0, 10);
   const dan = dani.find((d) => d.datum === danas) ?? dani[dani.length - 1];
   const sirovi = (redovi ?? []).find((r) => r.datum === dan?.datum) ?? (redovi ?? [])[(redovi ?? []).length - 1];
   const ocjena = spremnost(dani, dan?.datum ?? danas);
@@ -273,7 +300,7 @@ export default async function Danas() {
   };
   const azmDanas = sirovi?.azm_min ?? 0;
   const azmTjedan = (redovi ?? [])
-    .filter((r) => (r.datum as string) > new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10))
+    .filter((r) => (r.datum as string) > addDays(danas, -7))
     .map((r) => ({ datum: r.datum as string, azm: (r.azm_min as number | null) ?? 0 }));
 
   const lista = (treninzi ?? []) as UredajTrening[];
@@ -295,75 +322,68 @@ export default async function Danas() {
   const upozorenje = upozorenjeVeze(veza);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6 py-10 sm:px-8 sm:py-14">
+    <main className="stranica">
       <Nav />
 
-      <header className="mt-10 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <h1 className="text-3xl font-semibold tracking-tight">Danas</h1>
-        <span className="text-sm text-muted">{datumDan.format(new Date(dan?.datum ?? danas))}</span>
+      <header className="mt-8 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h1 className="naslov">{mojProfil.ime.trim() ? `Bok, ${mojProfil.ime.trim().split(/\s+/)[0]}` : 'Danas'}</h1>
+        <p className="text-sm text-muted">{datumDan.format(new Date(`${danas}T12:00:00`))}</p>
       </header>
 
+      {ciljevi ? (
+        <DanasPlan ciljevi={ciljevi} danas={danas} />
+      ) : (
+        <p role="alert" className="sekcija text-sm">
+          Profil se trenutno ne može učitati, pa ciljeve ne prikazujem. Osvježi stranicu za minutu.
+        </p>
+      )}
+
       {upozorenje ? (
-        <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
+        <p role="status" className="sekcija text-sm">
           {upozorenje}.{' '}
-          <a
-            href="/nalog"
-            className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
-          >
-            Nalog
+          <a href="/nalog" className="underline underline-offset-2">
+            Otvori Nalog
           </a>
         </p>
       ) : null}
 
       {!povezano ? (
-        <section className="mt-10 border-t border-line pt-7">
-          <p className="text-lg">Dashboard se puni tek kad povežeš Fitbit.</p>
+        <section aria-labelledby="fitbit-naslov" className="sekcija">
+          <h2 id="fitbit-naslov" className="text-base font-semibold">
+            Spremnost, san i koraci
+          </h2>
           <p className="mt-2 max-w-prose text-sm text-muted">
-            Spremnost, san, koraci i kardio zone dolaze iz Fitbit Aira preko Google Healtha. Jedno povezivanje i sve
-            ostalo se povlači samo, bez upisivanja.
+            Poveži Fitbit i ovdje dobivaš ocjenu spremnosti iz sna, HRV-a i pulsa, plus kardio zone. Povlači se samo,
+            jednom dnevno.
           </p>
-          <a
-            href="/nalog"
-            className="mt-5 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
-          >
-            Poveži Fitbit na nalogu
+          <a href="/api/zdravlje/povezi" className="gumb-sporedni mt-4">
+            Poveži Fitbit
           </a>
-
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            {[
-              ['/treniraj', 'Trening', 'Program i serije'],
-              ['/hrana', 'Hrana', 'Kalorije i makroi'],
-              ['/kalendar', 'Kalendar', 'Što je odrađeno'],
-            ].map(([href, naslov, opis]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-sm border border-line px-4 py-3 hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
-              >
-                <span className="block text-sm font-medium">{naslov}</span>
-                <span className="mt-0.5 block text-xs text-muted">{opis}</span>
-              </a>
-            ))}
-          </div>
         </section>
       ) : !dani.length ? (
-        <section className="mt-10 border-t border-line pt-7">
-          <p className="text-lg">Fitbit je povezan, ali podaci još nisu povučeni.</p>
+        <section className="sekcija">
+          <h2 className="text-base font-semibold">Fitbit je povezan, podaci još nisu povučeni</h2>
           <p className="mt-2 max-w-prose text-sm text-muted">
             Otvori nalog i klikni Povuci sad. Prvi izračun dolazi odmah nakon povlačenja.
           </p>
-          <a href="/nalog" className="mt-5 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
-            Povuci podatke
+          <a href="/nalog" className="gumb-sporedni mt-4">
+            Otvori Nalog
           </a>
         </section>
       ) : (
         <>
+          {dan && dan.datum !== danas ? (
+            <p className="sekcija text-sm text-muted">
+              Fitbit još nije poslao današnji dan. Prikazujem {datumDan.format(new Date(`${dan.datum}T12:00:00`))}.
+            </p>
+          ) : null}
+
           <section className="mt-8 grid gap-8 border-t border-line pt-7 sm:grid-cols-[180px_1fr] sm:gap-10">
             <Prsten ocjena={ocjena.ocjena} />
             <div className="flex flex-col justify-center">
               <p className="text-sm text-muted">{RAZINA[ocjena.razina]}</p>
               <p className="mt-2 text-xl leading-snug">{preporuka(ocjena)}</p>
-              <dl className="mt-5 grid grid-cols-2 gap-x-8">
+              <dl className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
                 <Redak
                   label="HRV"
                   value={ocjena.hrv !== null ? `${Math.round(ocjena.hrv)} ms` : 'nema'}
@@ -421,7 +441,7 @@ export default async function Danas() {
               <dl className="mt-4 grid grid-cols-2 gap-x-8 sm:grid-cols-4">
                 <Redak label="Puls prosječno" value={zadnji.puls_prosj ? `${zadnji.puls_prosj}` : 'nema'} />
                 <Redak label="Kalorije" value={zadnji.kcal ? broj.format(zadnji.kcal) : 'nema'} />
-                <Redak label="Udaljenost" value={zadnji.dist_m ? `${(zadnji.dist_m / 1000).toFixed(2)} km` : 'nema'} />
+                <Redak label="Udaljenost" value={zadnji.dist_m ? `${decimalno(zadnji.dist_m / 1000, 2)} km` : 'nema'} />
                 <Redak label="Koraci" value={zadnji.koraci ? broj.format(zadnji.koraci) : 'nema'} />
               </dl>
 
@@ -472,9 +492,9 @@ export default async function Danas() {
 
                 {sirovi?.spo2_pct || sirovi?.disanje_bpm ? (
                   <p className="mt-3 text-sm text-muted">
-                    {sirovi?.spo2_pct ? `Kisik u krvi ${sirovi.spo2_pct}%` : ''}
+                    {sirovi?.spo2_pct ? `Kisik u krvi ${decimalno(Number(sirovi.spo2_pct))} %` : ''}
                     {sirovi?.spo2_pct && sirovi?.disanje_bpm ? ', ' : ''}
-                    {sirovi?.disanje_bpm ? `disanje ${sirovi.disanje_bpm} u minuti` : ''}
+                    {sirovi?.disanje_bpm ? `disanje ${decimalno(Number(sirovi.disanje_bpm))} udisaja u minuti` : ''}
                   </p>
                 ) : null}
               </>
@@ -495,7 +515,7 @@ export default async function Danas() {
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-sm bg-line/50">
                   <div style={{ width: `${uCiljuKoraci * 100}%` }} className="h-full bg-acc" />
                 </div>
-                {sirovi?.dist_m ? <p className="mt-2 text-sm text-muted">{broj.format(sirovi.dist_m / 1000)} km pređeno</p> : null}
+                {sirovi?.dist_m ? <p className="mt-2 text-sm text-muted">{decimalno(sirovi.dist_m / 1000)} km pređeno</p> : null}
                 <div className="mt-3 flex items-baseline justify-between">
                   <p className="text-sm text-muted">Zadnjih 14 dana</p>
                   <p className="text-xs text-muted">koraci</p>
@@ -503,7 +523,7 @@ export default async function Danas() {
                 <Crta vrijednosti={zadnjih14} />
                 {zadnjih14.length > 1 ? (
                   <p className="text-xs text-muted">
-                    od {broj.format(Math.min(...zadnjih14))} do {broj.format(Math.max(...zadnjih14))} · prosjek{' '}
+                    Od {broj.format(Math.min(...zadnjih14))} do {broj.format(Math.max(...zadnjih14))}, prosjek{' '}
                     {broj.format(Math.round(zadnjih14.reduce((a, b) => a + b, 0) / zadnjih14.length))}
                   </p>
                 ) : null}

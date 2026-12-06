@@ -19,6 +19,7 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
   const [token, setToken] = useState<string | null>(null);
   const [poruka, setPoruka] = useState<string | null>(null);
   const [radi, setRadi] = useState(false);
+  const [kopirano, setKopirano] = useState(false);
 
   async function novi() {
     setRadi(true);
@@ -40,60 +41,70 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
   const ugaseni = kljucevi.filter((k) => k.opozvan);
 
   return (
-    <div className="mt-8">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          value={naziv}
-          onChange={(e) => setNaziv(e.target.value)}
-          maxLength={40}
-          className="flex-1 rounded-sm border border-line px-3 py-2 text-sm"
-          placeholder="Ime ključa, npr. Claude"
-        />
-        <button
-          onClick={novi}
-          disabled={radi || aktivni.length >= 10}
-          className="rounded-sm bg-ink px-4 py-2 text-sm text-paper disabled:opacity-60"
-        >
-          {radi ? 'Stvaram...' : 'Novi ključ'}
+    <div className="mt-6">
+      <form
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void novi();
+        }}
+      >
+        <div className="flex-1">
+          <label htmlFor="kljuc-naziv" className="oznaka">
+            Ime ključa
+          </label>
+          <input
+            id="kljuc-naziv"
+            value={naziv}
+            onChange={(e) => setNaziv(e.target.value)}
+            maxLength={40}
+            className="polje mt-1"
+          />
+        </div>
+        <button type="submit" disabled={radi || aktivni.length >= 10} className="gumb-glavni">
+          {radi ? 'Stvaram' : 'Novi ključ'}
         </button>
-      </div>
+      </form>
 
       {token ? (
-        <div className="mt-4 rounded-sm border border-line p-4">
-          <p className="text-sm font-medium">Kopiraj sada, ključ se više ne prikazuje.</p>
-          <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-xs">{token}</code>
+        <div className="mt-4 rounded-sm border border-edge p-4" role="status">
+          <p className="text-sm font-semibold">Kopiraj ga sada. Ključ se prikazuje samo jednom.</p>
+          <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-sm">{token}</code>
           <button
-            onClick={() => navigator.clipboard.writeText(token)}
-            className="mt-3 rounded-sm border border-line px-3 py-1.5 text-sm"
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(token).then(() => setKopirano(true));
+            }}
+            className="gumb-sporedni mt-3"
           >
-            Kopiraj
+            {kopirano ? 'Kopirano' : 'Kopiraj ključ'}
           </button>
         </div>
       ) : null}
 
-      {poruka ? <p className="mt-3 text-sm text-muted">{poruka}</p> : null}
+      <p role="status" className="mt-3 text-sm text-muted">
+        {poruka ?? ''}
+      </p>
 
       {aktivni.length ? (
-        <ul className="mt-6 divide-y divide-line border-t border-line text-sm">
+        <ul className="mt-4 divide-y divide-line border-t border-line text-sm">
           {aktivni.map((k) => (
-            <li key={k.id} className="flex items-center justify-between gap-3 py-3">
+            <li key={k.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
               <span>
-                {k.naziv} <span className="text-muted">{k.prefiks}...</span>
+                {k.naziv} <span className="font-mono text-muted">{k.prefiks}…</span>
               </span>
-              <span className="text-muted">zadnji put {datum(k.zadnji_put)}</span>
-              <button onClick={() => opozovi(k.id)} disabled={radi} className="text-muted underline">
-                Opozovi
+              <span className="text-muted">Zadnje korišten: {datum(k.zadnji_put)}</span>
+              <button type="button" onClick={() => opozovi(k.id)} disabled={radi} className="veza text-muted">
+                Opozovi <span className="sr-only">ključ {k.naziv}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-sm text-muted">Još nema aktivnih ključeva.</p>
+        <p className="mt-4 text-sm text-muted">Još nema aktivnih ključeva.</p>
       )}
 
-      {ugaseni.length ? (
-        <p className="mt-4 text-xs text-muted">{ugaseni.length} opozvanih ključeva, ne rade.</p>
-      ) : null}
+      {ugaseni.length ? <p className="mt-4 text-xs text-muted">Opozvanih ključeva: {ugaseni.length}. Više ne rade.</p> : null}
     </div>
   );
 }

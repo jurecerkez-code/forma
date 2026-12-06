@@ -3,7 +3,8 @@
 // slike vježbi se tove u pozadini nakon aktivacije. Tako je app spremna za
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
-const VERZIJA = 'forma-v2';
+// Nova verzija brise stare spremljene stranice pri aktivaciji.
+const VERZIJA = 'forma-v3';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
@@ -12,7 +13,8 @@ const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/na
 async function spremi(cache, putanja) {
   try {
     const odgovor = await fetch(putanja, { cache: 'reload' });
-    if (odgovor.ok) await cache.put(putanja, odgovor.clone());
+    // Preusmjerenje znaci da korisnik nije prijavljen; prijavu ne spremamo pod tudju adresu.
+    if (odgovor.ok && !odgovor.redirected) await cache.put(putanja, odgovor.clone());
   } catch {
     // Bez mreže, dolazi pri sljedećem posjetu.
   }
@@ -71,7 +73,7 @@ self.addEventListener('fetch', (e) => {
       (async () => {
         try {
           const odgovor = await fetch(zahtjev);
-          if (odgovor.ok) {
+          if (odgovor.ok && !odgovor.redirected && url.pathname !== '/login') {
             const cache = await caches.open(VERZIJA);
             await cache.put(zahtjev, odgovor.clone());
           }
@@ -102,5 +104,12 @@ self.addEventListener('fetch', (e) => {
         return odgovor;
       })(),
     );
+  }
+});
+
+// Odjava iz aplikacije moze zatraziti brisanje svega spremljenog.
+self.addEventListener('message', (e) => {
+  if (e.data === 'obrisi') {
+    e.waitUntil(caches.keys().then((k) => Promise.all(k.map((x) => caches.delete(x)))));
   }
 });

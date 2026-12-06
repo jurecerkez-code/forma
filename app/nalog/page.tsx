@@ -3,10 +3,24 @@ import { Nav } from '@/lib/Nav';
 import { ProfilForma } from '@/lib/ProfilForma';
 import { Kljuc } from '@/app/kljuc/Kljuc';
 import { sinhronizuj, odvezi } from '@/lib/zdravlje-akcije';
+import { Odjava } from '@/lib/Odjava';
+import { Prenesi } from '@/lib/Prenesi';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import type { Profil } from '@/lib/profil';
+import { profilIzReda } from '@/src/domain/profile';
 
-export const metadata: Metadata = { title: 'Nalog - Forma' };
+export const metadata: Metadata = { title: 'Nalog · Forma' };
+
+// Poruke nakon povratka s Googlea ili akcije na Fitbit vezi.
+const PORUKE_VEZE: Record<string, string> = {
+  ok: 'Fitbit je povezan i prvih 30 dana je povučeno.',
+  povuceno: 'Podaci su povučeni.',
+  odvezano: 'Fitbit je odvezan. Povučeni podaci ostaju.',
+  odbijeno: 'Google pristup nije odobren, ništa nije promijenjeno.',
+  state: 'Povezivanje je isteklo ili nije s ovog uređaja. Pokušaj ponovno.',
+  sesija: 'Povezivanje je počelo s drugim računom. Prijavi se istim računom i pokušaj ponovno.',
+  greska: 'Povezivanje nije uspjelo. Pokušaj ponovno za minutu.',
+  nema_kljuca: 'Fitbit veza nije postavljena na serveru, nedostaje ključ za Google.',
+};
 export const dynamic = 'force-dynamic';
 
 const datum = (v: string | null | undefined) =>
@@ -15,7 +29,9 @@ const datum = (v: string | null | undefined) =>
 const datumDana = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleDateString('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
 
-export default async function Nalog() {
+export default async function Nalog({ searchParams }: { searchParams: Promise<{ veza?: string }> }) {
+  const { veza: povratak } = await searchParams;
+  const porukaVeze = povratak ? PORUKE_VEZE[povratak] : null;
   const user = await currentUser();
   if (!user) return null;
 
@@ -49,101 +65,119 @@ export default async function Nalog() {
     ? Date.parse(veza.osvjezi_istjece) - Date.now() < 3 * 86_400_000
     : false;
 
-  const pocetno: Profil = {
-    ime: profil?.name ?? '',
-    sex: (profil?.sex as 'male' | 'female') ?? 'male',
-    godina: profil?.birth_year ? new Date().getUTCFullYear() - profil.birth_year : 0,
-    visinaCm: Number(profil?.height_cm ?? 0),
-    tezinaKg: Number(profil?.weight_kg ?? 0),
-    aktivnost: (profil?.activity ?? 'moderate') as Profil['aktivnost'],
-    rezim: (profil?.regime ?? 'maintain') as Profil['rezim'],
-    danaTjedno: profil?.training_days ?? 4,
-  };
+  const pocetno = profilIzReda(profil, new Date().getFullYear());
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-6 py-10 sm:px-8 sm:py-14">
+    <main className="stranica">
       <Nav />
 
-      <header className="mt-10">
-        <h1 className="text-3xl font-semibold tracking-tight">Nalog</h1>
+      <header className="mt-8">
+        <h1 className="naslov">Nalog</h1>
         <p className="mt-2 text-sm text-muted">
-          {ime}, {user.email}
+          {ime}, {user.email}. Tvoji podaci su vidljivi samo tebi.
         </p>
       </header>
 
-      <section className="mt-10">
-        <h2 className="border-t border-line pt-5 text-sm font-medium">Tijelo i ciljevi</h2>
-        <p className="mt-2 text-sm text-muted">Iz ovih brojeva računam kalorije i makronutrijente.</p>
+      {porukaVeze ? (
+        <p role="status" className="mt-6 rounded-sm border border-edge px-4 py-3 text-sm">
+          {porukaVeze}
+        </p>
+      ) : null}
+
+      <section aria-labelledby="tijelo" className="sekcija">
+        <h2 id="tijelo" className="text-base font-semibold">
+          Tijelo i cilj
+        </h2>
+        <p className="mt-1 text-sm text-muted">Iz ovih brojeva motor računa kalorije i makronutrijente.</p>
         <ProfilForma pocetno={pocetno} />
       </section>
 
-      <section className="mt-10">
-        <h2 className="border-t border-line pt-5 text-sm font-medium">Fitbit</h2>
+      <section aria-labelledby="fitbit" className="sekcija">
+        <h2 id="fitbit" className="text-base font-semibold">
+          Fitbit
+        </h2>
         {veza ? (
           <>
-            <p className="mt-2 text-sm text-muted">
-              Povezano. San, HRV, puls u miru, koraci, kalorije, kardio zone i treninzi dolaze sami.
+            <p className="mt-1 text-sm text-muted">
+              Povezano. San, HRV, puls u miru, koraci, kalorije, kardio zone i treninzi dolaze sami, jednom dnevno.
             </p>
-            <p className="mt-1 text-sm text-muted">Zadnje povlačenje: {datum(veza.zadnji_sync) ?? 'još nije bilo'}</p>
-            {veza.osvjezi_istjece ? (
-              <p className="mt-1 text-sm text-muted">Veza vrijedi do {datumDana(veza.osvjezi_istjece)}</p>
-            ) : null}
+            <dl className="mt-3 space-y-1 text-sm">
+              <div className="flex gap-2">
+                <dt className="text-muted">Zadnje povlačenje:</dt>
+                <dd>{datum(veza.zadnji_sync) ?? 'još nije bilo'}</dd>
+              </div>
+              {veza.osvjezi_istjece ? (
+                <div className="flex gap-2">
+                  <dt className="text-muted">Veza vrijedi do:</dt>
+                  <dd>{datumDana(veza.osvjezi_istjece)}</dd>
+                </div>
+              ) : null}
+            </dl>
             {osvjeziUskoro ? (
-              <p className="mt-1 text-sm">Obnovi vezu prije isteka, Google u testnom načinu daje 7 dana.</p>
+              <p className="mt-2 text-sm">Veza uskoro istječe. Odveži i ponovno poveži Fitbit da se obnovi.</p>
             ) : null}
-            {veza.zadnja_greska ? <p className="mt-1 text-sm">Greška: {veza.zadnja_greska}</p> : null}
-            <div className="mt-4 flex gap-4 text-sm">
+            {veza.zadnja_greska ? (
+              <p role="alert" className="mt-2 text-sm">
+                Zadnje povlačenje nije uspjelo: {veza.zadnja_greska}
+              </p>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-3">
               <form action={sinhronizuj}>
-                <button type="submit" className="underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
+                <button type="submit" className="gumb-sporedni">
                   Povuci sad
                 </button>
               </form>
               <form action={odvezi}>
-                <button type="submit" className="text-muted underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
-                  Odvezi
+                <button type="submit" className="gumb-sporedni text-muted">
+                  Odveži Fitbit
                 </button>
               </form>
             </div>
           </>
         ) : (
           <>
-            <p className="mt-2 text-sm text-muted">
-              Poveži Google račun i Forma sama povlači sve što Fitbit Air izmjeri. Bez veze nema spremnosti ni zona.
+            <p className="mt-1 text-sm text-muted">
+              Poveži Google račun i Forma sama povlači san, puls, korake i treninge s Fitbita. Bez veze nema ocjene
+              spremnosti ni kardio zona.
             </p>
-            <a
-              href="/api/zdravlje/povezi"
-              className="mt-4 inline-block rounded-sm bg-ink px-4 py-2 text-sm text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc"
-            >
-              Poveži Google Health
+            <a href="/api/zdravlje/povezi" className="gumb-glavni mt-4">
+              Poveži Fitbit
             </a>
           </>
         )}
       </section>
 
-      <section className="mt-10">
-        <h2 className="border-t border-line pt-5 text-sm font-medium">AI pristup</h2>
-        <p className="mt-2 text-sm text-muted">
-          Ključ pušta tvoj AI da čita podatke iz Forme. Samo čita, ništa ne mijenja. MCP adresa je
-          https://forma-five-beryl.vercel.app/api/mcp, zaglavlje Authorization: Bearer ključ.
+      <section aria-labelledby="ai" className="sekcija">
+        <h2 id="ai" className="text-base font-semibold">
+          AI pristup
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Ključ pušta tvoj AI da čita tvoje podatke iz Forme. Samo čita, ništa ne mijenja.
+        </p>
+        <p className="mt-2 break-all text-sm">
+          <span className="text-muted">MCP adresa: </span>
+          <code>https://forma-five-beryl.vercel.app/api/mcp</code>
         </p>
         <Kljuc kljucevi={lista} />
       </section>
 
-      <section className="mt-10">
-        <h2 className="border-t border-line pt-5 text-sm font-medium">Dijeljenje</h2>
-        <p className="mt-2 text-sm text-muted">
-          Osoba s kodom ti pošalje zahtjev, ti odobriš, i od tada vidite jedno drugo. Tvoji podaci ostaju tvoji.
+      <section aria-labelledby="uredaj" className="sekcija">
+        <h2 id="uredaj" className="text-base font-semibold">
+          Zapisi na ovom uređaju
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Ako si bilježio bez prijave, prenesi te zapise na račun. Hrana se ne prepisuje za dane koji su već na računu.
         </p>
-        <a href="/ljudi" className="mt-3 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
-          Ljudi i zahtjevi
-        </a>
+        <Prenesi />
       </section>
 
-      <form action="/auth/signout" method="post" className="mt-auto pt-10">
-        <button type="submit" className="text-sm text-muted underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
+      <section aria-labelledby="odjava" className="sekcija">
+        <h2 id="odjava" className="sr-only">
           Odjava
-        </button>
-      </form>
+        </h2>
+        <p className="text-sm text-muted">Odjava briše zapise i spremljene stranice s ovog uređaja. Na računu sve ostaje.</p>
+        <Odjava className="gumb-sporedni mt-3" />
+      </section>
     </main>
   );
 }

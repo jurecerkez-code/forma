@@ -182,3 +182,21 @@ describe('analiza za mjesec', () => {
     expect(a.sljedece[0]).toBe('Ništa ne mijenjaj, brojevi drže smjer.');
   });
 });
+
+describe('oblikSerija', () => {
+  it('slaze broj i rijec', async () => {
+    const { oblikSerija } = await import('../src/domain/izvjestaj');
+    expect([1, 2, 3, 4, 5, 11, 12, 21, 22, 25].map((n) => `${n} ${oblikSerija(n)}`)).toEqual([
+      '1 serija',
+      '2 serije',
+      '3 serije',
+      '4 serije',
+      '5 serija',
+      '11 serija',
+      '12 serija',
+      '21 serija',
+      '22 serije',
+      '25 serija',
+    ]);
+  });
+});

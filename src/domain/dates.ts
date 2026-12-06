@@ -46,3 +46,21 @@ export function eachDay(from: string, to: string): string[] {
   for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
   return out;
 }
+
+/** Kalendarski dan u zoni korisnika. Server radi u UTC-u, a dan u Berlinu pocinje sat ranije. */
+export function danasU(zona = 'Europe/Berlin', sada: Date = new Date()): string {
+  const dijelovi = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zona,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(sada);
+  const dio = (tip: string) => dijelovi.find((d) => d.type === tip)?.value ?? '';
+  return `${dio('year')}-${dio('month')}-${dio('day')}`;
+}
+
+/** Datum za prikaz: 05.12.2026 */
+export function prikaziDatum(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+}

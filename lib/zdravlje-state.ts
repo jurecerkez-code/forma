@@ -1,6 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-const tajna = () => process.env.HEALTH_STATE_SECRET ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
+// Bez vlastite tajne state se ne potpisuje. Javni anon kljuc nije tajna, pa nije ni zamjena.
+export const imaTajnu = () => (process.env.HEALTH_STATE_SECRET ?? '').length >= 16;
+const tajna = () => {
+  if (!imaTajnu()) throw new Error('HEALTH_STATE_SECRET nije postavljen.');
+  return process.env.HEALTH_STATE_SECRET as string;
+};
 
 export function potpisiState(userId: string) {
   const t = Date.now().toString(36);
@@ -10,7 +15,7 @@ export function potpisiState(userId: string) {
 }
 
 export function provjeriState(state: string | null): string | null {
-  if (!state) return null;
+  if (!state || !imaTajnu()) return null;
   const dijelovi = state.split('.');
   if (dijelovi.length !== 3) return null;
   const [userId, t, potpis] = dijelovi;

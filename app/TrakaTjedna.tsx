@@ -67,17 +67,15 @@ export function TrakaTjedna({ dani }: { dani: DanAzm[] }) {
 
       <p className="mt-3 text-sm">
         <span className="capitalize">{tjedniDan.format(datum(izabran.datum))}</span>,{' '}
-        {kratki.format(datum(izabran.datum))}
-        <span className="text-muted"> · </span>
-        {izabran.azm === 0 ? 'bez aktivnih zona' : `${izabran.azm} min u aktivnim zonama`}
+        {kratki.format(datum(izabran.datum))}: {izabran.azm === 0 ? 'bez aktivnih zona' : `${izabran.azm} min u aktivnim zonama`}
       </p>
-      <p className="text-xs text-muted">
-        prosjek tjedna {Math.round(prosjek)} min
+      <p className="text-sm text-muted">
+        Prosjek tjedna {Math.round(prosjek)} min
         {najveciDan.azm > 0
           ? najveciDan.datum === izabran.datum
-            ? ' · najviše ovaj tjedan'
-            : ` · najviše ${najveciDan.azm} min, ${kratki.format(datum(najveciDan.datum))}`
-          : ''}
+            ? ', ovo je najviše ovaj tjedan.'
+            : `, najviše ${najveciDan.azm} min, ${kratki.format(datum(najveciDan.datum))}.`
+          : '.'}
       </p>
     </div>
   );

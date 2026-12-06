@@ -2,32 +2,24 @@
 
 import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '@/src/domain/tdee';
 import { REGIMES, targetsForDay, type RegimeId, type DayType } from '@/src/domain/regimes';
-import { imaPodatkeZaCiljeve } from '@/src/domain/profile';
+import { imaPodatkeZaCiljeve, type ProfilPodaci } from '@/src/domain/profile';
 
 export { imaPodatkeZaCiljeve };
 
 const KLJUC = 'forma:profil';
 
-export type Profil = {
-  ime: string;
-  sex: 'male' | 'female';
-  godina: number;
-  visinaCm: number;
-  tezinaKg: number;
-  aktivnost: ActivityLevel;
-  rezim: RegimeId;
-  danaTjedno: number;
-};
+export type Profil = ProfilPodaci;
 
+// Prazan profil, bez izmisljenih brojeva: dok korisnik ne upise svoje, ciljeva nema.
 const POCETNI: Profil = {
   ime: '',
   sex: 'male',
-  godina: 28,
-  visinaCm: 180,
-  tezinaKg: 80,
+  godina: 0,
+  visinaCm: 0,
+  tezinaKg: 0,
   aktivnost: 'moderate',
-  rezim: 'cut',
-  danaTjedno: 4,
+  rezim: 'maintain',
+  danaTjedno: 0,
 };
 
 export function citajProfil(): Profil {

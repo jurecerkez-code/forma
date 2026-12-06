@@ -5,10 +5,14 @@ Jedna aplikacija, jedna baza, jedan zapis po danu. Nema microservisa, nema reda 
 ## Tijek podatka
 
 1. Uređaj piše u `localStorage` (ključevi `forma:log`, `forma:checkin`, `forma:hrana`, `forma:profil`). Aplikacija radi bez mreže.
-2. Svaki zapis dobije vrijeme promjene u `forma:izmjena`.
-3. `lib/sync.ts` pošalje cijeli dan preko jednog poziva `forma.gurni_dan(vrsta, datum, podaci)`.
-4. Ako mreže nema, dan ide u red (`forma:red`) i pošalje se kad se veza vrati.
-5. `povuciSve()` jednim upitom dohvati sve checkine, treninge sa serijama i obroke, pa se miješa po vremenu: noviji zapis pobjeđuje.
+2. Svaki zapis dobije vrijeme promjene u `forma:izmjena` i ide u red (`forma:red`).
+3. `lib/sync.ts` čisti dan kroz `src/domain/paket.ts` (zarez u točku, bez lokalnih slika) i šalje ga jednim pozivom `forma.gurni_dan(vrsta, datum, podaci)`. Slike snimljene bez mreže prvo idu u storage, pa tek onda dan.
+4. Dan izlazi iz reda tek kad baza potvrdi upis. Ako baza odbije zapis, ostaje u redu s porukom, a traka gore piše da nije spremljen.
+5. `povuciSve()` vrati checkine, treninge sa serijama, obroke, profil i id računa. Noviji zapis pobjeđuje.
+6. Uređaj pamti čiji je zapis (`forma:vlasnik`). Ako se prijavi drugi račun, lokalni zapis prethodnog se briše prije spajanja, pa ne može otići na tuđi račun.
+7. Odjava pokuša isprazniti red, pa briše sve `forma:*` ključeve i stranice servisnog radnika. Server uz to šalje `Clear-Site-Data`.
+
+Profil je na računu izvor istine. Uređaj ga drži samo zato da Hrana i Trening rade bez mreže. Novi račun bez tijela i cilja ide na `/dobrodosli`, tri koraka, i tek onda na Danas.
 
 ## Veze u bazi
 
@@ -19,22 +23,17 @@ auth.users
   └── forma.sessions     1:n   user_id, jedinstveno (user_id, date, day_key)
         └── forma.sets   1:n   session_id, jedinstveno (session_id, exercise, set_no)
   └── forma.meals        1:n   user_id, datum nije jedinstven jer dan ima više obroka
-  └── forma.connections  n:n   owner_id i viewer_id, jedinstveno (owner_id, viewer_id)
 ```
 
 Brisanje korisnika briše sve njegovo (`on delete cascade`). Brisanje treninga briše njegove serije.
 
-## Dijeljenje
+## Privatnost
 
-1. Osoba A ima kod u `profiles.code` (8 znakova).
-2. Osoba B upiše kod, nastaje red u `connections` sa `status = 'pending'`.
-3. A odobri, `status = 'active'` u oba smjera.
-4. Tek tada `forma.povezan(a, b)` vraća `true` i B vidi A preko politika, ništa prije toga.
-5. Prekid veze je brisanje reda ili `status = 'revoked'`, pristup odmah prestaje.
+Forma nema dijeljenja. Svatko vidi samo svoje redove, svoje slike i svoj Fitbit. Migracija `0013_privatno.sql` je uklonila tablicu `connections`, kod u profilu, funkcije `povezan`, `nadji_kod` i `odobri_vezu` i svaku politiku koja je tuđem računu davala čitanje. Stara politika na `connections` dopuštala je da onaj tko traži pristup sam postavi status na `active`; taj put više ne postoji.
 
 ## Sigurnost
 
-- RLS je uključen na svih šest tablica. Svatko vidi svoje, tuđe samo ako je veza aktivna.
+- RLS je uključen na svim tablicama. Svatko čita i piše samo svoje redove (`user_id = auth.uid()`).
 - Pisanje je dopušteno samo u svoje redove (`user_id = auth.uid()`).
 - `anon` nema nikakva prava na schema `forma`. Svaki upit bez prijave puca na dozvolama.
 - `gurni_dan` je jedina ulazna točka za pisanje dana. Provjeri prijavu, raspon datuma i veličinu zapisa (64 kB) prije ijednog upisa.
@@ -44,15 +43,16 @@ Brisanje korisnika briše sve njegovo (`on delete cascade`). Brisanje treninga b
 
 ## Provjereno
 
-Test u jednoj transakciji, pa `rollback`:
+CI svaki push pusti sve migracije redom na prazan Postgres 16 (`supabase/test/0000_supabase_okvir.sql` glumi Supabase role, `auth` i `storage`), pa `supabase/test/provjera.sql`:
 
-- Osoba A upiše obrok, trening i checkin. Vidi ih: 1 obrok, 2 serije, obujam 1200 kg, težina 86.2.
-- Osoba B bez veze vidi 0 obroka, 0 treninga, 0 serija, 0 checkina, 0 tuđih profila.
-- B zatraži pristup, dok je `pending` još vidi 0. A odobri, B tada vidi A obrok i dva profila (svoj i A).
-- Osoba C vidi 0 obroka i samo svoj profil.
-- `anon` ne može ni čitati tablice.
+- Tablica `connections` i funkcije dijeljenja ne postoje.
+- Ana upiše check-in s "61,5", trening s "42,5" i obrok. Baza spremi 61.5, obujam 740 kg, program iz ključa dana, i odbaci sliku poslanu kao data: URL.
+- Bruno vidi 0 Aninih checkina, treninga, serija, obroka i slika, i samo svoj profil.
+- `anon` ne može čitati tablice.
 
-SQL koji to postavlja je u `supabase/migrations/0001_forma.sql`. Idempotentan je, može se pustiti na prazan projekt ili na postojeći.
+Ista provjera na shemi prije `0013` pada na prvom koraku, a ručno je potvrđeno da je tamo Bruno mogao sam odobriti vezu i vidjeti Anin profil.
+
+Uz to `npm run bdd` vrti pravi produkcijski build protiv lažnog Supabasea (`tools/lazni-supabase.mjs`): Dobrodošli u tri koraka, obrok s Hrane na Danas i na račun, `/ljudi` vodi na Nalog, odjava briše uređaj, trening radi bez mreže s obje slike vježbe.
 
 ## Uređaj i aktivnost
 
@@ -78,5 +78,7 @@ Ključ se prikazuje jednom, u bazi je samo hash. `forma.api_podaci(kljuc)` je je
 
 ## Ekrani i preusmjeravanja
 
-`/` Danas, `/kardio`, `/treniraj`, `/hrana`, `/kalendar`, `/checkin`, `/nalog`, `/ljudi`, `/u/[id]`.
-`/profil`, `/kljuc` i `/spremnost` su preusmjeravanja na `/nalog` odnosno `/`. Jedna osoba ima jedan ekran, ne tri.
+`/` Danas, `/dobrodosli`, `/treniraj`, `/hrana`, `/checkin`, `/kardio`, `/kalendar`, `/izvjestaj`, `/nalog`.
+`/profil`, `/kljuc` i `/spremnost` vode na `/nalog` odnosno `/`. `/ljudi` i `/u/[id]` trajno vode na `/nalog`.
+
+Na telefonu donja traka nosi Danas, Trening, Hranu i Check-in, a ostalo je pod Više. Na širem ekranu sve stoji u jednom redu.

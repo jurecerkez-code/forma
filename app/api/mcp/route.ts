@@ -1,4 +1,5 @@
-import { danaIz, tokenIz, sloziDan, ucitaj, type Podaci } from '@/lib/api/podaci';
+import { danaZaDatum, tokenIz, sloziDan, ucitaj, type Podaci } from '@/lib/api/podaci';
+import { danasU } from '@/src/domain/dates';
 import { sastaviSazetak } from '@/lib/api/sazetak';
 
 export const runtime = 'nodejs';
@@ -103,16 +104,16 @@ function danaIzArgs(args: Record<string, unknown>, pad = 30) {
   return Math.max(1, Math.min(730, Math.round(n)));
 }
 
+function datumIzArgs(args: Record<string, unknown>) {
+  return typeof args?.datum === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(args.datum) ? args.datum : danasU();
+}
+
 function odgovorAlata(ime: string, args: Record<string, unknown>, p: Podaci) {
   switch (ime) {
     case 'forma_sazetak':
       return tekst(sastaviSazetak(p));
-    case 'forma_dan': {
-      const datum = typeof args?.datum === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(args.datum)
-        ? args.datum
-        : new Date().toISOString().slice(0, 10);
-      return tekst(sloziDan(p, datum));
-    }
+    case 'forma_dan':
+      return tekst(sloziDan(p, datumIzArgs(args)));
     case 'forma_treninzi':
       return tekst({ od: p.od, do: p.do, treninzi: p.treninzi });
     case 'forma_prehrana':
@@ -210,7 +211,12 @@ export async function POST(zahtjev: Request) {
     const args = (params?.arguments as Record<string, unknown>) ?? {};
     if (!ALATI.some((a) => a.name === ime)) return rpcGreska(id, -32602, `Nepoznat alat: ${ime}`);
 
-    const dana = ime === 'forma_profil' ? 7 : danaIzArgs(args);
+    let dana = ime === 'forma_profil' ? 7 : danaIzArgs(args);
+    if (ime === 'forma_dan') {
+      const potrebno = danaZaDatum(datumIzArgs(args));
+      if (potrebno === null) return rpcGreska(id, -32602, 'Datum mora biti stvaran dan, ne u buducnosti i ne stariji od 730 dana.');
+      dana = potrebno;
+    }
     let podaci: Podaci | null;
     try {
       podaci = await ucitaj(token, dana);

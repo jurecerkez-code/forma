@@ -40,3 +40,11 @@ Feature: Forma radi od prijave do odjave
     When ostanem bez mreže i otvorim "/treniraj"
     And otvorim prvu vježbu
     Then vidim obje slike izvođenja
+
+  Scenario: Vlastiti program ostaje na računu i nakon odjave
+    Given sam prijavljen s punim profilom
+    When složim vlastiti program s danom "Noge doma" i spremim ga
+    And se odjavim na Nalogu
+    And se ponovno prijavim
+    And otvorim "/treniraj/vlastiti"
+    Then vidim dan "Noge doma"

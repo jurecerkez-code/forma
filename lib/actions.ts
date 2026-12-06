@@ -3,76 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
-
-type Lokalno = {
-  log?: Record<string, Record<string, Record<string, { kg?: string; reps?: string; gotov?: boolean }[]>>>;
-  checkin?: Record<string, { kg?: string; struk?: string; ruka?: string; noga?: string; foto?: string[] }>;
-  hrana?: Record<string, { ime: string; kcal: number; p: number; u: number; m: number }[]>;
-};
+import type { DanPromjena } from '@/src/domain/spajanje';
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Slike koje jos nisu na racunu (data: URL) ne idu u bazu, samo putanje u storageu. */
-const samoPutanje = (foto?: string[]) => (foto ?? []).filter((f) => typeof f === 'string' && f && !f.startsWith('data:'));
-
-/**
- * Prenesi lokalni zapis na racun. Svaki dan ide kroz isti gurni_dan kao i obicna
- * sinkronizacija, pa vrijede iste provjere raspona i program se cita iz kljuca dana.
- * Hrana se ne prepisuje ako na racunu za taj dan vec postoji.
- */
-export async function prenesi(paket: string) {
-  const sb = await supabaseServer();
-  const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
-
-  let l: Lokalno;
-  try {
-    l = JSON.parse(paket) as Lokalno;
-  } catch {
-    return { greska: 'Zapisi nisu čitljivi.' };
-  }
-
-  let checkina = 0;
-  let treninga = 0;
-  let obroka = 0;
-  let palo = 0;
-
-  for (const [datum, c] of Object.entries(l.checkin ?? {})) {
-    if (!DATUM.test(datum)) continue;
-    const { error } = await sb.rpc('gurni_dan', {
-      p_vrsta: 'checkin',
-      p_datum: datum,
-      p_podaci: { ...c, foto: samoPutanje(c.foto) },
-    });
-    if (error) palo += 1;
-    else checkina += 1;
-  }
-
-  for (const [datum, dani] of Object.entries(l.log ?? {})) {
-    if (!DATUM.test(datum)) continue;
-    const gotovih = Object.values(dani ?? {}).some((vjezbe) =>
-      Object.values(vjezbe ?? {}).some((setovi) => (setovi ?? []).some((s) => s?.gotov)),
-    );
-    if (!gotovih) continue;
-    const { error } = await sb.rpc('gurni_dan', { p_vrsta: 'log', p_datum: datum, p_podaci: dani });
-    if (error) palo += 1;
-    else treninga += 1;
-  }
-
-  for (const [datum, obroci] of Object.entries(l.hrana ?? {})) {
-    if (!DATUM.test(datum) || !obroci?.length) continue;
-    const { data: postojeci } = await sb.from('meals').select('id').eq('user_id', ja.user.id).eq('date', datum).limit(1);
-    if (postojeci?.length) continue;
-    const { error } = await sb.rpc('gurni_dan', { p_vrsta: 'hrana', p_datum: datum, p_podaci: obroci });
-    if (error) palo += 1;
-    else obroka += obroci.length;
-  }
-
-  revalidatePath('/kalendar');
-  revalidatePath('/nalog');
-  const dio = `Preneseno: ${checkina} check-ina, ${treninga} dana treninga, ${obroka} obroka.`;
-  return palo ? { ok: `${dio} ${palo} dana nije prošlo provjeru, ostaju samo na uređaju.` } : { ok: dio };
-}
 
 export async function spremiProfil(podatak: string): Promise<{ ok: true } | { greska: string }> {
   const sb = await supabaseServer();
@@ -99,86 +32,162 @@ export async function spremiProfil(podatak: string): Promise<{ ok: true } | { gr
   return { ok: true };
 }
 
+export type Kursor = { ts: string; vrsta: string; datum: string };
+
 export type Paket = {
   /** Ciji je zapis. Uredjaj ga pamti da tudji lokalni zapis nikad ne ode na krivi racun. */
   korisnik: string;
-  /** Profil s racuna; on je izvor istine, uredjaj ga samo cuva za rad bez mreze. */
-  profil: ProfilPodaci;
-  checkin: Record<string, { kg?: string; struk?: string; ruka?: string; noga?: string; foto?: string[] }>;
-  log: Record<string, Record<string, Record<string, { kg: string; reps: string; gotov: boolean }[]>>>;
-  hrana: Record<string, { ime: string; kcal: number; p: number; u: number; m: number }[]>;
-  izmjene: Record<string, Record<string, string>>;
+  /** Profil s racuna; on je izvor istine, uredjaj ga samo cuva za rad bez mreze. Samo na prvoj stranici. */
+  profil: ProfilPodaci | null;
+  /** Vlastiti program s racuna i kad je zadnji put promijenjen. Samo na prvoj stranici. */
+  vlastiti: { program: unknown; ts: string } | null;
+  dani: DanPromjena[];
+  /** Gdje sljedeca stranica pocinje. Null kad baza jos nema promjene (prije migracije 0014). */
+  kursor: Kursor | null;
+  jos: boolean;
 };
 
-export async function povuciSve(): Promise<Paket | null> {
+const STRANICA = 200;
+const REDOVA = 1000;
+
+/** Sve stranice jednog upita; Supabase bez stranica tiho vrati najvise 1000 redova. */
+async function sveStranice<T>(upit: (od: number, doReda: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const svi: T[] = [];
+  for (let od = 0; ; od += REDOVA) {
+    const { data, error } = await upit(od, od + REDOVA - 1);
+    if (error) throw new Error(error.message);
+    svi.push(...(data ?? []));
+    if (!data || data.length < REDOVA) return svi;
+  }
+}
+
+/**
+ * Stari put, dok migracija 0014 nije pokrenuta: cijela povijest, ali po stranicama,
+ * pa nijedan obrok ne ostane izvan limita.
+ */
+async function sviDani(sb: Awaited<ReturnType<typeof supabaseServer>>, korisnik: string): Promise<DanPromjena[]> {
+  const [checkini, sesije, obroci] = await Promise.all([
+    sveStranice<{ date: string; weight_kg: number | null; waist_cm: number | null; arm_cm: number | null; thigh_cm: number | null; photos: string[] | null; updated_at: string }>((od, doReda) =>
+      sb.from('checkins').select('date,weight_kg,waist_cm,arm_cm,thigh_cm,photos,updated_at').eq('user_id', korisnik).order('date').range(od, doReda),
+    ),
+    sveStranice<{ id: string; date: string; day_key: string; updated_at: string; sets: { exercise: string; set_no: number; kg: number | null; reps: number | null }[] }>((od, doReda) =>
+      sb.from('sessions').select('id,date,day_key,updated_at,sets(exercise,set_no,kg,reps)').eq('user_id', korisnik).order('id').range(od, doReda),
+    ),
+    sveStranice<{ id: number; date: string; name: string; kcal: number; protein_g: number; carbs_g: number; fat_g: number; updated_at: string }>((od, doReda) =>
+      sb.from('meals').select('id,date,name,kcal,protein_g,carbs_g,fat_g,updated_at').eq('user_id', korisnik).order('id').range(od, doReda),
+    ),
+  ]);
+
+  const dani: DanPromjena[] = [];
+  for (const c of checkini) {
+    dani.push({
+      vrsta: 'checkin',
+      datum: c.date,
+      ts: c.updated_at,
+      sadrzaj: { kg: c.weight_kg, struk: c.waist_cm, ruka: c.arm_cm, noga: c.thigh_cm, foto: c.photos ?? [] },
+    });
+  }
+
+  const treninzi = new Map<string, { ts: string; sadrzaj: Record<string, Record<string, unknown[]>> }>();
+  for (const s of sesije) {
+    const dan = treninzi.get(s.date) ?? { ts: s.updated_at, sadrzaj: {} };
+    if (s.updated_at > dan.ts) dan.ts = s.updated_at;
+    const vjezbe: Record<string, unknown[]> = {};
+    for (const t of s.sets ?? []) (vjezbe[t.exercise] ??= []).push(t);
+    dan.sadrzaj[s.day_key] = vjezbe;
+    treninzi.set(s.date, dan);
+  }
+  for (const [datum, d] of treninzi) dani.push({ vrsta: 'log', datum, ts: d.ts, sadrzaj: d.sadrzaj });
+
+  const hrana = new Map<string, { ts: string; sadrzaj: unknown[] }>();
+  for (const o of obroci) {
+    const dan = hrana.get(o.date) ?? { ts: o.updated_at, sadrzaj: [] };
+    if (o.updated_at > dan.ts) dan.ts = o.updated_at;
+    dan.sadrzaj.push({ ime: o.name, kcal: o.kcal, p: o.protein_g, u: o.carbs_g, m: o.fat_g });
+    hrana.set(o.date, dan);
+  }
+  for (const [datum, d] of hrana) dani.push({ vrsta: 'hrana', datum, ts: d.ts, sadrzaj: d.sadrzaj });
+
+  return dani;
+}
+
+/**
+ * Jedna stranica promjena od kursora. Uredjaj zove dok jos === true.
+ * Na prvoj stranici (sProfilom) vraca i profil i vlastiti program.
+ */
+export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean): Promise<Paket | null> {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
   if (!ja.user) return null;
 
-  const [{ data: checkini }, { data: sesije }, { data: obroci }, { data: profilRed }] = await Promise.all([
-    sb
-      .from('checkins')
-      .select('date,weight_kg,waist_cm,arm_cm,thigh_cm,photos,updated_at')
-      .eq('user_id', ja.user.id),
-    sb.from('sessions').select('date,day_key,updated_at,sets(exercise,set_no,kg,reps)').eq('user_id', ja.user.id),
-    sb
-      .from('meals')
-      .select('date,name,kcal,protein_g,carbs_g,fat_g,updated_at')
-      .eq('user_id', ja.user.id)
-      .order('id'),
-    sb
-      .from('profiles')
-      .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
-      .eq('id', ja.user.id)
-      .maybeSingle(),
-  ]);
-
-  const paket: Paket = {
-    korisnik: ja.user.id,
-    profil: profilIzReda(profilRed, new Date().getFullYear()),
-    checkin: {},
-    log: {},
-    hrana: {},
-    izmjene: { checkin: {}, log: {}, hrana: {} },
-  };
-
-  for (const c of checkini ?? []) {
-    paket.checkin[c.date] = {
-      kg: c.weight_kg != null ? String(c.weight_kg) : '',
-      struk: c.waist_cm != null ? String(c.waist_cm) : '',
-      ruka: c.arm_cm != null ? String(c.arm_cm) : '',
-      noga: c.thigh_cm != null ? String(c.thigh_cm) : '',
-      foto: (c.photos ?? []) as string[],
-    };
-    paket.izmjene.checkin[c.date] = c.updated_at;
+  let profil: ProfilPodaci | null = null;
+  let vlastiti: Paket['vlastiti'] = null;
+  if (sProfilom) {
+    const [{ data: red }, vl] = await Promise.all([
+      sb
+        .from('profiles')
+        .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
+        .eq('id', ja.user.id)
+        .maybeSingle(),
+      // Odvojeno, jer stupac stize tek s migracijom 0014; bez nje ostatak radi.
+      sb.from('profiles').select('vlastiti, vlastiti_updated_at').eq('id', ja.user.id).maybeSingle(),
+    ]);
+    profil = profilIzReda(red, new Date().getFullYear());
+    const v = vl.data as { vlastiti: unknown; vlastiti_updated_at: string | null } | null;
+    if (!vl.error && v?.vlastiti && v.vlastiti_updated_at) vlastiti = { program: v.vlastiti, ts: v.vlastiti_updated_at };
   }
 
-  for (const s of sesije ?? []) {
-    const dan: Record<string, { kg: string; reps: string; gotov: boolean }[]> = {};
-    for (const set of (s.sets ?? []) as { exercise: string; set_no: number; kg: number | null; reps: number | null }[]) {
-      (dan[set.exercise] ??= [])[set.set_no - 1] = {
-        kg: set.kg != null ? String(set.kg) : '',
-        reps: set.reps != null ? String(set.reps) : '',
-        gotov: true,
-      };
+  const { data, error } = await sb.rpc('promjene', {
+    p_ts: kursor?.ts ?? null,
+    p_vrsta: kursor?.vrsta ?? null,
+    p_datum: kursor?.datum ?? null,
+    p_limit: STRANICA,
+  });
+
+  if (error) {
+    // Funkcija promjene jos ne postoji: cijela povijest po stranicama, bez kursora.
+    if (error.code === 'PGRST202' || /promjene/.test(error.message)) {
+      const dani = await sviDani(sb, ja.user.id);
+      return { korisnik: ja.user.id, profil, vlastiti, dani, kursor: null, jos: false };
     }
-    paket.log[s.date] ??= {};
-    paket.log[s.date][s.day_key] = dan;
-    paket.izmjene.log[`${s.date}|${s.day_key}`] = s.updated_at;
+    throw new Error(error.message);
   }
 
-  for (const o of obroci ?? []) {
-    (paket.hrana[o.date] ??= []).push({
-      ime: o.name,
-      kcal: Number(o.kcal) || 0,
-      p: Number(o.protein_g) || 0,
-      u: Number(o.carbs_g) || 0,
-      m: Number(o.fat_g) || 0,
-    });
-    paket.izmjene.hrana[o.date] = o.updated_at;
-  }
+  const dani = (data ?? []) as DanPromjena[];
+  const zadnji = dani[dani.length - 1];
+  return {
+    korisnik: ja.user.id,
+    profil,
+    vlastiti,
+    dani,
+    kursor: zadnji ? { ts: zadnji.ts, vrsta: zadnji.vrsta, datum: zadnji.datum } : kursor,
+    jos: dani.length === STRANICA,
+  };
+}
 
-  return paket;
+/** Vlastiti program na racun. Vraca vrijeme promjene ili gresku; uredjaj ga cuva i bez ovoga. */
+export async function spremiVlastiti(podatak: string): Promise<{ ts: string } | { greska: string }> {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+
+  let program: { days?: unknown };
+  try {
+    program = JSON.parse(podatak);
+  } catch {
+    return { greska: 'Program nije čitljiv.' };
+  }
+  const dani = Array.isArray(program?.days) ? program.days : [];
+  if (dani.length > 7) return { greska: 'Najviše 7 dana u programu.' };
+  if (podatak.length > 32_000) return { greska: 'Program je prevelik.' };
+
+  const ts = new Date().toISOString();
+  const { error } = await sb
+    .from('profiles')
+    .update({ vlastiti: { days: dani }, vlastiti_updated_at: ts })
+    .eq('id', ja.user.id);
+  if (error) return { greska: 'Program je spremljen na uređaju, na račun ide kad baza bude spremna.' };
+  return { ts };
 }
 
 export async function gurniDan(vrsta: 'checkin' | 'log' | 'hrana', datum: string, podatak: string) {
@@ -277,4 +286,15 @@ export async function zapisiTreningNaVremensku(trening: {
   if (error) return { greska: error.message };
   revalidatePath('/kardio');
   return { ok: true, redova: data as number };
+}
+
+/** Brise slike check-ina iz storagea. Samo vlastite, putanja pocinje id-om korisnika. */
+export async function obrisiSlike(putanje: string[]) {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  const svoje = putanje.filter((p) => typeof p === 'string' && p.startsWith(`${ja.user.id}/`)).slice(0, 20);
+  if (!svoje.length) return { ok: true };
+  const { error } = await sb.storage.from('checkini').remove(svoje);
+  return error ? { greska: error.message } : { ok: true };
 }

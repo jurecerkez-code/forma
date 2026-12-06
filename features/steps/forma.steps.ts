@@ -113,6 +113,7 @@ Given('na uređaju postoji zapis hrane', async ({ page }) => {
 When('se odjavim na Nalogu', async ({ page }) => {
   await page.goto('/nalog');
   await page.locator('main').getByRole('button', { name: 'Odjava' }).click();
+  await page.waitForURL((url) => url.pathname === '/login');
 });
 
 Then('na uređaju nema Forminih zapisa', async ({ page }) => {
@@ -155,4 +156,19 @@ Then('vidim obje slike izvođenja', async ({ page }) => {
   await expect
     .poll(() => slike.evaluateAll((s) => s.map((img) => (img as HTMLImageElement).naturalWidth > 0)))
     .toEqual([true, true]);
+});
+
+When('složim vlastiti program s danom {string} i spremim ga', async ({ page }, naziv: string) => {
+  await page.goto('/treniraj/vlastiti');
+  await page.getByLabel('Dan 1').fill(naziv);
+  await page.getByRole('button', { name: 'Spremi program' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Spremljeno na račun' })).toBeVisible();
+});
+
+When('se ponovno prijavim', async ({ context, baseURL }) => {
+  await context.addCookies([{ name: 'sb-127-auth-token', value: kolacic(), url: baseURL! }]);
+});
+
+Then('vidim dan {string}', async ({ page }, naziv: string) => {
+  await expect(page.getByLabel('Dan 1')).toHaveValue(naziv);
 });

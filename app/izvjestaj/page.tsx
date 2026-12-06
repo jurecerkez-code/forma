@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import { REGIMES, targetsForDay, type BodyProfile, type RegimeId } from '@/src/domain/regimes';
+import { ciljeviIzReda } from '@/src/domain/ciljevi';
 import { addDays, danasU, weekStart } from '@/src/domain/dates';
 import { IzvjestajEkran, type AktivnostRed, type DnevnikRed, type UredajTrening } from './IzvjestajEkran';
 
@@ -17,7 +17,7 @@ export default async function Izvjestaj() {
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const { data: profil } = await supabase
+  const { data: profil, error: greskaProfila } = await supabase
     .from('profiles')
     .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
     .eq('id', user.id)
@@ -26,7 +26,13 @@ export default async function Izvjestaj() {
   const danas = danasU();
   const od = addDays(danas, -400);
 
-  const [{ data: aktivnost }, { data: treninzi }, { data: obroci }, { data: sesije }, { data: checkini }] =
+  const [
+    { data: aktivnost, error: g1 },
+    { data: treninzi, error: g2 },
+    { data: obroci, error: g3 },
+    { data: sesije, error: g4 },
+    { data: checkini, error: g5 },
+  ] =
     await Promise.all([
       supabase
         .from('aktivnost')
@@ -41,7 +47,7 @@ export default async function Izvjestaj() {
         .gte('datum', od)
         .order('datum'),
       supabase.from('meals').select('datum:date, kcal, protein_g, carbs_g, fat_g').eq('user_id', user.id).gte('date', od),
-      supabase.from('sessions').select('datum:date, volumen_kg, serija:sets').eq('user_id', user.id).gte('date', od),
+      supabase.from('sessions').select('datum:date, volumen_kg:volume_kg, serija:sets').eq('user_id', user.id).gte('date', od),
       supabase.from('checkins').select('datum:date, tezina:weight_kg').eq('user_id', user.id).gte('date', od),
     ]);
 
@@ -97,31 +103,23 @@ export default async function Izvjestaj() {
   }
 
   // Isti put kao na Danas: ciljevi iz motora, nikad upisani brojevi.
-  let ciljevi = null;
-  if (profil?.sex && profil.height_cm && profil.weight_kg) {
-    const body: BodyProfile = {
-      sex: profil.sex as 'male' | 'female',
-      age: profil.birth_year ? new Date().getUTCFullYear() - profil.birth_year : 30,
-      heightCm: Number(profil.height_cm),
-      weightKg: Number(profil.weight_kg),
-      activity: (profil.activity ?? 'moderate') as BodyProfile['activity'],
-    };
-    const rezim = (profil.regime && profil.regime in REGIMES ? profil.regime : 'cut') as RegimeId;
-    const tjedno = profil.training_days ?? 4;
-    const trening = targetsForDay(body, rezim, tjedno, 'training');
-    const odmor = targetsForDay(body, rezim, tjedno, 'rest');
-    ciljevi = {
-      kcalTrening: trening.kcal,
-      kcalOdmor: odmor.kcal,
-      proteinTrening: trening.proteinG,
-      proteinOdmor: odmor.proteinG,
-      danaTreninga: tjedno,
-    };
-  }
+  const c = ciljeviIzReda(profil, new Date().getFullYear());
+  const ciljevi = c
+    ? {
+        kcalTrening: c.trening.kcal,
+        kcalOdmor: c.odmor.kcal,
+        proteinTrening: c.trening.proteinG,
+        proteinOdmor: c.odmor.proteinG,
+        danaTreninga: c.profil.danaTjedno,
+      }
+    : null;
+  const greske = [greskaProfila, g1, g2, g3, g4, g5].filter(Boolean).map((g) => g!.message);
+  for (const g of greske) console.error('forma: izvjestaj upit nije prosao', g);
 
   return (
     <IzvjestajEkran
       ime={(profil?.name as string | null) ?? null}
+      nepotpuno={greske.length > 0}
       ciljevi={ciljevi}
       dnevnik={[...dnevnik.values()].sort((a, b) => a.datum.localeCompare(b.datum))}
       aktivnost={(aktivnost ?? []) as AktivnostRed[]}

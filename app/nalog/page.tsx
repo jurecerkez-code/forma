@@ -4,7 +4,7 @@ import { ProfilForma } from '@/lib/ProfilForma';
 import { Kljuc } from '@/app/kljuc/Kljuc';
 import { sinhronizuj, odvezi } from '@/lib/zdravlje-akcije';
 import { Odjava } from '@/lib/Odjava';
-import { Prenesi } from '@/lib/Prenesi';
+import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { profilIzReda } from '@/src/domain/profile';
 
@@ -36,7 +36,7 @@ export default async function Nalog({ searchParams }: { searchParams: Promise<{ 
   if (!user) return null;
 
   const supabase = await supabaseServer();
-  const [{ data: profil }, { data: stanje }, { data: kljucevi }] = await Promise.all([
+  const [{ data: profil, error: g1 }, { data: stanje, error: g2 }, { data: kljucevi, error: g3 }] = await Promise.all([
     supabase
       .from('profiles')
       .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
@@ -70,6 +70,7 @@ export default async function Nalog({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="stranica">
       <Nav />
+      <GreskaPodataka greske={[g1, g2, g3]} />
 
       <header className="mt-8">
         <h1 className="naslov">Nalog</h1>
@@ -159,16 +160,6 @@ export default async function Nalog({ searchParams }: { searchParams: Promise<{ 
           <code>https://forma-five-beryl.vercel.app/api/mcp</code>
         </p>
         <Kljuc kljucevi={lista} />
-      </section>
-
-      <section aria-labelledby="uredaj" className="sekcija">
-        <h2 id="uredaj" className="text-base font-semibold">
-          Zapisi na ovom uređaju
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          Ako si bilježio bez prijave, prenesi te zapise na račun. Hrana se ne prepisuje za dane koji su već na računu.
-        </p>
-        <Prenesi />
       </section>
 
       <section aria-labelledby="odjava" className="sekcija">

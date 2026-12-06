@@ -69,6 +69,7 @@ function naslovRazdoblja(vrsta: 'tjedan' | 'mjesec', od: string, do_: string) {
 
 export function IzvjestajEkran({
   ime,
+  nepotpuno = false,
   ciljevi,
   dnevnik,
   aktivnost,
@@ -77,6 +78,7 @@ export function IzvjestajEkran({
   mjesec,
 }: {
   ime: string | null;
+  nepotpuno?: boolean;
   ciljevi: Ciljevi | null;
   dnevnik: DnevnikRed[];
   aktivnost: AktivnostRed[];
@@ -262,6 +264,12 @@ export function IzvjestajEkran({
           </button>
         </div>
       </header>
+
+      {nepotpuno ? (
+        <p role="alert" className="mt-4 text-sm">
+          Dio podataka s računa se nije učitao. Brojevi ispod su samo iz zapisa na ovom uređaju.
+        </p>
+      ) : null}
 
       <p className="mt-1 text-sm text-muted">
         {ime ? `${ime}, ` : ''}

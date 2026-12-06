@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Nav } from '@/lib/Nav';
-import { citajVlastiti, pisiVlastiti, type Vlastiti, type VlastitiDan } from '@/lib/vlastiti';
+import { citajVlastiti, type Vlastiti, type VlastitiDan } from '@/lib/vlastiti';
+import { posaljiVlastiti, useSinkronizacija } from '@/lib/sync';
 
 const PRAZAN_DAN = (i: number): VlastitiDan => ({
   key: `dan-${i + 1}`,
@@ -13,28 +14,39 @@ const PRAZAN_DAN = (i: number): VlastitiDan => ({
 
 export default function VlastitiPage() {
   const [v, setV] = useState<Vlastiti>({ days: [] });
-  const [spremljeno, setSpremljeno] = useState(false);
+  const [poruka, setPoruka] = useState<string | null>(null);
+  const [radi, setRadi] = useState(false);
+  const [izmijenjeno, setIzmijenjeno] = useState(false);
 
-  useEffect(() => {
+  const ucitaj = useCallback(() => {
     const stari = citajVlastiti();
     setV(stari.days.length ? stari : { days: [PRAZAN_DAN(0)] });
   }, []);
 
+  useEffect(() => ucitaj(), [ucitaj]);
+
+  function uredi(novi: Vlastiti) {
+    setV(novi);
+    setIzmijenjeno(true);
+    setPoruka(null);
+  }
+  // Program s racuna stize i na novi uredjaj, ali ne pregazi ono sto se upravo uredjuje.
+  useSinkronizacija(() => {
+    if (!izmijenjeno) ucitaj();
+  });
+
   function promijeniDan(i: number, polje: keyof VlastitiDan, vrijednost: string) {
     const dani = [...v.days];
     dani[i] = { ...dani[i], [polje]: vrijednost };
-    setV({ days: dani });
-    setSpremljeno(false);
+    uredi({ days: dani });
   }
 
   function dodajDan() {
-    setV({ days: [...v.days, PRAZAN_DAN(v.days.length)] });
-    setSpremljeno(false);
+    uredi({ days: [...v.days, PRAZAN_DAN(v.days.length)] });
   }
 
   function obrisiDan(i: number) {
-    setV({ days: v.days.filter((_, j) => j !== i) });
-    setSpremljeno(false);
+    uredi({ days: v.days.filter((_, j) => j !== i) });
   }
 
   function dodajVjezbu(i: number) {
@@ -43,8 +55,7 @@ export default function VlastitiPage() {
       ...dani[i],
       exercises: [...dani[i].exercises, { name: '', muscle: '', sets: 3, repsMin: 8, repsMax: 12 }],
     };
-    setV({ days: dani });
-    setSpremljeno(false);
+    uredi({ days: dani });
   }
 
   function promijeniVjezbu(d: number, e: number, polje: string, vrijednost: string | number) {
@@ -52,20 +63,21 @@ export default function VlastitiPage() {
     const vjezbe = [...dani[d].exercises];
     vjezbe[e] = { ...vjezbe[e], [polje]: vrijednost };
     dani[d] = { ...dani[d], exercises: vjezbe };
-    setV({ days: dani });
-    setSpremljeno(false);
+    uredi({ days: dani });
   }
 
   function obrisiVjezbu(d: number, e: number) {
     const dani = [...v.days];
     dani[d] = { ...dani[d], exercises: dani[d].exercises.filter((_, j) => j !== e) };
-    setV({ days: dani });
-    setSpremljeno(false);
+    uredi({ days: dani });
   }
 
-  function spremi() {
-    pisiVlastiti(v);
-    setSpremljeno(true);
+  async function spremi() {
+    setRadi(true);
+    const r = await posaljiVlastiti(v);
+    setRadi(false);
+    setIzmijenjeno(false);
+    setPoruka(r.ok ? 'Spremljeno na račun. Program Vlastiti je u popisu na Treningu.' : (r.poruka ?? 'Spremljeno na uređaju.'));
   }
 
   return (
@@ -158,8 +170,8 @@ export default function VlastitiPage() {
       </button>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={spremi} className="gumb-glavni">
-          Spremi program
+        <button type="button" onClick={() => void spremi()} disabled={radi} className="gumb-glavni">
+          {radi ? 'Spremam' : 'Spremi program'}
         </button>
         <a href="/treniraj" className="veza text-sm text-muted">
           Natrag na trening
@@ -167,7 +179,7 @@ export default function VlastitiPage() {
       </div>
 
       <p role="status" className="mt-3 text-sm text-muted">
-        {spremljeno ? 'Spremljeno. Program Vlastiti je u popisu na Treningu.' : ''}
+        {poruka ?? ''}
       </p>
     </main>
   );

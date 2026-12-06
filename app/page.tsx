@@ -4,11 +4,9 @@ import { Nav } from '@/lib/Nav';
 import { TrakaTjedna } from './TrakaTjedna';
 import { DanasPlan } from './DanasPlan';
 import { addDays, danasU } from '@/src/domain/dates';
-import { imaPodatkeZaCiljeve, profilIzReda } from '@/src/domain/profile';
-import { targetsForDay } from '@/src/domain/regimes';
+import { ciljeviIzReda } from '@/src/domain/ciljevi';
+import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import { REGIMES, type BodyProfile } from '@/src/domain/regimes';
-import { targets } from '@/src/domain/tdee';
 import {
   KORACI_CILJ,
   SAN_CILJ_MIN,
@@ -214,27 +212,13 @@ export default async function Danas() {
 
   // Novi racun prvo prolazi tri koraka; bez tijela i cilja motor nema sto izracunati.
   // Samo kad je profil stvarno procitan: greska baze ne smije poslati postojeceg korisnika na pocetak.
-  const mojProfil = profilIzReda(profil, new Date().getFullYear());
-  const profilGotov = imaPodatkeZaCiljeve(mojProfil);
-  if (!greskaProfila && !profilGotov) redirect('/dobrodosli');
-
-  const tijelo = {
-    sex: mojProfil.sex,
-    age: mojProfil.godina,
-    heightCm: mojProfil.visinaCm,
-    weightKg: mojProfil.tezinaKg,
-    activity: mojProfil.aktivnost,
-  };
-  const ciljevi = profilGotov
-    ? {
-        trening: targetsForDay(tijelo, mojProfil.rezim, mojProfil.danaTjedno, 'training'),
-        odmor: targetsForDay(tijelo, mojProfil.rezim, mojProfil.danaTjedno, 'rest'),
-      }
-    : null;
+  const ciljevi = ciljeviIzReda(profil, new Date().getFullYear());
+  if (!greskaProfila && !ciljevi) redirect('/dobrodosli');
+  const ime = ciljevi?.profil.ime.trim().split(/\s+/)[0] ?? '';
 
   const danas = danasU();
   const od = addDays(danas, -34);
-  const [{ data: redovi }, { data: treninzi }] = await Promise.all([
+  const [{ data: redovi, error: greskaAktivnosti }, { data: treninzi, error: greskaTreninga }] = await Promise.all([
     supabase
       .from('aktivnost')
       .select(
@@ -265,21 +249,8 @@ export default async function Danas() {
   const sirovi = (redovi ?? []).find((r) => r.datum === dan?.datum) ?? (redovi ?? [])[(redovi ?? []).length - 1];
   const ocjena = spremnost(dani, dan?.datum ?? danas);
 
-  let bmr = 0;
-  let tdee = 0;
-  if (profil?.sex && profil.height_cm && profil.weight_kg) {
-    const body: BodyProfile = {
-      sex: profil.sex as 'male' | 'female',
-      age: profil.birth_year ? new Date().getUTCFullYear() - profil.birth_year : 30,
-      heightCm: Number(profil.height_cm),
-      weightKg: Number(profil.weight_kg),
-      activity: (profil.activity ?? 'moderate') as BodyProfile['activity'],
-    };
-    const t = targets({ ...body, goal: profil.regime === 'gain_muscle' ? 'gain' : profil.regime === 'cut' ? 'reduce_fat' : 'maintain' });
-    bmr = t.bmr;
-    tdee = t.tdee;
-  }
-
+  const bmr = ciljevi?.bmr ?? 0;
+  const tdee = ciljevi?.tdee ?? 0;
   const ciljKcal = ciljAktivnihKcal(bmr, tdee);
   const san = dan?.san_min ?? null;
   const duboki = dan?.san_duboki_min ?? 0;
@@ -326,12 +297,14 @@ export default async function Danas() {
       <Nav />
 
       <header className="mt-8 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <h1 className="naslov">{mojProfil.ime.trim() ? `Bok, ${mojProfil.ime.trim().split(/\s+/)[0]}` : 'Danas'}</h1>
+        <h1 className="naslov">{ime ? `Bok, ${ime}` : 'Danas'}</h1>
         <p className="text-sm text-muted">{datumDan.format(new Date(`${danas}T12:00:00`))}</p>
       </header>
 
+      <GreskaPodataka greske={[greskaProfila, greskaAktivnosti, greskaTreninga]} />
+
       {ciljevi ? (
-        <DanasPlan ciljevi={ciljevi} danas={danas} />
+        <DanasPlan ciljevi={{ trening: ciljevi.trening, odmor: ciljevi.odmor }} danas={danas} />
       ) : (
         <p role="alert" className="sekcija text-sm">
           Profil se trenutno ne može učitati, pa ciljeve ne prikazujem. Osvježi stranicu za minutu.

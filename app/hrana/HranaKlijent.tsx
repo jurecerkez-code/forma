@@ -137,11 +137,12 @@ export function HranaKlijent() {
       setPoruka('Jučer nema zapisa.');
       return;
     }
-    const sljedece = { ...sve, [datum]: iz };
+    // Dodaje na ono sto je vec upisano danas, nikad ne brise.
+    const sljedece = { ...sve, [datum]: [...obroci, ...iz] };
     setSve(sljedece);
     pisi('hrana', sljedece);
-    posalji('hrana', datum, iz);
-    setPoruka('Kopirano s jučerašnjeg dana.');
+    posalji('hrana', datum, sljedece[datum]);
+    setPoruka(`Dodano ${iz.length} ${iz.length === 1 ? 'obrok' : 'obroka'} s prethodnog dana.`);
   }
 
   const red = (label: string, gotovo: number, ciljano: number, jedinica = 'g') => {
@@ -327,7 +328,7 @@ export function HranaKlijent() {
             {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
           </button>
           <button type="button" onClick={kopirajJucer} className="veza text-sm text-muted">
-            Kopiraj jučerašnji dan
+            Dodaj obroke s prethodnog dana
           </button>
         </div>
 

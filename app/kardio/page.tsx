@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/lib/Nav';
+import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { addDays, danasU } from '@/src/domain/dates';
 import { aktivneZoneMinute, formatTrajanje, udjeli, ukupnoSekundi } from '@/src/domain/kardio';
@@ -41,7 +42,7 @@ export default async function Kardio() {
 
   const supabase = await supabaseServer();
   const od = addDays(danasU(), -60);
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('uredaji_treninzi')
     .select('id, datum, pocetak, tip, naziv, trajanje_s, kcal, dist_m, puls_prosj, zona_lako_s, zona_umereno_s, zona_jako_s, zona_vrh_s, izvor')
     .gte('datum', od)
@@ -119,6 +120,7 @@ export default async function Kardio() {
   return (
     <main className="stranica">
       <Nav />
+      <GreskaPodataka greske={[error]} />
 
       <header className="mt-10">
         <h1 className="naslov">Kardio</h1>

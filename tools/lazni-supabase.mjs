@@ -50,16 +50,41 @@ function postavi({ profil = 'pun', fitbit = true } = {}) {
     },
     fitbit,
     dani: {},
+    promjene: [],
   };
 }
 postavi();
+
+// Ono sto gurni_dan spremi, u obliku koji vraca forma.promjene.
+function uSadrzaj(vrsta, p) {
+  if (vrsta === 'hrana') return Array.isArray(p) ? p : [];
+  if (vrsta === 'checkin') {
+    const prazno = !p || (!p.kg && !p.struk && !p.ruka && !p.noga && !(p.foto ?? []).length);
+    return prazno ? null : p;
+  }
+  const izlaz = {};
+  for (const [dan, vjezbe] of Object.entries(p ?? {})) {
+    for (const [ime, setovi] of Object.entries(vjezbe ?? {})) {
+      const gotovi = (setovi ?? []).map((s, i) => ({ set_no: i + 1, kg: s.kg, reps: s.reps, gotov: s.gotov })).filter((s) => s.gotov);
+      if (gotovi.length) ((izlaz[dan] ??= {})[ime] = gotovi);
+    }
+  }
+  return izlaz;
+}
 
 function rpc(ime, tijelo) {
   if (ime === 'veza_stanje') return stanje.fitbit ? { povezano: true, zadnji_sync: new Date().toISOString(), zadnja_greska: null, osvjezi_istjece: null } : null;
   if (ime === 'api_kljucevi_lista') return [];
   if (ime === 'gurni_dan') {
+    const ts = new Date().toISOString();
     stanje.dani[`${tijelo.p_vrsta}:${tijelo.p_datum}`] = tijelo.p_podaci;
-    return new Date().toISOString();
+    stanje.promjene = stanje.promjene.filter((d) => !(d.vrsta === tijelo.p_vrsta && d.datum === tijelo.p_datum));
+    stanje.promjene.push({ vrsta: tijelo.p_vrsta, datum: tijelo.p_datum, ts, sadrzaj: uSadrzaj(tijelo.p_vrsta, tijelo.p_podaci) });
+    return ts;
+  }
+  if (ime === 'promjene') {
+    const od = tijelo.p_ts ?? '';
+    return stanje.promjene.filter((d) => d.ts > od).sort((a, b) => (a.ts < b.ts ? -1 : 1)).slice(0, tijelo.p_limit ?? 200);
   }
   return null;
 }

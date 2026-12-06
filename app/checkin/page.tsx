@@ -5,6 +5,7 @@ import { Nav } from '@/lib/Nav';
 import { citaj, danas, pisi, smanjiSliku, type Checkin, type Checkini } from '@/lib/store';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { useSlike } from '@/lib/slike';
+import { obrisiSlike } from '@/lib/actions';
 import { prikaziDatum } from '@/src/domain/dates';
 
 const POLJA: { kljuc: 'kg' | 'struk' | 'ruka' | 'noga'; label: string; jedinica: string }[] = [
@@ -59,6 +60,7 @@ export default function CheckinStranica() {
   const [polja, setPolja] = useState<Record<string, string>>({});
   const [foto, setFoto] = useState<string[]>([]);
   const [poruka, setPoruka] = useState<string | null>(null);
+  const [brisanje, setBrisanje] = useState(false);
   const izvor = useSlike(foto);
 
   const ucitaj = useCallback(() => {
@@ -72,6 +74,7 @@ export default function CheckinStranica() {
   useEffect(() => {
     ucitaj();
     setPoruka(null);
+    setBrisanje(false);
   }, [ucitaj]);
 
   useSinkronizacija(ucitaj);
@@ -105,6 +108,22 @@ export default function CheckinStranica() {
     zapisi({});
     setPoruka(navigator.onLine ? 'Check-in je spremljen.' : 'Check-in je spremljen na uređaju i ide na račun kad bude mreže.');
   }
+
+  function obrisi() {
+    const svi = citaj<Checkini>('checkin');
+    const naRacunu = (svi[datum]?.foto ?? []).filter((f) => f && !f.startsWith('data:'));
+    if (naRacunu.length) void obrisiSlike(naRacunu).catch(() => {});
+    delete svi[datum];
+    pisi('checkin', svi);
+    setCheckini(svi);
+    setPolja({ kg: '', struk: '', ruka: '', noga: '' });
+    setFoto([]);
+    posalji('checkin', datum);
+    setBrisanje(false);
+    setPoruka(`Check-in za ${prikaziDatum(datum)} je obrisan.`);
+  }
+
+  const postoji = !!checkini[datum];
 
   const povijest = Object.entries(checkini)
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
@@ -168,9 +187,29 @@ export default function CheckinStranica() {
         </fieldset>
 
         <div>
-          <button type="submit" className="gumb-glavni w-full sm:w-auto">
-            Spremi check-in
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="gumb-glavni w-full sm:w-auto">
+              Spremi check-in
+            </button>
+            {postoji && !brisanje ? (
+              <button type="button" onClick={() => setBrisanje(true)} className="gumb-sporedni">
+                Obriši ovaj dan
+              </button>
+            ) : null}
+          </div>
+          {brisanje ? (
+            <div role="alert" className="mt-3 rounded-sm border border-edge p-3 text-sm">
+              <p>Obrisati check-in za {prikaziDatum(datum)} zajedno sa slikama s ovog dana?</p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <button type="button" onClick={obrisi} className="gumb-glavni">
+                  Obriši
+                </button>
+                <button type="button" onClick={() => setBrisanje(false)} className="gumb-sporedni">
+                  Odustani
+                </button>
+              </div>
+            </div>
+          ) : null}
           <p role="status" className="mt-3 text-sm text-muted">
             {poruka ?? ''}
           </p>

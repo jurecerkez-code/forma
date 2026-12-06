@@ -31,6 +31,71 @@ begin
 end $$;
 commit;
 
+-- Promjene: sadrzaj dana, obroci s nutrijentima, brisanje stize kao promjena.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', true);
+select forma.gurni_dan('hrana', '2026-12-07', '[{"ime":"Jaje","kcal":"143","p":"12,6","u":0.7,"m":9.5,"g":60,"n":{"vitamin_d_ug":1.2},"izvor":"ciqual:22000"}]');
+do $$
+declare
+  p jsonb := forma.promjene(null, null, null, 200);
+  zadnji jsonb;
+begin
+  if jsonb_array_length(p) <> 4 then raise exception 'promjene: ocekivana 4 dana, dobio %', jsonb_array_length(p); end if;
+  if (select (e->'sadrzaj'->0->>'p')::numeric from jsonb_array_elements(p) e where e->>'vrsta' = 'hrana' and e->>'datum' = '2026-12-07') <> 12.6 then
+    raise exception 'promjene: zarez u proteinima nije prosao';
+  end if;
+  if (select e->'sadrzaj'->0->'n'->>'vitamin_d_ug' from jsonb_array_elements(p) e where e->>'datum' = '2026-12-07') <> '1.2' then
+    raise exception 'promjene: nutrijenti obroka nisu spremljeni';
+  end if;
+  if (select jsonb_array_length(e->'sadrzaj'->'ppl:push'->'Bench Press') from jsonb_array_elements(p) e where e->>'vrsta' = 'log') <> 2 then
+    raise exception 'promjene: serije treninga nisu u sadrzaju';
+  end if;
+  zadnji := p->(jsonb_array_length(p) - 1);
+  perform set_config('forma.kursor', zadnji->>'ts', true);
+  perform set_config('forma.kursor_vrsta', zadnji->>'vrsta', true);
+  perform set_config('forma.kursor_datum', zadnji->>'datum', true);
+end $$;
+commit;
+
+-- Brisanje dana u novoj transakciji, pa promjene od kursora vide samo to.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', true);
+select forma.gurni_dan('hrana', '2026-12-07', '[]');
+select forma.gurni_dan('checkin', '2026-12-06', '{}');
+do $$
+declare
+  p jsonb := forma.promjene(now() - interval '1 microsecond', null, null, 200);
+begin
+  if (select count(*) from forma.checkins) <> 0 then raise exception 'prazan check-in nije obrisan'; end if;
+  if (select count(*) from forma.meals where date = '2026-12-07') <> 0 then raise exception 'prazna hrana nije obrisala obroke'; end if;
+  if jsonb_array_length(p) <> 2 then raise exception 'brisanje: ocekivana 2 dana u promjenama, dobio %', jsonb_array_length(p); end if;
+  if (select e->'sadrzaj' from jsonb_array_elements(p) e where e->>'vrsta' = 'hrana') <> '[]'::jsonb then raise exception 'obrisana hrana nije prazna lista'; end if;
+  if (select e->'sadrzaj' from jsonb_array_elements(p) e where e->>'vrsta' = 'checkin') <> 'null'::jsonb then raise exception 'obrisani check-in nije null'; end if;
+end $$;
+commit;
+
+-- Vlastiti program ide na racun, a prevelik ne prolazi.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', true);
+update forma.profiles set vlastiti = '{"days":[{"key":"d1","name":"Dan 1","focus":"","exercises":[]}]}', vlastiti_updated_at = now() where id = auth.uid();
+do $$
+begin
+  begin
+    update forma.profiles set vlastiti = jsonb_build_object('x', repeat('a', 40000)) where id = auth.uid();
+    raise exception 'prevelik vlastiti program je prosao';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into forma.proizvodi (barkod, naziv, nutrijenti) values ('3850000000000', 'Podmetnuto', '{}');
+    raise exception 'prijavljeni korisnik smije pisati u kes proizvoda';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+commit;
+
 -- Bruno ne vidi nista od Ane, ni preko slika.
 begin;
 set local role authenticated;
@@ -43,6 +108,8 @@ begin
   if (select count(*) from forma.sets) <> 0 then raise exception 'Bruno vidi tudje serije'; end if;
   if (select count(*) from forma.meals) <> 0 then raise exception 'Bruno vidi tudje obroke'; end if;
   if (select count(*) from storage.objects) <> 0 then raise exception 'Bruno vidi tudje slike'; end if;
+  if jsonb_array_length(forma.promjene(null, null, null, 200)) <> 0 then raise exception 'Bruno vidi tudje promjene'; end if;
+  if (select count(*) from forma.dani) <> 0 then raise exception 'Bruno vidi tudje dane'; end if;
 end $$;
 commit;
 

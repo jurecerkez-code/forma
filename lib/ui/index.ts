@@ -5,6 +5,7 @@ export { Kartica } from './Kartica';
 export { Brojka } from './Brojka';
 export { Traka, Dijelovi } from './Traka';
 export { Prsten } from './Prsten';
+export { Krivulja } from './Krivulja';
 export { Popis, Red, IkonaPolje, Podaci, Podatak } from './Popis';
 export { Zaglavlje } from './Zaglavlje';
 export { Segment } from './Segment';

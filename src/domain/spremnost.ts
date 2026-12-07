@@ -90,6 +90,12 @@ export function omjerTereta(dani: DanOporavka[], datum: string): number | null {
   return dugi > 0 ? kratki / dugi : null;
 }
 
+/** Ocjena sna od 0 do 100: duljina prema cilju, efikasnost i udio dubokog i REM sna. */
+export function ocjenaSna(d: DanOporavka): number | null {
+  const san = dioSna(d);
+  return san ? Math.round(100 * san.vrijednost) : null;
+}
+
 export function spremnost(dani: DanOporavka[], datum: string): Spremnost {
   const dan = dani.find((d) => d.datum === datum) ?? { datum };
   const dijelovi: DioSpremnosti[] = [];

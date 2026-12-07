@@ -422,7 +422,7 @@ forma/
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
 ├─ app/                 ekrani i rute
 ├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
-│  └─ ui/              komponente izgleda: Gumb, Kartica, Popis, Brojka, Traka, Prsten, Segment
+│  └─ ui/              komponente izgleda: Gumb, Kartica, Popis, Brojka, Traka, Prsten, Krivulja, Segment
 ├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
 ├─ data/exercises.json  37 vježbi s opisom

@@ -43,7 +43,7 @@ Izvor: Nutlope/hallmark (MIT) i miqdadbadjuber/anti-slop. Puna pravila su instal
 Izgled je na jednom mjestu. Novi ekran se slaže od ovoga, a ne od jednokratnih klasa.
 
 - `app/globals.css`: tokeni (svijetlo i tamno) i klase `.kartica`, `.panel`, `.popis`, `.red`, `.gumb-glavni`, `.gumb-sporedni`, `.gumb-opasni`, `.veza`, `.polje`, `.oznaka`, `.cip`, `.segment`, `.traka`, `.broj`, `.naslov`.
-- `lib/ui`: React komponente nad tim klasama. `Gumb` i `GumbVeza` (varijante glavni, sporedni, opasni, tekst), `Kartica` (naslov u boji kategorije s ikonom), `Popis` i `Red`, `Podaci` i `Podatak`, `Brojka`, `Traka` i `Dijelovi`, `Prsten`, `Segment`, `Zaglavlje`, `IkonaPolje`, `BOJA` i `BOJA_ZONE`.
+- `lib/ui`: React komponente nad tim klasama. `Gumb` i `GumbVeza` (varijante glavni, sporedni, opasni, tekst), `Kartica` (naslov u boji kategorije s ikonom), `Popis` i `Red`, `Podaci` i `Podatak`, `Brojka`, `Traka` i `Dijelovi`, `Prsten`, `Krivulja` (zadnjih 7 dana uz brojku), `Segment`, `Zaglavlje`, `IkonaPolje`, `BOJA` i `BOJA_ZONE`.
 - Ikone samo iz `lucide-react`. Varijante gumba kroz `class-variance-authority`, spajanje klasa kroz `cn` (clsx i tailwind-merge).
 - Brojke u podacima idu kroz `.broj` (SF Pro Rounded na Appleovim uređajima).
 

@@ -72,7 +72,20 @@ export function Podaci({ children, className }: { children: ReactNode; className
   return <dl className={cn('grid grid-cols-2 gap-x-6 gap-y-3', className)}>{children}</dl>;
 }
 
-export function Podatak({ naziv, vrijednost, napomena, tocka }: { naziv: ReactNode; vrijednost: ReactNode; napomena?: ReactNode; tocka?: string }) {
+export function Podatak({
+  naziv,
+  vrijednost,
+  napomena,
+  tocka,
+  ispod,
+}: {
+  naziv: ReactNode;
+  vrijednost: ReactNode;
+  napomena?: ReactNode;
+  tocka?: string;
+  /** Npr. mala krivulja zadnjih dana, ispod brojke. */
+  ispod?: ReactNode;
+}) {
   return (
     <div className="min-w-0">
       <dt className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
@@ -82,6 +95,7 @@ export function Podatak({ naziv, vrijednost, napomena, tocka }: { naziv: ReactNo
       <dd className="mt-0.5">
         <span className="broj text-[1.1875rem]">{vrijednost}</span>
         {napomena ? <span className="ml-1.5 text-[0.8125rem] text-muted">{napomena}</span> : null}
+        {ispod ? <div className="mt-1.5">{ispod}</div> : null}
       </dd>
     </div>
   );

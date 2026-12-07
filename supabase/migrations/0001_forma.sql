@@ -1,5 +1,8 @@
 -- Forma: jedna baza, jedan vlasnik po redu, dijeljenje samo uz odobrenje.
--- Idempotentno. Pokreni u Supabase SQL editoru ili kroz Management API.
+--
+-- POVIJESNA MIGRACIJA. Ne pokreci je rucno na postojecoj bazi: vratila bi
+-- tablicu connections i pravila dijeljenja koja je 0013 uklonila. Migracije
+-- idu samo redom, kroz `supabase db push`, i svaka se pusta jednom.
 
 create schema if not exists forma;
 

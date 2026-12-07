@@ -71,7 +71,7 @@ Postupak povezivanja:
 
 Prva greška: `403 access_denied` na Googleu. Uzrok nije kod nego Testing: račun nije bio na listi test korisnika. Dodan, veza prošla.
 
-Cijena Testing statusa: refresh token istječe nakon 7 dana. Zato u nalogu postoji `Povuci sad`, a kad token istekne aplikacija traži ponovno povezivanje. Trajno rješenje je Google verifikacija s CASA auditom, što za tri osobe nema smisla.
+Cijena Testing statusa: refresh token istječe nakon 7 dana. Zato u Profilu postoji `Povuci sad`, a kad token istekne Profil pokaže gumb `Poveži ponovno` (Google tada vraća `invalid_grant`). Trajno rješenje je Google verifikacija s CASA auditom, što za tri osobe nema smisla.
 
 ---
 
@@ -114,10 +114,10 @@ Prva verzija je imala odvojeno Spremnost, Profil i Ključ, uz Ljude i Nalog. Tri
 
 Sada:
 
-- `/` Danas: spremnost, san, kardio zone, zadnji trening, koraci i kalorije. Ako Fitbit nije povezan, nema dashboarda nego jedna rečenica i gumb na nalog. Nema praznih prstena.
+- `/` Danas: spremnost, san, kardio zone, zadnji trening, koraci i kalorije. Ako Fitbit nije povezan, nema dashboarda nego jedna rečenica i gumb na Profil. Nema praznih prstena.
 - `/kardio` Kardio: treninzi po danu, zone po treningu, tjedni zbroj.
-- `/nalog` Nalog: tijelo i ciljevi, Fitbit, AI ključ, prijenos s uređaja, odjava.
-- `/profil`, `/kljuc`, `/spremnost` samo preusmjeravaju na `/nalog`, odnosno `/`.
+- `/profil` Profil (do prosinca 2026. zvao se Nalog): tijelo i ciljevi, Fitbit, AI ključ, preuzimanje podataka, brisanje računa, odjava.
+- `/kljuc`, `/spremnost` samo preusmjeravaju na `/profil`, odnosno `/`; `/nalog` trajno vodi na `/profil`.
 
 Spremnost se računa lokalno iz sna, HRV-a, pulsa u miru i tereta zadnjih dana. To nije Fitbitova ocjena i tako i piše na ekranu.
 

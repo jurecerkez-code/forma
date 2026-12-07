@@ -4,9 +4,9 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-185%20prolaze-2f5d46" alt="185 testova">
+  <img src="https://img.shields.io/badge/testovi-233%20prolaze-2f5d46" alt="233 testa">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/namirnice-7.748-b4471f" alt="7.748 namirnica">
+  <img src="https://img.shields.io/badge/namirnice-3.096-b4471f" alt="3.096 namirnica">
   <img src="https://img.shields.io/badge/baza-9%20tablica-6f6a5e" alt="9 tablica">
 </p>
 
@@ -74,13 +74,14 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Trening | vježbe, serije, RIR, e1RM, tonnage | `src/domain/training.ts` |
 | Šabloni | PPL, Upper/Lower, Full Body, Bro Split, Arnold, Mentzer Heavy Duty, custom | `src/domain/programs.ts` |
 | Progresija | dvostruka progresija, autoregulacija po RIR-u, mjesečna provjera, deload | `src/domain/progression.ts` |
+| Trening po redu | sljedeći dan programa, prijedlog težine za danas, odmor između setova, zaboravljen trening se zatvara sam | `src/domain/plan.ts`, `app/treniraj/Sesija.tsx` |
 | Metrike | trend težine, readiness iz HRV-a, pulsa i sna, adherencija, nizovi navika | `src/domain/metrics.ts` |
-| Baza namirnica | 7.748 namirnica iz USDA SR Legacy, pretraga sa sinonima i bez kvačica | `lib/namirnice.json`, `lib/trazi.ts` |
-| Barkod | Open Food Facts preko vlastitog routea, 400, 404 i 502 na hrvatskom | `app/api/namirnica/[code]/route.ts` |
-| Prijava | Google preko Supabase Autha, middleware čuva sve osim `/login` i `/auth` | `middleware.ts` |
+| Baza namirnica | 3.096 namirnica iz ANSES CIQUAL 2020 s vitaminima i mineralima, hrvatski nazivi za čestu hranu i domaća jela, pretraga bez kvačica, radi bez mreže | `public/podaci/namirnice.json`, `src/domain/pretraga.ts`, `scripts/namirnice.py` |
+| Barkod | skeniranje kamerom (Android BarcodeDetector, iPhone zxing WebAssembly), Open Food Facts s kešom, proizvod koji fali upisuje se s deklaracije | `lib/Skener.tsx`, `app/api/namirnica/[code]/route.ts`, `src/domain/off.ts` |
+| Prijava | Google preko Supabase Autha, jedan popis zaštićenih stranica u middlewareu | `middleware.ts` |
 | Dobrodošli | tri koraka za novi račun: tijelo, cilj i tjedan, pa odmah tvoji brojevi | `app/dobrodosli` |
 | Sinkronizacija | zapis prvo lokalno, pa red čekanja i push na račun; zarez u brojevima, slike bez mreže i promjena računa riješeni prije slanja | `lib/sync.ts`, `src/domain/paket.ts` |
-| Privatnost | nema dijeljenja; odjava briše uređaj, drugi račun na istom uređaju ne vidi ni ne šalje tuđe | `supabase/migrations/0013_privatno.sql`, `lib/Odjava.tsx` |
+| Privatnost | nema dijeljenja; odjava briše uređaj, drugi račun na istom uređaju ne vidi ni ne šalje tuđe; preuzimanje svih podataka i brisanje računa | `supabase/migrations/0013_privatno.sql`, `0015_brisanje.sql`, `app/api/izvoz`, `lib/ObrisiRacun.tsx` |
 | Check-in | težina, struk, ruka, bedro i tri slike u privatni storage | `app/checkin`, `lib/slike.ts` |
 | Kalendar | mjesec s oznakama za trening, check-in i hranu | `app/kalendar` |
 | Fitbit | Google Health u četiri koraka: koraci i kalorije, san po fazama, HRV i puls, zone i treninzi | `lib/health.ts`, `lib/health-sync.ts` |
@@ -88,7 +89,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-185 testova u 19 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost, a pet scenarija u `features/` prolazi cijeli put kroz pravi build.
+233 testa u 22 fajla. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a jedanaest scenarija u `features/` prolazi cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -96,10 +97,10 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
   <img src="docs/images/kardio.png" alt="Kardio: zadnjih sedam dana, aktivne zone minute, kalorije i treninzi po danu" width="860">
 </div>
 
-### Nalog
+### Profil
 
 <div align="center">
-  <img src="docs/images/nalog.png" alt="Nalog: tijelo i ciljevi, Fitbit veza, AI ključ" width="860">
+  <img src="docs/images/profil.png" alt="Profil: tijelo i ciljevi, Fitbit veza, AI ključ" width="860">
 </div>
 
 Slike nisu crtane rukom: `node tools/screens.mjs` ih snimi s produkcije u 1440 px, s pravim podacima. E-mail je maskiran prije snimke.
@@ -296,19 +297,19 @@ Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon kl
 
 - `/` Danas: hrana prema cilju dana, trening i check-in, a s Fitbitom i spremnost, san, kardio zone i koraci.
 - `/dobrodosli` Dobrodošli: novi račun u tri koraka, tijelo, cilj i tjedan, pa brojevi. Danas vodi ovamo dok profil nije potpun.
-- `/treniraj` Trening: dan iz programa, vježbe sa slikama izvođenja, unos kg i ponavljanja po seriji, obujam se zbraja.
+- `/treniraj` Trening: sljedeći dan programa, vježbe sa slikama izvođenja, prijedlog težine za danas, unos kg i ponavljanja po seriji, odmor između setova, obujam se zbraja.
 - `/treniraj/vlastiti` Vlastiti program: slažeš dane i vježbe sam.
 - `/kalendar` Kalendar: mjesec s oznakama za trening, check-in i hranu, detalj po danu.
 - `/checkin` Check-in: težina, struk, ruka, bedro i tri slike (sprijeda, sa strane, straga).
-- `/hrana` Hrana: pretraga 7.748 namirnica, barkod, obroci i zbroj prema cilju iz motora.
+- `/hrana` Hrana: skener barkoda, pretraga 3.096 namirnica, nedavno, promjena količine, zbroj prema cilju i vitamini i minerali dana.
 - `/kardio` Kardio: treninzi po danu i vrijeme po zonama.
 - `/izvjestaj` Izvještaj: tjedan ili mjesec, s ispisom u PDF.
-- `/nalog` Nalog: tijelo i ciljevi, Fitbit veza, AI ključ, prijenos lokalnog zapisa na račun, odjava.
-- `/profil`, `/kljuc`, `/spremnost` ne postoje kao zasebni ekrani, preusmjeravaju na `/nalog` odnosno `/`.
-- `/ljudi` i `/u/[id]` više ne postoje i trajno vode na `/nalog`.
+- `/profil` Profil: tijelo i ciljevi, Fitbit veza, AI ključ, preuzimanje podataka, brisanje računa, odjava.
+- `/kljuc`, `/spremnost` ne postoje kao zasebni ekrani, preusmjeravaju na `/profil` odnosno `/`.
+- `/nalog`, `/ljudi` i `/u/[id]` trajno vode na `/profil`.
 - `/login` Google prijava.
 
-Zapis se drži na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlasnik`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`, `forma:vrijeme`. Odjava ih sve briše.
+Zapis se drži na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlasnik`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`, `forma:vrijeme`, `forma:kursor`, `forma:proizvodi`. Odjava ih sve briše.
 
 `npm run dev` diže ekran na `localhost:3000`. `npm run build` mora proći prije svakog commita, isto kao testovi.
 
@@ -319,7 +320,7 @@ npx playwright install chromium
 npm run bdd
 ```
 
-Izvor istine za bazu su SQL migracije u `supabase/migrations/`. `src/db/schema.ts` (Drizzle) pokriva samo `profiles` i nije u upotrebi u aplikaciji. Migracije se lokalno provjere ovako:
+Izvor istine za bazu su SQL migracije u `supabase/migrations/`; idu gore samo kroz `supabase db push`, redom i jednom. Lokalno se provjere ovako:
 
 ```bash
 psql -f supabase/test/0000_supabase_okvir.sql
@@ -340,7 +341,7 @@ npm run hero
 
 ## AI pristup
 
-Tvoj AI čita Formu kroz ključ koji sam stvoriš u nalogu, sekcija AI pristup. Ključ se prikazuje jednom, u bazi stoji samo SHA-256 hash i prefiks. Sve rute su samo za čitanje.
+Tvoj AI čita Formu kroz ključ koji sam stvoriš u Profilu, sekcija AI pristup. Ključ se prikazuje jednom, u bazi stoji samo SHA-256 hash i prefiks. Sve rute su samo za čitanje.
 
 MCP, za Claude i alate koji podržavaju konektore:
 
@@ -370,7 +371,7 @@ Brojevi u sažetku izlaze iz motora (`src/domain`), ništa se ne upisuje rukom.
 
 ## Google Health (Fitbit)
 
-Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a (`health.googleapis.com/v4`). Veza se pravi na `/nalog` gumbom `Poveži Google Health`: pristanak na Googleu, povratak na `/api/zdravlje/povratak`, tokeni u `forma.veze`, pa povlačenje zadnjih 30 dana.
+Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a (`health.googleapis.com/v4`). Veza se pravi na `/profil` gumbom `Poveži Google Health`: pristanak na Googleu, povratak na `/api/zdravlje/povratak`, tokeni u `forma.veze`, pa povlačenje zadnjih 30 dana.
 
 Što se povlači i gdje pada:
 
@@ -395,7 +396,9 @@ Tokeni stoje u bazi pod RLS-om, čita ih samo vlasnik reda i server. Refresh tok
 | `HEALTH_STATE_SECRET` | bilo koji dugi niz, potpisuje `state` |
 | `HEALTH_REDIRECT_URI` | `https://forma-five-beryl.vercel.app/api/zdravlje/povratak` |
 
-U Google Cloudu projekt mora imati uključen Google Health API, tri `googlehealth` scopea na Data Access i tvoj račun kao test korisnika dok app nije objavljen.
+U Google Cloudu projekt mora imati uključen Google Health API, tri `googlehealth` scopea na Data Access i tvoj račun kao test korisnika dok app nije objavljen. Dok je OAuth aplikacija u statusu Testing, Google briše vezu nakon 7 dana; Profil tada pokaže gumb Poveži ponovno. Objava aplikacije (Publishing status: In production) to pravilo makne, uz Googleovo upozorenje o neprovjerenoj aplikaciji i granicu od 100 korisnika.
+
+Za keš proizvoda s barkodom i brisanje računa prije migracije 0015 server treba `SUPABASE_SERVICE_ROLE_KEY`. Bez njega skener radi, samo bez zajedničkog keša.
 
 ---
 
@@ -411,15 +414,20 @@ forma/
 │  ├─ training.ts       vježbe, serije, e1RM
 │  ├─ programs.ts       šest šablona plus custom
 │  ├─ progression.ts    dvostruka progresija, RIR, deload
+│  ├─ plan.ts           sljedeći dan, prijedlog težine, odmor, samozatvaranje
+│  ├─ pretraga.ts       pretraga namirnica i porcije
+│  ├─ off.ts            Open Food Facts u nutrijente, kontrola barkoda
+│  ├─ obrok.ts          obrok s gramima i nutrijentima, nedavno, mikro dana
 │  ├─ metrics.ts        težina, readiness, adherencija
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
-├─ src/db/schema.ts     Drizzle shema, samo profiles, nije u upotrebi
 ├─ app/                 ekrani i rute
 ├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
 ├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
 ├─ data/exercises.json  37 vježbi s opisom
-├─ test/                185 testova
+├─ public/podaci/       baza namirnica (CIQUAL), servisni radnik je čuva za rad bez mreže
+├─ scripts/namirnice.py gradi bazu namirnica iz CIQUAL tablice
+├─ test/                233 testa
 ├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
 │  ├─ design-rules.md   pravila koja se provjeravaju prije svakog UI PR-a
@@ -427,7 +435,8 @@ forma/
 │  └─ images/           hero i figure
 ├─ tools/
 │  ├─ make-hero.mjs     generira hero iz HTML-a
-│  ├─ lazni-supabase.mjs  lažni Supabase za scenarije
+│  ├─ lazni-supabase.mjs  lažni Supabase i Open Food Facts za scenarije
+│  ├─ kopiraj-zxing.mjs  čitač barkoda za iPhone u public/zxing prije builda
 │  └─ sloplint.mjs      gate za dizajn, MIT
 └─ PLAN.md              plan i obrazloženja
 ```
@@ -453,7 +462,7 @@ npm run design:check
 - [x] Šest šablona treninga i vlastiti raspored
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
 - [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
-- [ ] Baza namirnica iz USDA: 104 sastojka su u kodu, tablica u Postgresu još ne
+- [x] Baza namirnica s mikronutrijentima i skener barkoda kamerom
 - [x] Supabase projekt, RLS, RPC po danu
 - [x] Prijava, sinkronizacija zapisa, slike u storage
 - [x] Privatnost: bez dijeljenja, odjava briše uređaj
@@ -462,6 +471,8 @@ npm run design:check
 - [x] Tjedni i mjesečni izvještaj, ispis u PDF iz preglednika
 - [x] Dobrodošli za novi račun u tri koraka
 - [x] Puni offline rad: ljuska, sat i zapis rade bez mreže, red čekanja se prazni sam
+- [x] Preuzimanje svih podataka i brisanje računa
+- [ ] Novi izgled aplikacije, kad tehnički dio bude stabilan
 
 Otvoreno, da se ne zaboravi: Google provider i Exposed schemas se postavljaju ručno po projektu, u dashboardu. Kad se doda novi Supabase projekt, četiri polja iz tablice gore su obavezna, inače prijava i REST ne rade.
 

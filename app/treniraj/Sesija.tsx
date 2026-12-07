@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExerciseMedia } from '@/lib/exercises';
 import { Nav } from '@/lib/Nav';
-import { obujam, type Log as StoreLog } from '@/lib/store';
+import { citaj as citajSpremljeno, danas, obujam, pisi, type Log as StoreLog } from '@/lib/store';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { rekord, sazetak, zadnji } from '@/lib/povijest';
 import { vlastitiProgram } from '@/lib/vlastiti';
@@ -31,7 +31,6 @@ export type Program = { id: string; name: string; summary: string; daysPerWeek: 
 type SetLog = { kg: string; reps: string; gotov: boolean };
 type Log = Record<string, Record<string, Record<string, SetLog[]>>>;
 
-const KLJUC = 'forma:log';
 const VRIJEME = 'forma:vrijeme';
 
 type Vrijeme = VrijemeTreninga;
@@ -81,11 +80,6 @@ function trajanje(od: string, do_: string | null) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function danas() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 const velikoSlovo = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const brojTekst = (n: number) => String(n).replace('.', ',');
@@ -106,13 +100,7 @@ function izabranDanas(programId: string, datum: string): string | null {
 
 const mmss = (sek: number) => `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
 
-function citaj(): Log {
-  try {
-    return JSON.parse(localStorage.getItem(KLJUC) ?? '{}') as Log;
-  } catch {
-    return {};
-  }
-}
+const citaj = () => citajSpremljeno<Log>('log');
 
 export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const [custom, setCustom] = useState<Program | null>(null);
@@ -299,7 +287,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
 
   function spremi(novi: Log) {
     setLog(novi);
-    localStorage.setItem(KLJUC, JSON.stringify(novi));
+    pisi('log', novi);
     if (kasnije.current) clearTimeout(kasnije.current);
     kasnije.current = setTimeout(() => posalji('log', datum, novi[datum] ?? {}), 900);
   }

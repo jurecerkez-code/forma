@@ -4,11 +4,11 @@ Jedna aplikacija, jedna baza, jedan zapis po danu. Nema microservisa, nema reda 
 
 ## Tijek podatka
 
-1. Uređaj piše u `localStorage` (ključevi `forma:log`, `forma:checkin`, `forma:hrana`, `forma:profil`). Aplikacija radi bez mreže.
+1. Uređaj piše u `localStorage` (ključevi `forma:log`, `forma:checkin`, `forma:hrana`, `forma:profil`). Aplikacija radi bez mreže, i pretraga namirnica, jer je baza statična datoteka koju čuva servisni radnik.
 2. Svaki zapis dobije vrijeme promjene u `forma:izmjena` i ide u red (`forma:red`).
 3. `lib/sync.ts` čisti dan kroz `src/domain/paket.ts` (zarez u točku, bez lokalnih slika) i šalje ga jednim pozivom `forma.gurni_dan(vrsta, datum, podaci)`. Slike snimljene bez mreže prvo idu u storage, pa tek onda dan.
 4. Dan izlazi iz reda tek kad baza potvrdi upis. Ako baza odbije zapis, ostaje u redu s porukom, a traka gore piše da nije spremljen.
-5. `povuciSve()` vrati checkine, treninge sa serijama, obroke, profil i id računa. Noviji zapis pobjeđuje.
+5. `povuciPromjene(kursor)` vrati samo dane promijenjene od zadnjeg puta, po stranicama od 200, iz `forma.promjene` (migracija 0014). Okidači na `meals`, `sessions` i `checkins` bilježe svaku promjenu i brisanje u `forma.dani`, pa se i obrisan dan prenese na druge uređaje. Kursor se vraća 2 minute unatrag da ništa ne promakne. Noviji zapis pobjeđuje, a dan koji čeka u redu se ne gazi.
 6. Uređaj pamti čiji je zapis (`forma:vlasnik`). Ako se prijavi drugi račun, lokalni zapis prethodnog se briše prije spajanja, pa ne može otići na tuđi račun.
 7. Odjava pokuša isprazniti red, pa briše sve `forma:*` ključeve i stranice servisnog radnika. Server uz to šalje `Clear-Site-Data`.
 
@@ -22,10 +22,13 @@ auth.users
   └── forma.checkins     1:n   user_id, jedinstveno (user_id, date)
   └── forma.sessions     1:n   user_id, jedinstveno (user_id, date, day_key)
         └── forma.sets   1:n   session_id, jedinstveno (session_id, exercise, set_no)
-  └── forma.meals        1:n   user_id, datum nije jedinstven jer dan ima više obroka
+  └── forma.meals        1:n   user_id, datum nije jedinstven jer dan ima više obroka; grama, nutrijenti, izvor
+  └── forma.dani         1:n   (user_id, vrsta, datum), vrijeme zadnje promjene dana
+  └── forma.moji_proizvodi 1:n proizvodi s barkodom upisani s deklaracije, vidi ih samo vlasnik
+forma.proizvodi                keš Open Food Factsa po barkodu, čitaju svi prijavljeni, piše samo server
 ```
 
-Brisanje korisnika briše sve njegovo (`on delete cascade`). Brisanje treninga briše njegove serije.
+Brisanje korisnika briše sve njegovo (`on delete cascade`). Brisanje treninga briše njegove serije. Korisnik sam briše račun kroz `forma.obrisi_racun()` (migracija 0015); aplikacija prije toga obriše slike iz storagea i opozove Google token.
 
 ## Privatnost
 
@@ -47,12 +50,14 @@ CI svaki push pusti sve migracije redom na prazan Postgres 16 (`supabase/test/00
 
 - Tablica `connections` i funkcije dijeljenja ne postoje.
 - Ana upiše check-in s "61,5", trening s "42,5" i obrok. Baza spremi 61.5, obujam 740 kg, program iz ključa dana, i odbaci sliku poslanu kao data: URL.
-- Bruno vidi 0 Aninih checkina, treninga, serija, obroka i slika, i samo svoj profil.
-- `anon` ne može čitati tablice.
+- Bruno vidi 0 Aninih checkina, treninga, serija, obroka, slika, dana i promjena, i samo svoj profil.
+- Obrisan dan stigne kroz `forma.promjene`, vlastiti program veći od 32 kB se odbije, `forma.proizvodi` nije moguće pisati s klijenta.
+- Ana obriše račun: nestane sve njeno, Brunovo ostane; bez prijave brisanje ne prolazi.
+- `anon` ne može čitati tablice ni brisati račune.
 
 Ista provjera na shemi prije `0013` pada na prvom koraku, a ručno je potvrđeno da je tamo Bruno mogao sam odobriti vezu i vidjeti Anin profil.
 
-Uz to `npm run bdd` vrti pravi produkcijski build protiv lažnog Supabasea (`tools/lazni-supabase.mjs`): Dobrodošli u tri koraka, obrok s Hrane na Danas i na račun, `/ljudi` vodi na Nalog, odjava briše uređaj, trening radi bez mreže s obje slike vježbe.
+Uz to `npm run bdd` vrti pravi produkcijski build protiv lažnog Supabasea (`tools/lazni-supabase.mjs`): Dobrodošli u tri koraka, obrok s Hrane na Danas i na račun, namirnica s vitaminima, barkod preko Open Food Factsa, proizvod s deklaracije, `/ljudi` vodi na Profil, odjava briše uređaj, preuzimanje podataka i brisanje računa, sljedeći dan i prijedlog težine s odmorom, trening bez mreže s obje slike vježbe, vlastiti program nakon ponovne prijave.
 
 ## Uređaj i aktivnost
 
@@ -78,7 +83,7 @@ Ključ se prikazuje jednom, u bazi je samo hash. `forma.api_podaci(kljuc)` je je
 
 ## Ekrani i preusmjeravanja
 
-`/` Danas, `/dobrodosli`, `/treniraj`, `/hrana`, `/checkin`, `/kardio`, `/kalendar`, `/izvjestaj`, `/nalog`.
-`/profil`, `/kljuc` i `/spremnost` vode na `/nalog` odnosno `/`. `/ljudi` i `/u/[id]` trajno vode na `/nalog`.
+`/` Danas, `/dobrodosli`, `/treniraj`, `/hrana`, `/checkin`, `/kardio`, `/kalendar`, `/izvjestaj`, `/profil`.
+`/kljuc` i `/spremnost` vode na `/profil` odnosno `/`. `/nalog`, `/ljudi` i `/u/[id]` trajno vode na `/profil`.
 
 Na telefonu donja traka nosi Danas, Trening, Hranu i Check-in, a ostalo je pod Više. Na širem ekranu sve stoji u jednom redu.

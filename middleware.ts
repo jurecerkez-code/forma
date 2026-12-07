@@ -4,9 +4,11 @@ import { createServerClient } from '@supabase/ssr';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ZASTICENO = ['/', '/profil', '/dobrodosli', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin', '/izvjestaj'];
-// '/' se usporedjuje tocno, inace bi svaka ruta pala pod zasticeno.
-const zasticena = (put: string) => put === '/' || ZASTICENO.some((p) => p !== '/' && put.startsWith(p));
+// Jedini popis zasticenih stranica. Nova stranica koja trazi prijavu ide ovdje;
+// matcher dolje pusta kroz sve stranice, pa se ne mora dopisivati na dva mjesta.
+const ZASTICENO = ['/profil', '/dobrodosli', '/kljuc', '/spremnost', '/kardio', '/treniraj', '/hrana', '/kalendar', '/checkin', '/izvjestaj'];
+// '/' se usporedjuje tocno, ostale po cijelom segmentu (/hrana i /hrana/..., ne /hranaX).
+const zasticena = (put: string) => put === '/' || ZASTICENO.some((p) => put === p || put.startsWith(`${p}/`));
 
 export async function middleware(request: NextRequest) {
   const put = request.nextUrl.pathname;
@@ -66,19 +68,8 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+// Sve stranice osim API-ja (rute same provjeravaju prijavu), povratka prijave
+// i staticnih datoteka. Tako i hvatanje Googleova koda radi na svakoj stranici.
 export const config = {
-  matcher: [
-    '/',
-    '/login',
-    '/profil/:path*',
-    '/dobrodosli',
-    '/kljuc',
-    '/spremnost',
-    '/kardio',
-    '/treniraj/:path*',
-    '/hrana',
-    '/kalendar',
-    '/checkin',
-    '/izvjestaj',
-  ],
+  matcher: ['/((?!api/|auth/|_next/|vjezbe/|ikone/|podaci/|zxing/|sw\\.js|manifest\\.webmanifest|favicon\\.ico|robots\\.txt).*)'],
 };

@@ -163,8 +163,8 @@ export function Dobrodosli({
       {korak === 2 ? (
         <div className="mt-6 space-y-6">
           <p className="text-base text-muted">
-            Ciljevi se mijenjaju po danu: na dan treninga jedeš više, na dan odmora manje. Sve možeš promijeniti na
-            Nalogu.
+            Ciljevi se mijenjaju po danu: na dan treninga jedeš više, na dan odmora manje. Sve možeš promijeniti u
+            Profilu.
           </p>
           <Ciljevi p={p} />
 

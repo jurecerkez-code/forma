@@ -67,6 +67,13 @@ export async function razmijeniKod(kod: string, povratak: string): Promise<Token
   return d as Tokeni;
 }
 
+/**
+ * Google vraca invalid_grant kad refresh token vise ne vrijedi: istekao je (u testnom
+ * nacinu OAuth aplikacije nakon 7 dana) ili je korisnik opozvao pristup. Tada pomaze
+ * samo novo povezivanje, pa poruka to i kaze, a Profil po njoj nudi gumb.
+ */
+export const VEZA_ISTEKLA = 'Veza s Googleom je istekla ili je opozvana. Poveži Fitbit ponovno.';
+
 export async function osvjeziToken(osvjezi: string): Promise<Tokeni> {
   const r = await googleFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -79,8 +86,11 @@ export async function osvjeziToken(osvjezi: string): Promise<Tokeni> {
     }),
     cache: 'no-store',
   });
-  const d = await r.json();
-  if (!r.ok) throw new Error(d.error_description ?? d.error ?? 'Osvjezavanje tokena nije uspjelo.');
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (d.error === 'invalid_grant') throw new Error(VEZA_ISTEKLA);
+    throw new Error(d.error_description ?? d.error ?? 'Osvjezavanje tokena nije uspjelo.');
+  }
   return d as Tokeni;
 }
 

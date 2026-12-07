@@ -3,6 +3,7 @@
 import { ocistiNutrijente } from '@/src/domain/obrok';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
 import type { DanPromjena } from '@/src/domain/spajanje';
 
@@ -29,7 +30,7 @@ export async function spremiProfil(podatak: string): Promise<{ ok: true } | { gr
 
   if (error) return { greska: 'Profil nije spremljen. Pokušaj ponovno kad bude mreže.' };
   revalidatePath('/');
-  revalidatePath('/nalog');
+  revalidatePath('/profil');
   return { ok: true };
 }
 
@@ -322,5 +323,59 @@ export async function spremiMojProizvod(barkod: string, naziv: string, nutrijent
     .from('moji_proizvodi')
     .upsert({ user_id: ja.user.id, barkod: kod, naziv: ime, nutrijenti: n, azurirano: new Date().toISOString() });
   if (error) return { greska: 'Proizvod je spremljen na uređaju, na račun ide kad baza bude spremna.' };
+  return { ok: true };
+}
+
+/**
+ * Brise racun i sve podatke. Redom: slike iz storagea, opoziv Google veze,
+ * pa red u auth.users, za kojim kaskadno nestaje sve ostalo (migracija 0015).
+ * Potvrda je rijec OBRIŠI, s kvacicom ili bez, da se ne obrise slucajnim dodirom.
+ */
+export async function obrisiRacun(potvrda: string): Promise<{ ok: true } | { greska: string }> {
+  const rijec = potvrda.trim().toUpperCase().replace('Š', 'S');
+  if (rijec !== 'OBRISI') return { greska: 'Za potvrdu upiši OBRIŠI.' };
+
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  const uid = ja.user.id;
+
+  // Slike su u mapi korisnika; brisu se u komadima dok mapa ne ostane prazna.
+  for (let krug = 0; krug < 50; krug++) {
+    const { data: datoteke, error } = await sb.storage.from('checkini').list(uid, { limit: 100 });
+    if (error) return { greska: 'Slike se nisu dale obrisati. Ništa nije obrisano, pokušaj ponovno.' };
+    if (!datoteke?.length) break;
+    const { error: e2 } = await sb.storage.from('checkini').remove(datoteke.map((f) => `${uid}/${f.name}`));
+    if (e2) return { greska: 'Slike se nisu dale obrisati. Ništa nije obrisano, pokušaj ponovno.' };
+    if (datoteke.length < 100) break;
+  }
+
+  // Google pristup se opoziva, da token ne ostane valjan nakon brisanja. Ne smije zaustaviti brisanje.
+  try {
+    const { data: veza } = await sb.rpc('veza_dohvati');
+    const red = (Array.isArray(veza) ? veza[0] : veza) as { osvjezi_token?: string | null; pristup_token?: string | null } | null;
+    const token = red?.osvjezi_token ?? red?.pristup_token;
+    if (token) {
+      await fetch('https://oauth2.googleapis.com/revoke', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ token }),
+        signal: AbortSignal.timeout(5000),
+      });
+    }
+  } catch {
+    // Bez mreze prema Googleu; veza se brise s racunom, a token istjece sam.
+  }
+
+  const { error } = await sb.rpc('obrisi_racun');
+  if (error) {
+    // Prije migracije 0015 funkcije nema; tada brise admin API ako je kljuc postavljen.
+    const admin = supabaseAdmin();
+    if (!admin) return { greska: 'Brisanje računa još nije postavljeno na serveru. Ništa osim slika nije obrisano.' };
+    const r = await admin.auth.admin.deleteUser(uid);
+    if (r.error) return { greska: 'Račun se nije dao obrisati. Pokušaj ponovno za minutu.' };
+  }
+
+  await sb.auth.signOut().catch(() => undefined);
   return { ok: true };
 }

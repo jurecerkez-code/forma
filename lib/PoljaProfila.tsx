@@ -4,7 +4,7 @@ import { useId, useMemo } from 'react';
 import { ACTIVITY_FACTORS, REGIMES, imaPodatkeZaCiljeve, type Profil } from '@/lib/profil';
 import { targetsForDay, type RegimeId } from '@/src/domain/regimes';
 
-// Polja profila koja dijele Nalog i Dobrodošli, da oba ekrana pitaju isto i isto spremaju.
+// Polja profila koja dijele Profil i Dobrodošli, da oba ekrana pitaju isto i isto spremaju.
 
 export const NAZIVI_AKTIVNOSTI: Record<string, string> = {
   sedentary: 'Sjedeći posao, malo hodanja',

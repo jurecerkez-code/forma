@@ -6,7 +6,7 @@ import { spremiProfil } from '@/lib/actions';
 import { AktivnostPolje, BrojPolje, Ciljevi, RezimPolje, SpolPolje } from '@/lib/PoljaProfila';
 
 /**
- * Profil na Nalogu. Racun je izvor istine: ako server ima potpun profil, on
+ * Profil na ekranu Profil. Racun je izvor istine: ako server ima potpun profil, on
  * pobjedjuje lokalni. Lokalni se koristi samo kad racun jos nema brojeve.
  */
 export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {

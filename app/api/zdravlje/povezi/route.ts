@@ -10,7 +10,7 @@ export async function GET(zahtjev: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.redirect(new URL('/login', zahtjev.url));
   if (!process.env.GOOGLE_HEALTH_CLIENT_ID || !imaTajnu()) {
-    return NextResponse.redirect(new URL('/nalog?veza=nema_kljuca', zahtjev.url));
+    return NextResponse.redirect(new URL('/profil?veza=nema_kljuca', zahtjev.url));
   }
 
   const state = potpisiState(user.id);

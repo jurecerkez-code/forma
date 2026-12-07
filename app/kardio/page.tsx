@@ -133,10 +133,10 @@ export default async function Kardio() {
         <section className="mt-10 border-t border-line pt-7">
           <p className="text-lg">Još nema zabilježenih treninga.</p>
           <p className="mt-2 max-w-prose text-sm text-muted">
-            Kad Fitbit zabilježi trening, pojavi se ovdje sam, sa zonama i trajanjem. Povuci podatke na nalogu ako je
+            Kad Fitbit zabilježi trening, pojavi se ovdje sam, sa zonama i trajanjem. Povuci podatke na Profilu ako je
             trening stariji od zadnjeg povlačenja.
           </p>
-          <a href="/nalog" className="mt-5 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
+          <a href="/profil" className="mt-5 inline-block text-sm underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc">
             Povuci podatke
           </a>
         </section>

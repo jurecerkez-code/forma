@@ -283,12 +283,12 @@ export function IzvjestajEkran({
 
       {!ciljevi ? (
         <section className="mt-8 border-t border-line pt-6">
-          <p className="text-lg">Izvještaj traži tvoje brojeve iz naloga.</p>
+          <p className="text-lg">Izvještaj traži tvoje brojeve iz profila.</p>
           <p className="mt-2 max-w-prose text-sm text-muted">
             Spol, godine, visina, težina i režim daju ciljeve prema kojima se mjeri svaki tjedan.
           </p>
-          <a href="/nalog" className="mt-4 inline-block text-sm underline">
-            Otvori nalog
+          <a href="/profil" className="mt-4 inline-block text-sm underline">
+            Otvori Profil
           </a>
         </section>
       ) : !ucitano ? (

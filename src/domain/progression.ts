@@ -17,7 +17,7 @@ export function roundToIncrement(value: number, incrementKg: number): number {
 }
 
 // Double progression: fill the rep range, then add weight and start again at the bottom.
-export function nextTarget(last: SetLog[], plan: ExercisePlan): NextTarget {
+export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 'repsMax' | 'incrementKg'>): NextTarget {
   const done = last.filter((s) => s.reps > 0);
   if (done.length === 0) {
     return { weightKg: null, repsTarget: plan.repsMax, action: 'hold', reason: 'Nema zapisa, ostaje plan' };
@@ -56,7 +56,7 @@ export function nextTarget(last: SetLog[], plan: ExercisePlan): NextTarget {
       weightKg: roundToIncrement(weight + plan.incrementKg, plan.incrementKg),
       repsTarget: plan.repsMin,
       action: 'add_weight',
-      reason: `Sve serije na ${plan.repsMax}, dodaj ${plan.incrementKg} kg`,
+      reason: `Sve serije na ${plan.repsMax}, dodaj ${String(plan.incrementKg).replace('.', ',')} kg`,
     };
   }
 

@@ -6,6 +6,7 @@ import { DanasPlan } from './DanasPlan';
 import { addDays, danasU } from '@/src/domain/dates';
 import { ciljeviIzReda } from '@/src/domain/ciljevi';
 import { GreskaPodataka } from '@/lib/GreskaPodataka';
+import { VEZA_ISTEKLA } from '@/lib/health';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import {
   KORACI_CILJ,
@@ -157,6 +158,8 @@ const TRI_DANA = 3 * 86_400_000;
 function upozorenjeVeze(veza: StanjeVeze | null): string | null {
   if (!veza?.povezano) return null;
   const sada = Date.now();
+
+  if (veza.zadnja_greska === VEZA_ISTEKLA) return 'Veza s Googleom je istekla i podaci s Fitbita ne dolaze';
 
   if (veza.zadnja_greska) {
     const greska = veza.zadnja_greska.replace(/[.\s]+$/, '');
@@ -314,8 +317,8 @@ export default async function Danas() {
       {upozorenje ? (
         <p role="status" className="sekcija text-sm">
           {upozorenje}.{' '}
-          <a href="/nalog" className="underline underline-offset-2">
-            Otvori Nalog
+          <a href="/profil" className="underline underline-offset-2">
+            Otvori Profil
           </a>
         </p>
       ) : null}
@@ -337,10 +340,10 @@ export default async function Danas() {
         <section className="sekcija">
           <h2 className="text-base font-semibold">Fitbit je povezan, podaci još nisu povučeni</h2>
           <p className="mt-2 max-w-prose text-sm text-muted">
-            Otvori nalog i klikni Povuci sad. Prvi izračun dolazi odmah nakon povlačenja.
+            Otvori Profil i klikni Povuci sad. Prvi izračun dolazi odmah nakon povlačenja.
           </p>
-          <a href="/nalog" className="gumb-sporedni mt-4">
-            Otvori Nalog
+          <a href="/profil" className="gumb-sporedni mt-4">
+            Otvori Profil
           </a>
         </section>
       ) : (

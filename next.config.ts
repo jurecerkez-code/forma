@@ -24,11 +24,13 @@ const config: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.resolve(import.meta.dirname),
   poweredByHeader: false,
-  // Dijeljenje s drugim ljudima je uklonjeno; stari linkovi vode na nalog.
+  // Dijeljenje s drugim ljudima je uklonjeno; stari linkovi vode na profil.
+  // Nalog se sad zove Profil; stare adrese i oznake u Fitbit povratku ostaju zive.
   async redirects() {
     return [
-      { source: '/ljudi', destination: '/nalog', permanent: true },
-      { source: '/u/:id*', destination: '/nalog', permanent: true },
+      { source: '/nalog', destination: '/profil', permanent: true },
+      { source: '/ljudi', destination: '/profil', permanent: true },
+      { source: '/u/:id*', destination: '/profil', permanent: true },
     ];
   },
   async headers() {

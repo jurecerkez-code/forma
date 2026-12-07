@@ -242,8 +242,8 @@ export function HranaKlijent() {
           ) : (
             <p className="text-sm text-muted">
               Ciljevi se računaju iz profila.{' '}
-              <a href="/nalog" className="underline">
-                Upiši tijelo i cilj na Nalogu
+              <a href="/profil" className="underline">
+                Upiši tijelo i cilj u Profilu
               </a>
               .
             </p>

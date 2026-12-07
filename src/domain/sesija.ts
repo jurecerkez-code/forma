@@ -4,7 +4,8 @@ export type Serija = { kg: string; reps: string; gotov: boolean };
 export type LogSesije = Record<string, Record<string, Record<string, Serija[]>>>;
 
 export type VrijemeVjezbe = { od: string; do: string | null };
-export type VrijemeTreninga = VrijemeVjezbe & { vjezbe?: Record<string, VrijemeVjezbe> };
+/** akt je zadnja aktivnost (kvacica, unos, otvorena vjezba); po njoj se zatvara zaboravljen trening. */
+export type VrijemeTreninga = VrijemeVjezbe & { vjezbe?: Record<string, VrijemeVjezbe>; akt?: string };
 
 export type Rekord = { kg: number; reps: number; e1rm: number; datum: string };
 

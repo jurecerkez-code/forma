@@ -46,15 +46,36 @@ Feature: Forma radi od prijave do odjave
   Scenario: Dijeljenja s drugim ljudima više nema
     Given sam prijavljen s punim profilom
     When otvorim "/ljudi"
-    Then sam na "/nalog"
+    Then sam na "/profil"
     And na stranici ne piše "Dijeljenje"
 
   Scenario: Odjava briše zapise s uređaja
     Given sam prijavljen s punim profilom
     And na uređaju postoji zapis hrane
-    When se odjavim na Nalogu
+    When se odjavim na Profilu
     Then sam na "/login"
     And na uređaju nema Forminih zapisa
+
+  Scenario: Svi podaci se mogu preuzeti, a račun obrisati
+    Given sam prijavljen s punim profilom
+    When preuzmem sve podatke s Profila
+    Then datoteka ima moj profil
+    When na Profilu obrišem račun upisom "obrisi"
+    Then sam na "/login"
+    And piše "Račun i svi podaci su obrisani."
+    And račun je obrisan na serveru
+    And na uređaju nema Forminih zapisa
+
+  Scenario: Trening nudi sljedeći dan i težinu, kvačica pokreće odmor
+    Given sam prijavljen s punim profilom
+    And jučer sam odradio Push A s Bench Pressom 3 x 60 kg x 8
+    When otvorim "/treniraj"
+    Then odabran je dan "Pull A"
+    When odaberem dan "Push A" i otvorim "Bench Press"
+    Then prijedlog za danas je "62,5 kg"
+    When označim prvi set gotovim
+    Then prvi set ima 62,5 kg i 6 ponavljanja
+    And teče odmor između setova
 
   Scenario: Trening radi bez mreže, s dvije slike po vježbi
     Given sam prijavljen s punim profilom
@@ -66,7 +87,7 @@ Feature: Forma radi od prijave do odjave
   Scenario: Vlastiti program ostaje na računu i nakon odjave
     Given sam prijavljen s punim profilom
     When složim vlastiti program s danom "Noge doma" i spremim ga
-    And se odjavim na Nalogu
+    And se odjavim na Profilu
     And se ponovno prijavim
     And otvorim "/treniraj/vlastiti"
     Then vidim dan "Noge doma"

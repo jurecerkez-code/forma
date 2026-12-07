@@ -13,12 +13,12 @@ export async function GET(zahtjev: Request) {
   const greska = url.searchParams.get('error');
   const userId = provjeriState(url.searchParams.get('state'));
 
-  if (greska) return NextResponse.redirect(new URL(`/nalog?veza=odbijeno`, zahtjev.url));
-  if (!kod || !userId) return NextResponse.redirect(new URL('/nalog?veza=state', zahtjev.url));
+  if (greska) return NextResponse.redirect(new URL(`/profil?veza=odbijeno`, zahtjev.url));
+  if (!kod || !userId) return NextResponse.redirect(new URL('/profil?veza=state', zahtjev.url));
 
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user || ja.user.id !== userId) return NextResponse.redirect(new URL('/nalog?veza=sesija', zahtjev.url));
+  if (!ja.user || ja.user.id !== userId) return NextResponse.redirect(new URL('/profil?veza=sesija', zahtjev.url));
 
   try {
     const tokeni = await razmijeniKod(kod, podrazumijevaniPovratak());
@@ -36,10 +36,10 @@ export async function GET(zahtjev: Request) {
     if (error) throw new Error(error.message);
 
     await sinhroniziraj(sb, 30);
-    return NextResponse.redirect(new URL('/nalog?veza=ok', zahtjev.url));
+    return NextResponse.redirect(new URL('/profil?veza=ok', zahtjev.url));
   } catch (e) {
     const poruka = e instanceof Error ? e.message : 'Povezivanje nije uspjelo.';
     console.error('google health povratak', poruka);
-    return NextResponse.redirect(new URL('/nalog?veza=greska', zahtjev.url));
+    return NextResponse.redirect(new URL('/profil?veza=greska', zahtjev.url));
   }
 }

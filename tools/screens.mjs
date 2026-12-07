@@ -44,7 +44,7 @@ const maskirajMail = () => {
 const ekrani = [
   { ruta: '/', ime: 'danas-fitbit.png', puna: true },
   { ruta: '/kardio', ime: 'kardio.png', visina: 1150 },
-  { ruta: '/nalog', ime: 'nalog.png', puna: true },
+  { ruta: '/profil', ime: 'profil.png', puna: true },
 ];
 
 const browser = await chromium.launch();

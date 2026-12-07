@@ -8,7 +8,7 @@ const VERZIJA = 'forma-v4';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
-const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/nalog'];
+const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/profil'];
 
 async function spremi(cache, putanja) {
   try {

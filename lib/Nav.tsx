@@ -18,7 +18,7 @@ const OSTALE = [
   { href: '/kardio', label: 'Kardio' },
   { href: '/kalendar', label: 'Kalendar' },
   { href: '/izvjestaj', label: 'Izvještaj' },
-  { href: '/nalog', label: 'Nalog' },
+  { href: '/profil', label: 'Profil' },
 ];
 
 const aktivna = (put: string, href: string) => (href === '/' ? put === '/' : put === href || put.startsWith(`${href}/`));

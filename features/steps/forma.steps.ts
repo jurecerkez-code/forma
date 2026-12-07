@@ -158,6 +158,82 @@ Then('na računu je moj proizvod {string}', async ({}, kod: string) => {
     .toBe(1);
 });
 
+const jucer = () => {
+  const d = new Date(Date.now() - 86_400_000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+Given('jučer sam odradio Push A s Bench Pressom 3 x 60 kg x 8', async ({ page }) => {
+  await page.goto('/treniraj');
+  await page.evaluate(
+    ([d]) => {
+      const set = { kg: '60', reps: '8', gotov: true };
+      localStorage.setItem('forma:log', JSON.stringify({ [d]: { 'ppl:push': { 'Bench Press': [set, set, set] } } }));
+      localStorage.setItem('forma:program', 'ppl');
+    },
+    [jucer()],
+  );
+});
+
+Then('odabran je dan {string}', async ({ page }, dan: string) => {
+  await expect(page.getByRole('group', { name: 'Dan programa' }).getByRole('button', { name: dan, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByText('Na redu je prema zadnjem treningu')).toBeVisible();
+});
+
+When('odaberem dan {string} i otvorim {string}', async ({ page }, dan: string, vjezba: string) => {
+  await page.getByRole('group', { name: 'Dan programa' }).getByRole('button', { name: dan, exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(`^${vjezba}`) }).click();
+});
+
+Then('prijedlog za danas je {string}', async ({ page }, tekst: string) => {
+  await expect(page.getByText(`Danas: ${tekst}`)).toBeVisible();
+});
+
+When('označim prvi set gotovim', async ({ page }) => {
+  await page.getByLabel('Set 1 gotov').check();
+});
+
+Then('prvi set ima {word} kg i {int} ponavljanja', async ({ page }, kg: string, reps: number) => {
+  await expect(page.getByLabel('Set 1, kilogrami')).toHaveValue(kg);
+  await expect(page.getByLabel('Set 1, ponavljanja')).toHaveValue(String(reps));
+});
+
+Then('teče odmor između setova', async ({ page }) => {
+  await expect(page.getByRole('group', { name: 'Odmor između setova' })).toContainText(/Odmor \d:\d{2}/);
+});
+
+let izvoz: { podaci?: { profiles?: { name?: string }[] } } = {};
+
+When('preuzmem sve podatke s Profila', async ({ page }) => {
+  await page.goto('/profil');
+  const [preuzimanje] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Preuzmi sve podatke' }).click()]);
+  expect(preuzimanje.suggestedFilename()).toMatch(/^forma-izvoz-\d{4}-\d{2}-\d{2}\.json$/);
+  const put = await preuzimanje.path();
+  const { readFile } = await import('node:fs/promises');
+  izvoz = JSON.parse(await readFile(put, 'utf8'));
+});
+
+Then('datoteka ima moj profil', async () => {
+  expect(izvoz.podaci?.profiles?.[0]?.name).toBe('Ana');
+});
+
+When('na Profilu obrišem račun upisom {string}', async ({ page }, rijec: string) => {
+  await page.goto('/profil');
+  await page.getByText('Obriši račun', { exact: true }).click();
+  const gumb = page.getByRole('button', { name: 'Trajno obriši račun' });
+  await expect(gumb).toBeDisabled();
+  await page.getByLabel('Za potvrdu upiši OBRIŠI').fill(rijec);
+  await gumb.click();
+  await page.waitForURL((url) => url.pathname === '/login');
+});
+
+Then('račun je obrisan na serveru', async () => {
+  expect(await (await fetch(`${LAZNI}/__obrisan`)).json()).toBe(true);
+});
+
 Then('na stranici ne piše {string}', async ({ page }, tekst: string) => {
   await expect(page.locator('main')).not.toContainText(tekst);
 });
@@ -170,8 +246,8 @@ Given('na uređaju postoji zapis hrane', async ({ page }) => {
   );
 });
 
-When('se odjavim na Nalogu', async ({ page }) => {
-  await page.goto('/nalog');
+When('se odjavim na Profilu', async ({ page }) => {
+  await page.goto('/profil');
   await page.locator('main').getByRole('button', { name: 'Odjava' }).click();
   await page.waitForURL((url) => url.pathname === '/login');
 });

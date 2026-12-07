@@ -12,6 +12,7 @@ import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTre
 import { prikaziDatum } from '@/src/domain/dates';
 import { nazivMisica } from '@/src/domain/programs';
 import { oblikSerija } from '@/src/domain/izvjestaj';
+import { odmorSekundi, prijedlog, sljedeciDan, zatvoriZaboravljene, type Prijedlog } from '@/src/domain/plan';
 
 export type Vjezba = {
   name: string;
@@ -91,6 +92,20 @@ const brojTekst = (n: number) => String(n).replace('.', ',');
 
 const minTekst = (m: number) => (m > 0 ? `${m} min` : 'manje od minute');
 
+// Rucno izabran dan vrijedi samo taj dan; sutra Forma opet nudi sljedeci po redu.
+const IZABRAN_DAN = 'forma:dan';
+
+function izabranDanas(programId: string, datum: string): string | null {
+  try {
+    const z = JSON.parse(localStorage.getItem(IZABRAN_DAN) ?? 'null') as { datum?: string; program?: string; dan?: string } | null;
+    return z && z.datum === datum && z.program === programId && z.dan ? z.dan : null;
+  } catch {
+    return null;
+  }
+}
+
+const mmss = (sek: number) => `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
+
 function citaj(): Log {
   try {
     return JSON.parse(localStorage.getItem(KLJUC) ?? '{}') as Log;
@@ -111,6 +126,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const [log, setLog] = useState<Log>({});
   const [vremena, setVremena] = useState<SvaVremena>({});
   const [otvorena, setOtvorena] = useState<string | null>(null);
+  const [poRedu, setPoRedu] = useState(false);
+  const [odmor, setOdmor] = useState<{ kraj: number; ukupno: number } | null>(null);
+  const [sada, setSada] = useState(() => Date.now());
   const datum = useMemo(danas, []);
   const kasnije = useRef<ReturnType<typeof setTimeout> | null>(null);
   const vremenaRef = useRef<SvaVremena>({});
@@ -118,20 +136,74 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const ucitaj = useCallback(() => {
     setLog(citaj());
     setVremena(citajVremena());
-    setCustom(vlastitiProgram());
+    // Novi objekt samo kad se program stvarno promijenio, inace bi se popis
+    // programa i izbor dana vrtjeli ukrug na svakom ucitavanju.
+    const c = vlastitiProgram();
+    setCustom((prije) => (JSON.stringify(prije) === JSON.stringify(c) ? prije : c));
   }, []);
 
   useEffect(() => {
     ucitaj();
+  }, [ucitaj]);
+
+  // Dan za danas: rucno izabran danas, inace sljedeci po redu iza zadnjeg treninga.
+  const danZa = useCallback(
+    (p: Program) => {
+      const keys = p.days.map((d) => d.key);
+      const rucno = izabranDanas(p.id, datum);
+      if (rucno && keys.includes(rucno)) return { dan: rucno, poRedu: false };
+      return { dan: sljedeciDan(citaj(), p.id, keys, datum) || keys[0], poRedu: true };
+    },
+    [datum],
+  );
+
+  useEffect(() => {
     const p = localStorage.getItem('forma:program');
-    const d = localStorage.getItem('forma:dan');
-    const izabran = programi.find((x) => x.id === p);
-    if (izabran) {
-      setProgramId(izabran.id);
-      if (d && izabran.days.some((x) => x.key === d)) setDanKey(d);
-      else setDanKey(izabran.days[0].key);
-    }
-  }, [programi, ucitaj]);
+    const izabran = programi.find((x) => x.id === p) ?? programi[0];
+    if (!izabran) return;
+    const z = danZa(izabran);
+    setProgramId(izabran.id);
+    setDanKey(z.dan);
+    setPoRedu(z.poRedu);
+  }, [programi, danZa]);
+
+  // Trening ostavljen upaljen zatvara se sam nakon 90 minuta bez aktivnosti,
+  // ili kad je s prethodnog dana. Kraj je zadnja aktivnost.
+  useEffect(() => {
+    const provjeri = () => {
+      const zatvoreno = zatvoriZaboravljene(citajVremena(), new Date(), datum);
+      if (!zatvoreno) return;
+      pisiVremena(zatvoreno);
+      setVremena(zatvoreno);
+      for (const [d, treninzi] of Object.entries(zatvoreno)) {
+        for (const [k, v] of Object.entries(treninzi)) if (v.do) posaljiNaVremensku(d, k, v);
+      }
+    };
+    provjeri();
+    const t = setInterval(provjeri, 60_000);
+    document.addEventListener('visibilitychange', provjeri);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', provjeri);
+    };
+  }, [datum]);
+
+  // Odmor izmedju serija broji od kraja, pa radi i kad mobitel stisa timere u pozadini.
+  useEffect(() => {
+    if (!odmor) return;
+    const t = setInterval(() => setSada(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [odmor]);
+
+  const ostaloOdmora = odmor ? Math.max(0, Math.ceil((odmor.kraj - sada) / 1000)) : 0;
+  const odmorGotov = odmor !== null && ostaloOdmora === 0;
+
+  useEffect(() => {
+    if (!odmorGotov) return;
+    navigator.vibrate?.([200, 100, 200]);
+    const t = setTimeout(() => setOdmor(null), 8000);
+    return () => clearTimeout(t);
+  }, [odmorGotov]);
 
   useSinkronizacija(ucitaj);
 
@@ -150,6 +222,16 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     sva[datum] = zaDan;
     pisiVremena(sva);
     setVremena(sva);
+  }
+
+  /** Zadnja aktivnost na upaljenom treningu, za samozatvaranje. */
+  function oznaciAktivnost() {
+    const sva = citajVremena();
+    const ses = sva[datum]?.[kljuc];
+    if (!ses || ses.do) return;
+    sva[datum] = { ...sva[datum], [kljuc]: { ...ses, akt: new Date().toISOString() } };
+    pisiVremena(sva);
+    vremenaRef.current = sva;
   }
 
   function nastaviTrening() {
@@ -172,6 +254,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     }
     if (ses.do) return;
     const vj = { ...(ses.vjezbe ?? {}) };
+    ses.akt = sada;
     if (zatvori) {
       if (vj[v.name] && !vj[v.name].do) vj[v.name] = { ...vj[v.name], do: sada };
     } else {
@@ -191,6 +274,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     const novo = { ...ses, do: sada, vjezbe: vj };
     postaviVrijeme(novo);
     setOtvorena(null);
+    setOdmor(null);
     posaljiNaVremensku(datum, kljuc, novo);
   }
 
@@ -224,19 +308,64 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     return log[datum]?.[kljuc]?.[v.name] ?? Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false }));
   }
 
+  // Prijedlog i zadnji put za vjezbu: iz njih su placeholderi i ono sto kvacica upise.
+  function zadano(v: Vjezba, i: number, pr: Prijedlog | null, prije: ReturnType<typeof zadnji>) {
+    const kg = pr?.kg != null ? brojTekst(pr.kg) : (prije?.setovi[i]?.kg ?? prije?.setovi.at(-1)?.kg ?? '');
+    const reps =
+      pr && (pr.akcija === 'add_weight' || pr.akcija === 'reduce')
+        ? String(pr.reps)
+        : (prije?.setovi[i]?.reps ?? prije?.setovi.at(-1)?.reps ?? '');
+    return { kg, reps };
+  }
+
   function promijeni(v: Vjezba, i: number, polje: keyof SetLog, vrijednost: string | boolean) {
     const novi: Log = structuredClone(log);
     const d = (novi[datum] ??= {});
     const s = (d[kljuc] ??= {});
     const lista = (s[v.name] ??= Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false })));
     lista[i] = { ...lista[i], [polje]: vrijednost };
+
+    // Kvacica na praznom setu upise ono sto pise u sivom: prijedlog ili zadnji put.
+    if (polje === 'gotov' && vrijednost === true) {
+      const prije = zadnji(log as StoreLog, v.name, datum);
+      const z = zadano(v, i, prijedlog(prije?.setovi ?? null, v), prije);
+      if (lista[i].kg === '' && z.kg) lista[i].kg = z.kg;
+      if (lista[i].reps === '' && z.reps) lista[i].reps = z.reps;
+    }
     spremi(novi);
 
     // Prva kvačica pokreće sat, da ne moraš misliti na gumb.
     if (polje === 'gotov' && vrijednost === true && !vremenaRef.current[datum]?.[kljuc]) {
       const sada = new Date().toISOString();
-      postaviVrijeme({ od: sada, do: null, vjezbe: { [v.name]: { od: sada, do: null } } });
+      postaviVrijeme({ od: sada, do: null, vjezbe: { [v.name]: { od: sada, do: null } }, akt: sada });
+    } else {
+      oznaciAktivnost();
     }
+
+    // Odmor krece nakon gotovog seta, osim nakon zadnjeg seta treninga.
+    if (polje === 'gotov') {
+      const sviGotovi = dan.exercises.every((x) => {
+        const l = x.name === v.name ? lista : setovi(x);
+        return l.every((y) => y.gotov);
+      });
+      if (vrijednost === true && !sviGotovi) {
+        const sek = odmorSekundi(v.repsMax);
+        setSada(Date.now());
+        setOdmor({ kraj: Date.now() + sek * 1000, ukupno: sek });
+      } else if (vrijednost === false) {
+        setOdmor(null);
+      }
+    }
+  }
+
+  function upisiPrijedlog(v: Vjezba, kg: number) {
+    const novi: Log = structuredClone(log);
+    const d = (novi[datum] ??= {});
+    const s = (d[kljuc] ??= {});
+    const lista = (s[v.name] ??= Array.from({ length: v.sets }, () => ({ kg: '', reps: '', gotov: false })));
+    s[v.name] = lista.map((x) => (x.gotov || x.kg !== '' ? x : { ...x, kg: brojTekst(kg) }));
+    spremi(novi);
+    oznaciAktivnost();
   }
 
   const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
@@ -258,8 +387,10 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
             onChange={(e) => {
               const p = programi.find((x) => x.id === e.target.value);
               if (!p) return;
+              const z = danZa(p);
               setProgramId(p.id);
-              setDanKey(p.days[0].key);
+              setDanKey(z.dan);
+              setPoRedu(z.poRedu);
               setOtvorena(null);
               localStorage.setItem('forma:program', p.id);
             }}
@@ -286,8 +417,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
             aria-pressed={d.key === dan.key}
             onClick={() => {
               setDanKey(d.key);
+              setPoRedu(false);
               setOtvorena(null);
-              localStorage.setItem('forma:dan', d.key);
+              localStorage.setItem(IZABRAN_DAN, JSON.stringify({ datum, program: program.id, dan: d.key }));
             }}
             className={
               d.key === dan.key
@@ -309,7 +441,10 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
             {prikaziDatum(datum)}, {gotovo} od {ukupno} {oblikSerija(ukupno)}
           </span>
         </div>
-        <p className="mt-1 text-sm text-muted">{velikoSlovo(dan.focus.map(nazivMisica).join(', '))}</p>
+        <p className="mt-1 text-sm text-muted">
+          {velikoSlovo(dan.focus.map(nazivMisica).join(', '))}
+          {poRedu ? '. Na redu je prema zadnjem treningu.' : ''}
+        </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {vrijeme ? (
@@ -348,6 +483,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           const zavrseno = lista.filter((s) => s.gotov).length;
           const prije = zadnji(log as StoreLog, v.name, datum);
           const pr = rekord(log as StoreLog, v.name);
+          const danas = prijedlog(prije?.setovi ?? null, v);
           const vVrijeme = vrijeme?.vjezbe?.[v.name] ?? null;
 
           return (
@@ -421,6 +557,24 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                     </ul>
                   ) : null}
 
+                  {danas ? (
+                    <div className="mt-4 rounded-sm border border-line p-3 text-sm">
+                      <p>
+                        <span className="font-semibold">Danas: </span>
+                        {danas.kg != null ? `${brojTekst(danas.kg)} kg, ` : ''}
+                        {danas.akcija === 'add_weight' || danas.akcija === 'reduce'
+                          ? `${danas.reps} ponavljanja po setu`
+                          : `cilj ${danas.reps} ponavljanja po setu`}
+                      </p>
+                      <p className="mt-0.5 text-muted">{danas.razlog}.</p>
+                      {danas.kg != null && lista.some((x) => !x.gotov && x.kg === '') ? (
+                        <button type="button" onClick={() => upisiPrijedlog(v, danas.kg!)} className="veza mt-1 text-muted">
+                          Upiši {brojTekst(danas.kg)} kg u sve setove
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   <table className="mt-4 w-full text-sm">
                     <caption className="sr-only">Serije za {v.name}</caption>
                     <thead>
@@ -440,7 +594,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {lista.map((s, i) => (
+                      {lista.map((s, i) => {
+                        const z = zadano(v, i, danas, prije);
+                        return (
                         <tr key={i} className="border-t border-line">
                           <td className="py-2 text-muted">{i + 1}</td>
                           <td className="py-2 pr-2">
@@ -448,7 +604,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                               inputMode="decimal"
                               value={s.kg}
                               onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
-                              placeholder={prije?.setovi[i]?.kg || '0'}
+                              placeholder={z.kg || '0'}
                               aria-label={`Set ${i + 1}, kilogrami`}
                               className="polje w-20"
                             />
@@ -458,7 +614,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                               inputMode="numeric"
                               value={s.reps}
                               onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
-                              placeholder={prije?.setovi[i]?.reps || `${v.repsMin}-${v.repsMax}`}
+                              placeholder={z.reps || `${v.repsMin}-${v.repsMax}`}
                               aria-label={`Set ${i + 1}, ponavljanja`}
                               className="polje w-24"
                             />
@@ -475,7 +631,8 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                             </label>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
 
@@ -489,6 +646,31 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           );
         })}
       </ol>
+
+      {odmor ? (
+        <>
+          <div aria-hidden="true" className="h-20" />
+          <div className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4">
+            <div role="group" aria-label="Odmor između setova" className="mx-auto flex max-w-3xl items-center gap-3 rounded-sm border border-ink bg-paper p-3">
+              <p role="status" className="flex-1 text-lg tabular-nums">
+                {odmorGotov ? 'Odmor gotov, sljedeći set.' : `Odmor ${mmss(ostaloOdmora)}`}
+              </p>
+              {!odmorGotov ? (
+                <button
+                  type="button"
+                  onClick={() => setOdmor({ kraj: odmor.kraj + 30_000, ukupno: odmor.ukupno + 30 })}
+                  className="gumb-sporedni"
+                >
+                  +30 s
+                </button>
+              ) : null}
+              <button type="button" onClick={() => setOdmor(null)} className="gumb-sporedni">
+                {odmorGotov ? 'U redu' : 'Preskoči'}
+              </button>
+            </div>
+          </div>
+        </>
+      ) : null}
 
       <p className="mt-auto pt-10 text-sm text-muted">
         Danas ukupno: <span className="text-ink">{new Intl.NumberFormat('hr-HR').format(vol.kg)} kg</span> obujma,{' '}

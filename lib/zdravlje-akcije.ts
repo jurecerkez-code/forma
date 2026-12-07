@@ -11,8 +11,8 @@ export async function sinhronizuj(): Promise<void> {
   if (!ja.user) redirect('/login');
 
   await sinhroniziraj(sb, 30);
-  revalidatePath('/nalog');
-  redirect('/nalog?veza=povuceno');
+  revalidatePath('/profil');
+  redirect('/profil?veza=povuceno');
 }
 
 export async function odvezi(): Promise<void> {
@@ -21,6 +21,6 @@ export async function odvezi(): Promise<void> {
   if (!ja.user) redirect('/login');
 
   await sb.rpc('veza_brisi');
-  revalidatePath('/nalog');
-  redirect('/nalog?veza=odvezano');
+  revalidatePath('/profil');
+  redirect('/profil?veza=odvezano');
 }

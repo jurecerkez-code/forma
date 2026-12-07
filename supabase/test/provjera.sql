@@ -113,6 +113,39 @@ begin
 end $$;
 commit;
 
+-- Ana brise racun: nestaje sve njeno, Brunovo ostaje.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', true);
+select forma.obrisi_racun();
+commit;
+
+do $$
+begin
+  if exists (select 1 from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anin racun nije obrisan'; end if;
+  if exists (select 1 from forma.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anin profil je ostao'; end if;
+  if exists (select 1 from forma.checkins where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anini check-ini su ostali'; end if;
+  if exists (select 1 from forma.sessions where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anini treninzi su ostali'; end if;
+  if exists (select 1 from forma.meals where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anini obroci su ostali'; end if;
+  if exists (select 1 from forma.dani where user_id = 'aaaaaaaa-0000-0000-0000-000000000001') then raise exception 'Anini dani su ostali'; end if;
+  if not exists (select 1 from forma.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000002') then raise exception 'Brunov profil je nestao'; end if;
+  if has_function_privilege('anon', 'forma.obrisi_racun()', 'execute') then raise exception 'anon smije brisati racun'; end if;
+end $$;
+
+-- Neprijavljeni ne moze obrisati nicije racun.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '', true);
+do $$
+begin
+  begin
+    perform forma.obrisi_racun();
+    raise exception 'brisanje bez prijave je proslo';
+  exception when invalid_authorization_specification then null;
+  end;
+end $$;
+commit;
+
 -- Neprijavljeni nema pristup tablicama.
 do $$
 begin

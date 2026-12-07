@@ -29,8 +29,8 @@ const KATEGORIJA_BLOKA: Record<string, { ikona: LucideIcon; kategorija: Kategori
 };
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { useSinkronizacija } from '@/lib/sync';
-import { addDays, daysBetween, fromISO, monthRange, toISO, weekStart } from '@/src/domain/dates';
-import { hrBroj, sastaviIzvjestaj, type Ciljevi, type UnosDana } from '@/src/domain/izvjestaj';
+import { addDays, daysBetween, fromISO, monthRange, toISO } from '@/src/domain/dates';
+import { sastaviIzvjestaj, type Ciljevi, type UnosDana } from '@/src/domain/izvjestaj';
 
 export type AktivnostRed = {
   datum: string;

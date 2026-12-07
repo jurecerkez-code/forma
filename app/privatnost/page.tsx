@@ -28,7 +28,8 @@ export default function Privatnost() {
       <Kartica id="p-fitbit" naslov="Fitbit i Google Health" kategorija="srce" ikona={Watch}>
         <p className="text-[0.9375rem]">
           Samo ako sam povežeš Fitbit. Forma tada preko Google Health API-ja, samo za čitanje, jednom dnevno povlači
-          korake, kalorije, udaljenost, san po fazama, puls u miru, HRV, kisik u krvi, disanje, kardio zone i treninge.
+          korake, aktivne i ukupne kalorije, udaljenost, težinu ako je bilježiš u Google Healthu, san po fazama, puls u
+          miru, HRV, kisik u krvi, disanje, kardio zone i treninge.
           Spremaju se i pristupni ključevi za tu vezu, da povlačenje radi bez ponovne prijave.
         </p>
         <p className="mt-3 text-[0.9375rem] text-muted">
@@ -74,7 +75,8 @@ export default function Privatnost() {
             se vratiti.
           </li>
           <li>
-            Profil, Odveži Fitbit: veza prestaje, povučeni podaci ostaju dok ih ne obrišeš. Pristup možeš ukloniti i na{' '}
+            Profil, Odveži Fitbit: veza prestaje i Google pristup se opoziva; povučeni podaci ostaju dok ih ne
+            obrišeš. Pristup možeš ukloniti i na{' '}
             <a href="https://myaccount.google.com/permissions" className="text-acc underline" rel="noopener noreferrer" target="_blank">
               myaccount.google.com/permissions
             </a>
@@ -100,7 +102,7 @@ export default function Privatnost() {
           <p>
             Forma stores your Google name and email, the body, food, training and check-in data you enter (including
             check-in photos in private storage), and, only if you connect Fitbit, read-only data from the Google Health
-            API: steps, calories, distance, sleep stages, resting heart rate, HRV, blood oxygen, breathing rate, heart
+            API: steps, active and total calories, distance, weight if logged in Google Health, sleep stages, resting heart rate, HRV, blood oxygen, breathing rate, heart
             rate zones and workouts, plus the access tokens for that connection.
           </p>
           <p>
@@ -110,7 +112,8 @@ export default function Privatnost() {
             served by Vercel. Barcode lookups send only the barcode number to Open Food Facts.
           </p>
           <p>
-            In Profil you can download all your data as JSON, disconnect Fitbit, or delete your account, which removes
+            In Profil you can download all your data as JSON, disconnect Fitbit, or delete your account.
+            Disconnecting revokes Google access; deleting the account removes
             all data and revokes Google access. Contact: {KONTAKT}.
           </p>
         </div>

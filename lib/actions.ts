@@ -1,5 +1,6 @@
 'use server';
 
+import { opozoviGoogle } from '@/lib/opoziv';
 import { ocistiNutrijente } from '@/src/domain/obrok';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -351,21 +352,7 @@ export async function obrisiRacun(potvrda: string): Promise<{ ok: true } | { gre
   }
 
   // Google pristup se opoziva, da token ne ostane valjan nakon brisanja. Ne smije zaustaviti brisanje.
-  try {
-    const { data: veza } = await sb.rpc('veza_dohvati');
-    const red = (Array.isArray(veza) ? veza[0] : veza) as { osvjezi_token?: string | null; pristup_token?: string | null } | null;
-    const token = red?.osvjezi_token ?? red?.pristup_token;
-    if (token) {
-      await fetch('https://oauth2.googleapis.com/revoke', {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ token }),
-        signal: AbortSignal.timeout(5000),
-      });
-    }
-  } catch {
-    // Bez mreze prema Googleu; veza se brise s racunom, a token istjece sam.
-  }
+  await opozoviGoogle(sb);
 
   const { error } = await sb.rpc('obrisi_racun');
   if (error) {

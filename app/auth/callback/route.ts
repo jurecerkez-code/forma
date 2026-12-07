@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { sigurnoDalje } from '@/src/domain/dalje';
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const kod = url.searchParams.get('code');
-  const trazeno = url.searchParams.get('dalje') ?? '/';
-  const dalje = trazeno.startsWith('/') && !trazeno.startsWith('//') ? trazeno : '/';
+  const dalje = sigurnoDalje(url.searchParams.get('dalje'), url.origin);
 
   if (!kod) return NextResponse.redirect(new URL('/login', url.origin));
 

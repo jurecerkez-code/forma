@@ -21,7 +21,7 @@ import {
   udioCilja,
   type DanOporavka,
 } from '@/src/domain/spremnost';
-import { formatTrajanje, udjeli, ukupnoSekundi, usporedi } from '@/src/domain/kardio';
+import { formatTrajanje, udjeli, usporedi } from '@/src/domain/kardio';
 import { ciljOpterecenja, preporukaOpterecenja } from '@/src/domain/opterecenje';
 
 export const metadata: Metadata = { title: 'Danas · Forma' };

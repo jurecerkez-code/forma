@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { addDays, danasU } from '../src/domain/dates';
 import { dnevniPodaci, osvjeziToken, uredajiTreninzi } from './health';
@@ -29,10 +30,16 @@ export function istjeceOsvjezavanja(sekunde: unknown, sada = Date.now()): string
   return new Date(sada + n * 1000).toISOString();
 }
 
-/** Cron se pusta samo s ispravnom tajnom iz zaglavlja Authorization. */
+/**
+ * Cron se pusta samo s ispravnom tajnom iz zaglavlja Authorization.
+ * Usporedba traje jednako bez obzira gdje se nizovi razlikuju, da se tajna
+ * ne moze pogadjati po vremenu odgovora.
+ */
 export function cronDopusten(zaglavlje: string | null, tajna: string | undefined): boolean {
-  if (!tajna) return false;
-  return zaglavlje === `Bearer ${tajna}`;
+  if (!tajna || !zaglavlje) return false;
+  const a = createHash('sha256').update(zaglavlje).digest();
+  const b = createHash('sha256').update(`Bearer ${tajna}`).digest();
+  return timingSafeEqual(a, b);
 }
 
 function korisnik(userId?: string | null): { p_user?: string } {

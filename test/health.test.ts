@@ -252,6 +252,8 @@ describe('istek refresh tokena i cron tajna', () => {
     expect(cronDopusten('tajna', 'tajna')).toBe(false);
     expect(cronDopusten(null, 'tajna')).toBe(false);
     expect(cronDopusten('Bearer tajna', undefined)).toBe(false);
+    expect(cronDopusten('Bearer tajna-duza', 'tajna')).toBe(false);
+    expect(cronDopusten('', 'tajna')).toBe(false);
   });
 });
 

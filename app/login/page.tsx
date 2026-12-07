@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Dumbbell, HeartPulse, Utensils } from 'lucide-react';
 import { IkonaPolje } from '@/lib/ui';
 import { GoogleDugme } from './GoogleDugme';
@@ -50,7 +51,10 @@ export default async function Login({
       <div className="pt-10">
         <GoogleDugme dalje={dalje ?? '/'} />
         <p className="mt-4 text-center text-[0.8125rem] text-muted">
-          Od Googlea uzimamo samo ime i e-mail. Ništa se ne objavljuje i nitko drugi ne vidi tvoje podatke.
+          Od Googlea uzimamo samo ime i e-mail. Ništa se ne objavljuje i nitko drugi ne vidi tvoje podatke.{' '}
+          <Link href="/privatnost" className="veza">
+            Privatnost
+          </Link>
         </p>
       </div>
     </main>

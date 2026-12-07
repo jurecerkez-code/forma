@@ -7,7 +7,7 @@ import {
   targetsForCustom,
   targetsForDay,
   targetsForRegime,
-} from '../src/domain/regimes.js';
+} from '../src/domain/regimes';
 
 const male = {
   sex: 'male' as const,

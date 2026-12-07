@@ -78,7 +78,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Metrike | trend težine, readiness iz HRV-a, pulsa i sna, adherencija, nizovi navika | `src/domain/metrics.ts` |
 | Baza namirnica | 3.096 namirnica iz ANSES CIQUAL 2020 s vitaminima i mineralima, hrvatski nazivi za čestu hranu i domaća jela, pretraga bez kvačica, radi bez mreže | `public/podaci/namirnice.json`, `src/domain/pretraga.ts`, `scripts/namirnice.py` |
 | Barkod | skeniranje kamerom (Android BarcodeDetector, iPhone zxing WebAssembly), Open Food Facts s kešom, proizvod koji fali upisuje se s deklaracije | `lib/Skener.tsx`, `app/api/namirnica/[code]/route.ts`, `src/domain/off.ts` |
-| Prijava | Google preko Supabase Autha, jedan popis zaštićenih stranica u middlewareu | `middleware.ts` |
+| Prijava | Google preko Supabase Autha, jedan popis zaštićenih stranica u proxyju (Next 16 middleware) | `proxy.ts` |
 | Dobrodošli | tri koraka za novi račun: tijelo, cilj i tjedan, pa odmah tvoji brojevi | `app/dobrodosli` |
 | Sinkronizacija | zapis prvo lokalno, pa red čekanja i push na račun; zarez u brojevima, slike bez mreže i promjena računa riješeni prije slanja | `lib/sync.ts`, `src/domain/paket.ts` |
 | Privatnost | nema dijeljenja; odjava briše uređaj, drugi račun na istom uređaju ne vidi ni ne šalje tuđe; preuzimanje svih podataka i brisanje računa | `supabase/migrations/0013_privatno.sql`, `0015_brisanje.sql`, `app/api/izvoz`, `lib/ObrisiRacun.tsx` |
@@ -461,7 +461,7 @@ npm run design:check
 - [x] 36 nutrijenata s EU referencama
 - [x] Šest šablona treninga i vlastiti raspored
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
-- [x] Next.js 15, Tailwind 4, ekran danas s pravim brojevima iz motora
+- [x] Next.js 16, Tailwind 4, ekran danas s pravim brojevima iz motora
 - [x] Baza namirnica s mikronutrijentima i skener barkoda kamerom
 - [x] Supabase projekt, RLS, RPC po danu
 - [x] Prijava, sinkronizacija zapisa, slike u storage

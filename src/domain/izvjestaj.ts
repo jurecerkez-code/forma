@@ -3,7 +3,7 @@
  * Bez modela. Ako podataka nema, blok to kaže, ne izmišlja.
  */
 
-import { daysBetween, eachDay } from './dates.js';
+import { daysBetween, eachDay } from './dates';
 
 /** Jedan dan, već sveden na ono što izvještaj koristi. */
 

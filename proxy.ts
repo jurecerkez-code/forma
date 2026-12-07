@@ -10,7 +10,7 @@ const ZASTICENO = ['/profil', '/dobrodosli', '/kljuc', '/spremnost', '/kardio', 
 // '/' se usporedjuje tocno, ostale po cijelom segmentu (/hrana i /hrana/..., ne /hranaX).
 const zasticena = (put: string) => put === '/' || ZASTICENO.some((p) => put === p || put.startsWith(`${p}/`));
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const put = request.nextUrl.pathname;
   const params = request.nextUrl.searchParams;
 

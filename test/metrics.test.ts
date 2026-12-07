@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverage, habitStreak, nutritionAdherence, readiness, trailingAverage, trendWeight, zScore } from '../src/domain/metrics.js';
+import { coverage, habitStreak, nutritionAdherence, readiness, trailingAverage, trendWeight, zScore } from '../src/domain/metrics';
 
 const weights = [
   { date: '2026-12-01', value: 80 },

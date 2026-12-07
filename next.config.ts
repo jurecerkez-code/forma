@@ -54,15 +54,6 @@ const config: NextConfig = {
       },
     ];
   },
-  // Domain code uses explicit .js specifiers so plain Node and vitest can run it.
-  webpack(cfg) {
-    cfg.resolve.extensionAlias = {
-      '.js': ['.ts', '.tsx', '.js'],
-      '.mjs': ['.mts', '.mjs'],
-      '.cjs': ['.cts', '.cjs'],
-    };
-    return cfg;
-  },
 };
 
 export default config;

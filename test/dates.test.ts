@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBetween, eachDay, fromISO, monthRange, toISO, weekStart } from '../src/domain/dates.js';
+import { addDays, daysBetween, eachDay, fromISO, monthRange, toISO, weekStart } from '../src/domain/dates';
 
 describe('calendar strings', () => {
   it('round trips a date', () => {

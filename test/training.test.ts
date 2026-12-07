@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestE1rm, e1rm, parsePrescription, sessionVolume } from '../src/domain/training.js';
+import { bestE1rm, e1rm, parsePrescription, sessionVolume } from '../src/domain/training';
 
 describe('parsePrescription', () => {
   it('reads a rep range and a weight', () => {

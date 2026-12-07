@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sastaviKardio, sastaviOporavak, sastaviSazetak } from '../lib/api/sazetak.js';
-import type { AktivnostRed, KardioRed, Podaci } from '../lib/api/podaci.js';
+import { sastaviKardio, sastaviOporavak, sastaviSazetak } from '../lib/api/sazetak';
+import type { AktivnostRed, KardioRed, Podaci } from '../lib/api/podaci';
 
 /** Tri dana stvarnih Fitbit brojeva i dvije sesije iz uredaja. */
 function dan(o: Partial<AktivnostRed> & { datum: string }): AktivnostRed {

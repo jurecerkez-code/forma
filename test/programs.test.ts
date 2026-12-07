@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAMS, programById, rotationForWeek, volumeVerdict, weeklyMuscleSets } from '../src/domain/programs.js';
+import { PROGRAMS, programById, rotationForWeek, volumeVerdict, weeklyMuscleSets } from '../src/domain/programs';
 
 describe('program presets', () => {
   it('ships the six splits the user asked for plus custom', () => {

@@ -10,7 +10,7 @@ const PORT = process.env.BDD_PORT ?? '3200';
 const LAZNI_PORT = process.env.LAZNI_PORT ?? '54321';
 
 // Scenariji vrte pravi produkcijski build protiv laznog Supabasea na 127.0.0.1,
-// pa prolaze cijeli put: middleware, server, klijent, sinkronizacija i odjava.
+// pa prolaze cijeli put: proxy, server, klijent, sinkronizacija i odjava.
 export default defineConfig({
   testDir,
   reporter: [['list']],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { nrvBand, nrvPercent, recipeTotals, roundTo, scaleFood, sumMacros } from '../src/domain/food.js';
-import { saltFromSodium } from '../src/domain/nutrients.js';
+import { nrvBand, nrvPercent, recipeTotals, roundTo, scaleFood, sumMacros } from '../src/domain/food';
+import { saltFromSodium } from '../src/domain/nutrients';
 
 const chicken = { kcal: 165, proteinG: 31, carbsG: 0, fatG: 3.6, fiberG: 0 };
 const rice = { kcal: 130, proteinG: 2.7, carbsG: 28, fatG: 0.3, fiberG: 0.4 };

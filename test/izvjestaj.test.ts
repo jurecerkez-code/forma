@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ciljRazdoblja, hrBroj, sastaviIzvjestaj, type UnosDana } from '../src/domain/izvjestaj.js';
+import { ciljRazdoblja, hrBroj, sastaviIzvjestaj, type UnosDana } from '../src/domain/izvjestaj';
 
 const ciljevi = {
   kcalTrening: 2875,

@@ -1,6 +1,6 @@
-import type { AktivnostRed, KardioRed, Podaci, ProfilRed } from './podaci.js';
-import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '../../src/domain/tdee.js';
-import { REGIMES, targetsForDay, type RegimeId } from '../../src/domain/regimes.js';
+import type { AktivnostRed, KardioRed, Podaci, ProfilRed } from './podaci';
+import { ACTIVITY_FACTORS, type ActivityLevel, type Targets } from '../../src/domain/tdee';
+import { REGIMES, targetsForDay, type RegimeId } from '../../src/domain/regimes';
 
 const zaokruzi = (n: number, dec = 0) => {
   const f = 10 ** dec;

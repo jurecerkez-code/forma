@@ -8,7 +8,7 @@ import {
   spremnost,
   udioCilja,
   type DanOporavka,
-} from '../src/domain/spremnost.js';
+} from '../src/domain/spremnost';
 
 const bazniDani = (): DanOporavka[] =>
   Array.from({ length: 28 }, (_, i) => ({

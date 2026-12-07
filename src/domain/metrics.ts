@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from './dates.js';
+import { addDays, daysBetween } from './dates';
 
 export type Point = { date: string; value: number };
 

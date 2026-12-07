@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { effortSummary, needsDeload, nextTarget, overloadVerdict, roundToIncrement, tonnage } from '../src/domain/progression.js';
-import type { ExercisePlan } from '../src/domain/programs.js';
+import { effortSummary, needsDeload, nextTarget, overloadVerdict, roundToIncrement, tonnage } from '../src/domain/progression';
+import type { ExercisePlan } from '../src/domain/programs';
 
 const bench: ExercisePlan = {
   name: 'Bench Press',

@@ -15,7 +15,7 @@ export async function supabaseServer() {
         try {
           items.forEach(({ name, value, options }) => store.set(name, value, options));
         } catch {
-          // Server component ne smije pisati kolacice; middleware ih osvjezi.
+          // Server component ne smije pisati kolacice; proxy.ts ih osvjezi.
         }
       },
     },

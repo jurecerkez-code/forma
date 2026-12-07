@@ -1,4 +1,4 @@
-import type { ExercisePlan } from './programs.js';
+import type { ExercisePlan } from './programs';
 
 export type SetLog = { weightKg: number | null; reps: number; rir?: number | null };
 

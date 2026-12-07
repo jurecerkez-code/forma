@@ -31,7 +31,7 @@ Prvi kapitalni brojevi, muško 28 godina, 180 cm, 80 kg, umjereno aktivan, 4 tre
 
 ## 2. Baza i prijava
 
-Supabase projekt `wlninanpqzgrjymohcsm`, regija Frankfurt, shema `forma`, odvojen od ostalih projekata. Google prijava kroz Supabase Auth, middleware čuva privatne rute.
+Supabase projekt `wlninanpqzgrjymohcsm`, regija Frankfurt, shema `forma`, odvojen od ostalih projekata. Google prijava kroz Supabase Auth, `proxy.ts` (do Nexta 16 middleware) čuva privatne rute.
 
 Prva greška koja je pojela sat: PostgREST nije vidio shemu `forma` (`PGRST205`, `404 na forma.profiles`). Rješenje nije kod, nego postavka projekta: Settings > API > Exposed schemas `public, forma`. Isto vrijedi za Google provider, koji se uključuje ručno po projektu.
 

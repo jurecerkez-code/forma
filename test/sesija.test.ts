@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, obujamSetova, rekordPrije } from '../src/domain/sesija.js';
-import type { LogSesije } from '../src/domain/sesija.js';
+import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, obujamSetova, rekordPrije } from '../src/domain/sesija';
+import type { LogSesije } from '../src/domain/sesija';
 
 const serija = (kg: string, reps: string, gotov = true) => ({ kg, reps, gotov });
 

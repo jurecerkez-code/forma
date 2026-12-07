@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bmr, splitByMeals, targets } from '../src/domain/tdee.js';
+import { bmr, splitByMeals, targets } from '../src/domain/tdee';
 
 const male = {
   sex: 'male' as const,

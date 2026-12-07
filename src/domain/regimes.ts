@@ -5,7 +5,7 @@ import {
   type ActivityLevel,
   type CarbPreset,
   type Targets,
-} from './tdee.js';
+} from './tdee';
 
 export type RegimeId = 'cut' | 'maintain' | 'gain_muscle';
 export type DayType = 'training' | 'rest';

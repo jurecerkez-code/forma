@@ -4,10 +4,10 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-233%20prolaze-2f5d46" alt="233 testa">
+  <img src="https://img.shields.io/badge/testovi-248%20prolaze-2f5d46" alt="248 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/namirnice-3.096-b4471f" alt="3.096 namirnica">
-  <img src="https://img.shields.io/badge/baza-9%20tablica-6f6a5e" alt="9 tablica">
+  <img src="https://img.shields.io/badge/baza-12%20tablica-6f6a5e" alt="12 tablica">
 </p>
 
 <h3 align="center">Kalorije, makro i mikro nutrijenti, treninzi i napredak po mjesecima. Svatko ima svoj račun i vidi samo svoje.</h3>
@@ -41,16 +41,18 @@
 2. [Što danas radi](#što-danas-radi)
 3. [Kako je sve povezano](#kako-je-sve-povezano)
 4. [Baza i sigurnost](#baza-i-sigurnost)
-4. [Kako je napravljeno](docs/kako-je-napravljeno.md)
-5. [Tri režima](#tri-režima)
-6. [Šest šablona treninga](#šest-šablona-treninga)
-7. [Kako se računa](#kako-se-računa)
-8. [Progresija i deload](#progresija-i-deload)
-9. [Nutrijenti](#nutrijenti)
-10. [Brzi start](#brzi-start)
-11. [Struktura repoa](#struktura-repoa)
-12. [Gate za dizajn](#gate-za-dizajn)
-13. [Što je sljedeće](#što-je-sljedeće)
+5. [Kako je napravljeno](docs/kako-je-napravljeno.md)
+6. [Tri režima](#tri-režima)
+7. [Šest šablona treninga](#šest-šablona-treninga)
+8. [Kako se računa](#kako-se-računa)
+9. [Progresija i deload](#progresija-i-deload)
+10. [Nutrijenti](#nutrijenti)
+11. [Brzi start](#brzi-start)
+12. [AI pristup](#ai-pristup)
+13. [Google Health (Fitbit)](#google-health-fitbit)
+14. [Struktura repoa](#struktura-repoa)
+15. [Gate za dizajn](#gate-za-dizajn)
+16. [Što je sljedeće](#što-je-sljedeće)
 
 ---
 
@@ -89,7 +91,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-233 testa u 22 fajla. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a jedanaest scenarija u `features/` prolazi cijeli put kroz pravi build.
+248 testova u 24 fajla. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a jedanaest scenarija u `features/` prolazi cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -112,9 +114,11 @@ Slike nisu crtane rukom: `node tools/screens.mjs` ih snimi s produkcije u 1440 p
 ```mermaid
 flowchart LR
     L["Laptop<br/>npm run dev"] --> G["GitHub<br/>jurecerkez-code/forma"]
-    G --> CI["GitHub Actions<br/>typecheck, test, build"]
+    G --> CI["GitHub Actions<br/>typecheck, test, dizajn, build,<br/>migracije, scenariji"]
     G --> V["Vercel<br/>deploy s main grane"]
     V --> S["Supabase<br/>projekt forma, Frankfurt"]
+    V --> CR["Vercel cron<br/>Google Health sync u 4:30 UTC"]
+    CR --> S
     L --> S
     CI --> K["keepalive<br/>svaki dan u 5:17 UTC"]
     K --> S
@@ -148,7 +152,7 @@ Dvije tablice, dva upserta, nijedan duplikat pri ponovnom povlačenju.
 
 Tri servisa, tri jasne uloge:
 
-- **GitHub** je izvor istine. `main` je jedina grana, svaki push diže CI koji vrti `typecheck`, `test` i `build`. Repo je javan dok se sve ne završi, pa u njega ne ide ništa osim koda i primjera env varijabli.
+- **GitHub** je izvor istine. `main` je jedina grana, svaki push diže CI koji vrti `typecheck`, `test`, `design:check` i `build`, pusti sve migracije na prazan Postgres i prođe scenarije iz `features/` nad pravim buildom. Repo je javan dok se sve ne završi, pa u njega ne ide ništa osim koda i primjera env varijabli.
 - **Vercel** je povezan na `jurecerkez-code/forma` kroz Git integraciju. Push na `main` sam napravi produkcijski deploy na `forma-five-beryl.vercel.app`. Ručni `vercel --prod` treba samo kad se mijenjaju env varijable.
 - **Supabase** drži bazu, prijavu i slike. Projekt `wlninanpqzgrjymohcsm`, regija Frankfurt, shema `forma`, odvojen od ostalih projekata. Migracije su u repou i idu gore s CLI-jem.
 
@@ -183,17 +187,17 @@ supabase migration list --remote
 
 ## Baza i sigurnost
 
-Devet tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `aktivnost`, `uredaji_treninzi`, `veze`, `api_kljucevi`. Sve imaju uključen RLS i grant samo za `authenticated`.
+Dvanaest tablica u shemi `forma`: `profiles`, `checkins`, `sessions`, `sets`, `meals`, `dani`, `aktivnost`, `uredaji_treninzi`, `veze`, `api_kljucevi`, `moji_proizvodi` i `proizvodi`. Sve imaju uključen RLS. Jedanaest je osobnih, svaki red nosi `user_id`. Jedina zajednička je `proizvodi`, keš proizvoda s Open Food Factsa: čitaju je svi prijavljeni, a piše samo server sa service rolom, da nitko ne može podmetnuti krive brojeve.
 
 Pravila, ukratko:
 
-- Vidiš samo svoj red. Dijeljenja nema: `0013_privatno.sql` je uklonio veze između ljudi i svaku politiku koja je tuđem računu davala čitanje.
-- Pišeš isključivo svoj red. Nijedna politika ne dopušta upis u tuđe ime.
+- Vidiš samo svoj red, osim zajedničkog keša proizvoda. Dijeljenja nema: `0013_privatno.sql` je uklonio veze između ljudi i svaku politiku koja je tuđem računu davala čitanje.
+- Pišeš isključivo svoj red. Nijedna politika ne dopušta upis u tuđe ime. U `dani` ne piše nitko ručno, nego okidač kad se promijeni obrok, trening ili check-in, pa uređaj povlači samo promjene.
 - Jedan dan hrane, treninga ili check-ina ide kroz `gurni_dan` RPC, sve u jednoj transakciji, pa nema pola zapisa.
 - `gurni_dan` provjerava raspon svakog broja prije upisa. Težina, ponavljanja, makro, sve ima granicu.
-- Slike su u bucketu `checkini`, putanja je `<user_id>/...`, vlasnik piše i čita, povezana osoba čita.
+- Slike su u bucketu `checkini`, putanja je `<user_id>/...`, vlasnik piše i čita, nitko drugi ih ne vidi.
 
-Funkcije u shemi: `novi_profil`, `dotakni`, `gurni_dan`, `veza_za_sync`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`.
+Funkcije u shemi: `novi_profil`, `dotakni`, `gurni_dan`, `promjene`, `oznaci_dan`, `u_broj`, `veza_za_sync`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`, `obrisi_racun`.
 
 ---
 
@@ -383,7 +387,7 @@ Fitbit Web API je ugašen 2.11.2026, podaci idu preko Google Health API-a (`heal
 | aktivne zone | `forma.aktivnost` | `azm_min`, `zona_sagor_min`, `zona_kardio_min`, `zona_vrh_min` |
 | treninzi | `forma.uredaji_treninzi` | trajanje, kalorije, udaljenost, koraci, prosječan puls, sekunde po zonama |
 
-Upis je idempotentan: dnevni red se veže na `(user_id, datum)`, trening na `(user_id, vanjski_id)`. Ponovni sync prepisuje isti red, ne udvostručuje ga. Poslije prvog povlačenja `Povuci sad` osvježi ručno, a dashboard se otvara tek kad veza postoji.
+Upis je idempotentan: dnevni red se veže na `(user_id, datum)`, trening na `(user_id, vanjski_id)`. Ponovni sync prepisuje isti red, ne udvostručuje ga. Poslije prvog povlačenja `Povuci sad` osvježi ručno, a svaki dan u 4:30 UTC Vercel cron (`vercel.json`) povuče zadnjih 30 dana za sve veze, i kad nitko nije otvorio aplikaciju. Dashboard se otvara tek kad veza postoji.
 
 Tokeni stoje u bazi pod RLS-om, čita ih samo vlasnik reda i server. Refresh token se koristi sam kad istekne.
 
@@ -395,10 +399,11 @@ Tokeni stoje u bazi pod RLS-om, čita ih samo vlasnik reda i server. Refresh tok
 | `GOOGLE_HEALTH_CLIENT_SECRET` | njegov secret |
 | `HEALTH_STATE_SECRET` | bilo koji dugi niz, potpisuje `state` |
 | `HEALTH_REDIRECT_URI` | `https://forma-five-beryl.vercel.app/api/zdravlje/povratak` |
+| `CRON_SECRET` | bilo koji dugi niz; Vercel ga šalje dnevnom cronu u zaglavlju `Authorization`, bez njega cron vraća 401 |
 
 U Google Cloudu projekt mora imati uključen Google Health API, tri `googlehealth` scopea na Data Access i tvoj račun kao test korisnika dok app nije objavljen. Dok je OAuth aplikacija u statusu Testing, Google briše vezu nakon 7 dana; Profil tada pokaže gumb Poveži ponovno. Objava aplikacije (Publishing status: In production) to pravilo makne, uz Googleovo upozorenje o neprovjerenoj aplikaciji i granicu od 100 korisnika.
 
-Za keš proizvoda s barkodom i brisanje računa prije migracije 0015 server treba `SUPABASE_SERVICE_ROLE_KEY`. Bez njega skener radi, samo bez zajedničkog keša.
+Server treba `SUPABASE_SERVICE_ROLE_KEY` za dnevni cron, keš proizvoda s barkodom i brisanje računa prije migracije 0015. Bez njega skener radi, samo bez zajedničkog keša, a Fitbit se osvježava samo kad netko klikne `Povuci sad`.
 
 ---
 
@@ -419,6 +424,16 @@ forma/
 │  ├─ off.ts            Open Food Facts u nutrijente, kontrola barkoda
 │  ├─ obrok.ts          obrok s gramima i nutrijentima, nedavno, mikro dana
 │  ├─ metrics.ts        težina, readiness, adherencija
+│  ├─ ciljevi.ts        dnevni ciljevi iz profila, isti za Danas, Izvještaj i API
+│  ├─ profile.ts        red iz baze u brojeve za ekrane, ciljevi tek kad je sve upisano
+│  ├─ sesija.ts         jedan trening: obujam, rekordi, trajanje
+│  ├─ spremnost.ts      spremnost iz sna, HRV-a i pulsa
+│  ├─ opterecenje.ts    opterećenje dana u aktivnim zona minutama
+│  ├─ kardio.ts         kardio zone: zbrojevi, udjeli, usporedbe
+│  ├─ izvjestaj.ts      tjedni i mjesečni izvještaj, bez izmišljanja
+│  ├─ paket.ts          zapis u oblik za bazu, zarez u broju ne zaglavi red
+│  ├─ spajanje.ts       zapis s računa i s uređaja u jedan, noviji dan pobjeđuje
+│  ├─ dalje.ts          kamo nakon prijave, samo na istu adresu
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
 ├─ app/                 ekrani i rute
 ├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
@@ -427,10 +442,14 @@ forma/
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
 ├─ data/exercises.json  37 vježbi s opisom
 ├─ public/podaci/       baza namirnica (CIQUAL), servisni radnik je čuva za rad bez mreže
-├─ scripts/namirnice.py gradi bazu namirnica iz CIQUAL tablice
-├─ test/                233 testa
+├─ scripts/
+│  ├─ namirnice.py      gradi bazu namirnica iz CIQUAL tablice
+│  ├─ uvuci_slike.py    slike vježbi u public/vjezbe, bez CDN-a
+│  └─ ikone.py          favicon i ikone za početni ekran
+├─ test/                248 testova u 24 fajla
 ├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
+│  ├─ arhitektura.md    kako su dijelovi povezani i tko što smije
 │  ├─ design-rules.md   pravila koja se provjeravaju prije svakog UI PR-a
 │  ├─ kako-je-napravljeno.md  redoslijed gradnje, odluke i greške
 │  └─ images/           hero i figure
@@ -438,6 +457,7 @@ forma/
 │  ├─ make-hero.mjs     generira hero iz HTML-a
 │  ├─ lazni-supabase.mjs  lažni Supabase i Open Food Facts za scenarije
 │  ├─ kopiraj-zxing.mjs  čitač barkoda za iPhone u public/zxing prije builda
+│  ├─ screens.mjs       snimke ekrana s produkcije za docs/images
 │  └─ sloplint.mjs      gate za dizajn, MIT
 └─ PLAN.md              plan i obrazloženja
 ```

@@ -8,7 +8,7 @@ Sve tvrdnje o Kahunasu dolaze iz REA analize njihovog web bundlea (dokazi niža)
 
 **Odluke donesene 5.12.2026:**
 
-- Ime: Forma. Repo `jurecerkez-code/forma`, privatno. Ime se može promijeniti kasnije, cijena je jedno preimenovanje.
+- Ime: Forma. Repo `jurecerkez-code/forma`, javan dok se ne završi. Ime se može promijeniti kasnije, cijena je jedno preimenovanje.
 - Uređaj: Fitbit Air, screenless, kupljen za 99 EUR. Nema GPS, nema ECG, ima HRV, SpO2, temperaturu kože, disanje, faze sna.
 - Jezik sučelja: hrvatski, nazivi vježbi na engleskom.
 - Korisnici: svi troje od prve faze, ista aplikacija, svatko svoj login i svoje podatke.

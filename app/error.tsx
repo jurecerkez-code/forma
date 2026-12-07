@@ -4,7 +4,7 @@ export default function Greska({ reset }: { error: Error; reset: () => void }) {
   return (
     <main className="stranica max-w-md justify-center">
       <h1 className="naslov">Ova stranica se nije učitala</h1>
-      <p className="mt-3 text-base text-muted">
+      <p className="mt-3 text-[1.0625rem] text-muted">
         Podaci ti nisu izgubljeni. Osvježi stranicu ili se vrati na Danas i nastavi gdje si stao.
       </p>
       <div className="mt-6 flex items-baseline gap-4">
@@ -15,7 +15,7 @@ export default function Greska({ reset }: { error: Error; reset: () => void }) {
         >
           Pokušaj ponovno
         </button>
-        <a href="/" className="veza text-sm text-muted">
+        <a href="/" className="veza">
           Idi na Danas
         </a>
       </div>

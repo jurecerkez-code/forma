@@ -8,6 +8,8 @@ import { Skener } from '@/lib/Skener';
 import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
 import { spremiMojProizvod } from '@/lib/actions';
 import { traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
+import { CalendarDays, ChevronDown, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
+import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
 import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
 
 type Izabran = { ime: string; na100: Record<string, number>; izvor?: string; opis?: string };
@@ -22,6 +24,7 @@ const br = (v: string) => {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 const dec = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+const tisuce = (n: number) => Math.round(n).toLocaleString('hr-HR');
 const recenica = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
 const iznos = (n: number) => n.toLocaleString('hr-HR', { maximumFractionDigits: n >= 10 ? 0 : n >= 1 ? 1 : 2 });
 const makro = (kcal: number, p: number, u: number, m: number) => `${Math.round(kcal)} kcal, P ${dec(p)}, UH ${dec(u)}, M ${dec(m)}`;
@@ -181,41 +184,28 @@ export function HranaKlijent() {
     setPoruka(`Dodano ${iz.length} ${iz.length === 1 ? 'obrok' : 'obroka'} s prethodnog dana.`);
   }
 
-  const red = (label: string, gotovo: number, ciljano: number, jedinica = 'g') => {
-    const postotak = ciljano ? Math.min(100, Math.round((gotovo / ciljano) * 100)) : 0;
-    return (
-      <div key={label}>
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="text-muted">{label}</span>
-          <span>
-            {Math.round(gotovo)}
-            <span className="text-muted">
-              {' '}
-              od {ciljano} {jedinica}
-            </span>
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={label}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={postotak}
-          className="mt-1 h-2 w-full overflow-hidden rounded-sm bg-line"
-        >
-          <div className="h-full bg-acc" style={{ width: `${postotak}%` }} />
-        </div>
+  const red = (label: string, gotovo: number, ciljano: number) => (
+    <div key={label}>
+      <div className="flex items-baseline justify-between text-[0.9375rem]">
+        <span className="text-muted">{label}</span>
+        <span>
+          <span className="broj font-semibold">{Math.round(gotovo)}</span>
+          <span className="text-muted"> od {ciljano} g</span>
+        </span>
       </div>
-    );
-  };
+      <Traka className="mt-1.5" udio={ciljano ? gotovo / ciljano : 0} oznaka={label} kategorija="hrana" />
+    </div>
+  );
 
   const izabranG = br(grama);
   const pregled = izabran ? obrokIzNamirnice(izabran.ime, izabran.na100, izabranG) : null;
+  const redNamirnice = 'red w-full flex-wrap gap-x-3 text-left active:opacity-60';
 
   return (
     <>
-      <div className="mt-6 max-w-xs">
-        <label htmlFor="hrana-datum" className="oznaka">
+      <div className="kartica red py-1.5">
+        <label htmlFor="hrana-datum" className="flex items-center gap-2 font-medium">
+          <CalendarDays aria-hidden="true" className="size-5 text-hrana-tekst" strokeWidth={2.2} />
           Dan
         </label>
         <input
@@ -223,71 +213,86 @@ export function HranaKlijent() {
           type="date"
           value={datum}
           onChange={(e) => e.target.value && setDatum(e.target.value)}
-          className="polje mt-1"
+          className="polje w-auto min-w-0 py-1.5"
         />
       </div>
 
-      <section aria-labelledby="hrana-cilj" className="sekcija">
-        <h2 id="hrana-cilj" className="text-base font-semibold">
-          {cilj ? `Cilj za dan ${trenirano ? 'treninga' : 'odmora'}` : 'Cilj'}
-        </h2>
-        <div className="mt-3 space-y-3">
-          {cilj ? (
-            <>
-              {red('Kalorije', zbroj.kcal, cilj.kcal, 'kcal')}
+      <Kartica
+        id="hrana-cilj"
+        naslov={cilj ? `Cilj za dan ${trenirano ? 'treninga' : 'odmora'}` : 'Cilj'}
+        kategorija="hrana"
+        ikona={Target}
+      >
+        {cilj ? (
+          <>
+            <div className="flex items-center gap-4">
+              <Prsten udio={cilj.kcal ? zbroj.kcal / cilj.kcal : 0} oznaka="Kalorije" kategorija="hrana" velicina={76} debljina={9}>
+                <span aria-hidden="true" className="broj text-[0.9375rem]">
+                  {cilj.kcal ? Math.round((zbroj.kcal / cilj.kcal) * 100) : 0}%
+                </span>
+              </Prsten>
+              <div>
+                <Brojka vrijednost={tisuce(zbroj.kcal)} jedinica={`od ${tisuce(cilj.kcal)} kcal`} />
+                <p className="mt-1 text-[0.9375rem] text-muted">
+                  {cilj.kcal - zbroj.kcal >= 0
+                    ? `Još ${tisuce(cilj.kcal - zbroj.kcal)} kcal`
+                    : `${tisuce(zbroj.kcal - cilj.kcal)} kcal preko cilja`}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 space-y-3">
               {red('Proteini', zbroj.p, cilj.proteinG)}
               {red('Ugljikohidrati', zbroj.u, cilj.carbsG)}
               {red('Masti', zbroj.m, cilj.fatG)}
-            </>
-          ) : (
-            <p className="text-sm text-muted">
-              Ciljevi se računaju iz profila.{' '}
-              <a href="/profil" className="underline">
-                Upiši tijelo i cilj u Profilu
-              </a>
-              .
-            </p>
-          )}
-        </div>
-      </section>
+            </div>
+          </>
+        ) : (
+          <p className="text-[0.9375rem] text-muted">
+            Ciljevi se računaju iz profila.{' '}
+            <a href="/profil" className="font-medium text-acc">
+              Upiši tijelo i cilj u Profilu
+            </a>
+            .
+          </p>
+        )}
+      </Kartica>
 
-      <section aria-labelledby="hrana-dodaj" className="sekcija">
-        <h2 id="hrana-dodaj" className="text-base font-semibold">
-          Dodaj
-        </h2>
-
-        <button
-          type="button"
+      <Kartica id="hrana-dodaj" naslov="Dodaj" kategorija="hrana" ikona={Plus}>
+        <Gumb
           onClick={() => {
             setSkener(!skener);
             setIzabran(null);
             setNepoznat(null);
           }}
           aria-expanded={skener}
-          className="gumb-glavni mt-3 w-full sm:w-auto"
+          ikona={skener ? X : ScanBarcode}
+          sirina="puna"
         >
           {skener ? 'Zatvori skener' : 'Skeniraj barkod'}
-        </button>
+        </Gumb>
 
         {skener ? <Skener onKod={(kod) => void poBarkodu(kod)} onZatvori={() => setSkener(false)} /> : null}
 
         <label htmlFor="hrana-trazi" className="oznaka mt-5 block">
           Ili potraži namirnicu
         </label>
-        <input
-          id="hrana-trazi"
-          type="search"
-          value={trazi}
-          autoComplete="off"
-          onChange={(e) => {
-            setTrazi(e.target.value);
-            setIzabran(null);
-          }}
-          placeholder="npr. piletina, zobene, jogurt"
-          aria-describedby="hrana-trazi-p"
-          className="polje mt-1"
-        />
-        <p id="hrana-trazi-p" className="mt-1 text-xs text-muted">
+        <div className="polje mt-1 flex items-center gap-2 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc">
+          <Search aria-hidden="true" className="size-[1.125rem] shrink-0 text-muted" strokeWidth={2.4} />
+          <input
+            id="hrana-trazi"
+            type="search"
+            value={trazi}
+            autoComplete="off"
+            onChange={(e) => {
+              setTrazi(e.target.value);
+              setIzabran(null);
+            }}
+            placeholder="npr. piletina, zobene, jogurt"
+            aria-describedby="hrana-trazi-p"
+            className="w-full min-w-0 bg-transparent outline-none"
+          />
+        </div>
+        <p id="hrana-trazi-p" className="mt-1.5 text-[0.8125rem] text-muted">
           {bazaGreska
             ? 'Baza namirnica se nije učitala. Otvori stranicu jednom s mrežom.'
             : baza
@@ -297,7 +302,7 @@ export function HranaKlijent() {
 
         {trazi.trim().length >= 2 && baza && !izabran ? (
           rezultati.length ? (
-            <ul className="mt-2 border-t border-line" aria-label="Rezultati pretrage">
+            <ul className="popis mt-2" aria-label="Rezultati pretrage">
               {rezultati.map((s) => (
                 <li key={s.id}>
                   <button
@@ -306,32 +311,37 @@ export function HranaKlijent() {
                       izaberi({ ime: s.i, na100: s.n, izvor: `baza:${s.id}`, opis: 'Vrijednosti na 100 g.' });
                       setTrazi(s.i);
                     }}
-                    className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 border-b border-line py-2 text-left text-sm hover:bg-card"
+                    className={redNamirnice}
                   >
-                    <span>{s.i}</span>
-                    <span className="text-muted">{makro(s.n.kcal ?? 0, s.n.protein_g ?? 0, s.n.carbs_g ?? 0, s.n.fat_g ?? 0)}</span>
+                    <span className="min-w-0">{s.i}</span>
+                    <span className="text-[0.8125rem] text-muted">
+                      {makro(s.n.kcal ?? 0, s.n.protein_g ?? 0, s.n.carbs_g ?? 0, s.n.fat_g ?? 0)}
+                    </span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-muted">Nema te namirnice. Probaj drugu riječ ili je upiši ručno.</p>
+            <p className="mt-3 text-[0.9375rem] text-muted">Nema te namirnice. Probaj drugu riječ ili je upiši ručno.</p>
           )
         ) : null}
 
         {!trazi.trim() && !izabran && !skener && zadnje.length ? (
           <div className="mt-4">
-            <h3 className="oznaka">Nedavno</h3>
-            <ul className="mt-1 border-t border-line">
+            <h3 className="text-[0.8125rem] font-semibold text-muted">Nedavno</h3>
+            <ul className="popis mt-1">
               {zadnje.map((z) => (
                 <li key={z.ime}>
                   <button
                     type="button"
                     onClick={() => izaberi({ ime: z.ime, na100: z.na100, izvor: z.izvor }, z.g)}
-                    className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 border-b border-line py-2 text-left text-sm hover:bg-card"
+                    className={redNamirnice}
                   >
-                    <span>{z.ime}</span>
-                    <span className="text-muted">zadnje {dec(z.g)} g</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <History aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={2.2} />
+                      {z.ime}
+                    </span>
+                    <span className="text-[0.8125rem] text-muted">zadnje {dec(z.g)} g</span>
                   </button>
                 </li>
               ))}
@@ -341,60 +351,61 @@ export function HranaKlijent() {
 
         {izabran && pregled ? (
           <form
-            className="mt-3 rounded-sm border border-edge p-4"
+            className="panel mt-3"
             onSubmit={(e) => {
               e.preventDefault();
               dodajIzabran();
             }}
           >
-            <p className="text-sm font-semibold">{izabran.ime}</p>
-            {izabran.opis ? <p className="text-xs text-muted">{izabran.opis}</p> : null}
-            <div className="mt-2 flex items-center gap-3">
+            <p className="font-semibold">{izabran.ime}</p>
+            {izabran.opis ? <p className="text-[0.8125rem] text-muted">{izabran.opis}</p> : null}
+            <div className="mt-3 flex items-center gap-3">
               <label htmlFor="hrana-grama" className="sr-only">
                 Količina u gramima
               </label>
-              <input
-                ref={gramaPolje}
-                id="hrana-grama"
-                inputMode="decimal"
-                value={grama}
-                onChange={(e) => setGrama(e.target.value)}
-                className="polje w-24 text-lg"
-              />
-              <span aria-hidden="true" className="text-sm text-muted">
-                g
-              </span>
-              <span className="flex-1 text-right text-sm text-muted" aria-live="polite">
+              <div className="polje flex w-32 items-center gap-1 bg-card focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc">
+                <input
+                  ref={gramaPolje}
+                  id="hrana-grama"
+                  inputMode="decimal"
+                  value={grama}
+                  onChange={(e) => setGrama(e.target.value)}
+                  className="broj w-full min-w-0 bg-transparent text-[1.1875rem] outline-none"
+                />
+                <span aria-hidden="true" className="text-muted">
+                  g
+                </span>
+              </div>
+              <span className="flex-1 text-right text-[0.8125rem] text-muted" aria-live="polite">
                 {makro(pregled.kcal, pregled.p, pregled.u, pregled.m)}
               </span>
             </div>
             <div className="mt-3 flex flex-wrap gap-3">
-              <button type="submit" disabled={izabranG <= 0} className="gumb-glavni flex-1">
+              <Gumb type="submit" disabled={izabranG <= 0} className="flex-1">
                 Dodaj u dan
-              </button>
-              <button
-                type="button"
+              </Gumb>
+              <Gumb
+                varijanta="sporedni"
                 onClick={() => {
                   setIzabran(null);
                   setTrazi('');
                 }}
-                className="gumb-sporedni"
               >
                 Odustani
-              </button>
+              </Gumb>
             </div>
           </form>
         ) : null}
 
         {nepoznat ? (
           <form
-            className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 rounded-sm border border-edge p-4 sm:grid-cols-3"
+            className="panel mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3"
             onSubmit={(e) => {
               e.preventDefault();
               void spremiDeklaraciju();
             }}
           >
-            <p className="col-span-2 text-sm sm:col-span-3">
+            <p className="col-span-2 text-[0.9375rem] sm:col-span-3">
               Proizvoda {nepoznat} nema u bazi. Prepiši vrijednosti na 100 g s deklaracije; sljedeći put se nađe sam.
             </p>
             <div className="col-span-2 sm:col-span-3">
@@ -405,7 +416,7 @@ export function HranaKlijent() {
                 id="dekl-naziv"
                 value={deklaracija.naziv}
                 onChange={(e) => setDeklaracija({ ...deklaracija, naziv: e.target.value })}
-                className="polje mt-1"
+                className="polje mt-1 bg-card"
               />
             </div>
             {(
@@ -427,41 +438,37 @@ export function HranaKlijent() {
                   inputMode="decimal"
                   value={deklaracija[k]}
                   onChange={(e) => setDeklaracija({ ...deklaracija, [k]: e.target.value })}
-                  className="polje mt-1"
+                  className="polje mt-1 bg-card"
                 />
               </div>
             ))}
             <div className="col-span-2 flex flex-wrap gap-3 sm:col-span-3">
-              <button
-                type="submit"
-                disabled={!deklaracija.naziv.trim() || deklaracija.kcal.trim() === ''}
-                className="gumb-glavni flex-1"
-              >
+              <Gumb type="submit" disabled={!deklaracija.naziv.trim() || deklaracija.kcal.trim() === ''} className="flex-1">
                 Spremi proizvod
-              </button>
-              <button type="button" onClick={() => setNepoznat(null)} className="gumb-sporedni">
+              </Gumb>
+              <Gumb varijanta="sporedni" onClick={() => setNepoznat(null)}>
                 Odustani
-              </button>
+              </Gumb>
             </div>
           </form>
         ) : null}
 
-        <p role="status" className="mt-2 text-sm text-muted">
+        <p role="status" className="mt-2 text-[0.9375rem] text-muted">
           {poruka ?? ''}
         </p>
 
-        <div className="mt-2 flex flex-wrap gap-x-5">
-          <button type="button" onClick={() => setRucno(!rucno)} aria-expanded={rucno} className="veza text-sm text-muted">
+        <div className="mt-2 flex flex-wrap gap-x-5 border-t border-line pt-1">
+          <Gumb varijanta="tekst" ikona={PencilLine} onClick={() => setRucno(!rucno)} aria-expanded={rucno}>
             {rucno ? 'Zatvori ručni unos' : 'Ručni unos'}
-          </button>
-          <button type="button" onClick={kopirajJucer} className="veza whitespace-nowrap text-sm text-muted">
+          </Gumb>
+          <Gumb varijanta="tekst" ikona={Copy} onClick={kopirajJucer} className="whitespace-nowrap">
             Dodaj obroke s prethodnog dana
-          </button>
+          </Gumb>
         </div>
 
         {rucno ? (
           <form
-            className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-5"
+            className="panel mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-5"
             onSubmit={(e) => {
               e.preventDefault();
               dodajRucno();
@@ -475,7 +482,7 @@ export function HranaKlijent() {
                 id="rucno-ime"
                 value={novi.ime}
                 onChange={(e) => setNovi({ ...novi, ime: e.target.value })}
-                className="polje mt-1"
+                className="polje mt-1 bg-card"
               />
             </div>
             {(
@@ -495,36 +502,33 @@ export function HranaKlijent() {
                   inputMode="decimal"
                   value={novi[k]}
                   onChange={(e) => setNovi({ ...novi, [k]: e.target.value })}
-                  className="polje mt-1"
+                  className="polje mt-1 bg-card"
                 />
               </div>
             ))}
-            <button type="submit" disabled={!novi.ime.trim()} className="gumb-glavni self-end">
+            <Gumb type="submit" disabled={!novi.ime.trim()} className="col-span-2 sm:col-span-1 sm:self-end">
               Dodaj
-            </button>
+            </Gumb>
           </form>
         ) : null}
-      </section>
+      </Kartica>
 
-      <section aria-labelledby="hrana-dan" className="sekcija">
-        <h2 id="hrana-dan" className="text-base font-semibold">
-          Pojedeno
-        </h2>
+      <Kartica id="hrana-dan" naslov="Pojedeno" kategorija="hrana" ikona={Utensils} desno={obroci.length ? `${Math.round(zbroj.kcal)} kcal` : undefined}>
         {obroci.length ? (
-          <ul className="mt-2 border-t border-line">
+          <ul className="popis">
             {obroci.map((o, i) => {
               const { ime, g } = imeIGrami(o);
               return (
-                <li key={i} className="border-b border-line py-2 text-sm">
+                <li key={i} className="py-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block">{ime}</span>
-                      <span className="block text-muted">
+                      <span className="block font-medium">{ime}</span>
+                      <span className="block text-[0.8125rem] text-muted">
                         {g ? `${dec(g)} g, ` : ''}
                         {makro(o.kcal, o.p, o.u, o.m)}
                       </span>
                     </span>
-                    <span className="flex shrink-0 gap-x-4">
+                    <span className="flex shrink-0 gap-x-1">
                       {o.g ? (
                         <button
                           type="button"
@@ -533,12 +537,12 @@ export function HranaKlijent() {
                             setNovaKolicina(String(o.g));
                           }}
                           aria-expanded={uredi === i}
-                          className="veza text-muted"
+                          className="veza px-1.5 text-[0.9375rem]"
                         >
                           Količina<span className="sr-only"> za {ime}</span>
                         </button>
                       ) : null}
-                      <button type="button" onClick={() => obrisi(i)} className="veza text-muted">
+                      <button type="button" onClick={() => obrisi(i)} className="veza px-1.5 text-[0.9375rem] text-opasno">
                         Obriši<span className="sr-only"> {ime}</span>
                       </button>
                     </span>
@@ -565,9 +569,9 @@ export function HranaKlijent() {
                       <span aria-hidden="true" className="text-muted">
                         g
                       </span>
-                      <button type="submit" disabled={br(novaKolicina) <= 0} className="gumb-sporedni">
+                      <Gumb type="submit" varijanta="sporedni" disabled={br(novaKolicina) <= 0}>
                         Spremi
-                      </button>
+                      </Gumb>
                     </form>
                   ) : null}
                 </li>
@@ -575,23 +579,25 @@ export function HranaKlijent() {
             })}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-muted">Za ovaj dan još nema obroka. Skeniraj barkod ili potraži namirnicu gore.</p>
+          <p className="text-[0.9375rem] text-muted">Za ovaj dan još nema obroka. Skeniraj barkod ili potraži namirnicu gore.</p>
         )}
-      </section>
+      </Kartica>
 
       {mikro.stavke.length ? (
-        <section aria-labelledby="hrana-mikro" className="sekcija">
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center">
-              <h2 id="hrana-mikro" className="text-base font-semibold">
+        <section aria-labelledby="hrana-mikro" className="kartica">
+          <details className="group">
+            <summary className="-my-2 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <h2 id="hrana-mikro" className="flex items-center gap-1.5 text-[0.9375rem] font-semibold text-hrana-tekst">
+                <Pill aria-hidden="true" className="size-[1.125rem]" strokeWidth={2.4} />
                 Vitamini i minerali
               </h2>
+              <ChevronDown aria-hidden="true" className="size-4 text-muted transition-transform group-open:rotate-180" strokeWidth={2.6} />
             </summary>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-3 text-[0.8125rem] text-muted">
               Zbroj iz {mikro.saPodacima} od {mikro.ukupno} obroka koji imaju podatke. Ručni unos ih nema. Postotak je od EU
               referentne vrijednosti za odrasle.
             </p>
-            <table className="mt-3 w-full text-sm">
+            <table className="mt-2 w-full text-[0.9375rem]">
               <thead className="sr-only">
                 <tr>
                   <th scope="col">Nutrijent</th>
@@ -601,14 +607,23 @@ export function HranaKlijent() {
               </thead>
               <tbody>
                 {mikro.stavke.map((s) => (
-                  <tr key={s.kod} className="border-b border-line">
-                    <th scope="row" className="py-2 text-left font-normal text-muted">
+                  <tr key={s.kod} className="border-t border-line">
+                    <th scope="row" className="py-2 text-left font-normal">
                       {s.label}
                     </th>
-                    <td className="py-2 text-right">
+                    <td className="py-2 text-right text-muted">
                       {iznos(s.iznos)} {s.jedinica}
                     </td>
-                    <td className="w-16 py-2 text-right">{s.postotak === null ? '' : `${s.postotak} %`}</td>
+                    <td className="w-24 py-2 pl-3">
+                      {s.postotak === null ? null : (
+                        <span className="flex items-center justify-end gap-2">
+                          <span className="broj text-[0.8125rem]">{s.postotak} %</span>
+                          <span aria-hidden="true" className="traka h-1.5 w-8">
+                            <span className="block h-full rounded-full bg-hrana" style={{ width: `${Math.min(100, s.postotak)}%` }} />
+                          </span>
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -617,7 +632,7 @@ export function HranaKlijent() {
         </section>
       ) : null}
 
-      <p className="mt-10 text-xs text-muted">
+      <p className="mt-6 px-1 text-[0.8125rem] text-muted">
         Namirnice:{' '}
         <a href="https://ciqual.anses.fr" className="underline" rel="noopener noreferrer" target="_blank">
           ANSES CIQUAL 2020

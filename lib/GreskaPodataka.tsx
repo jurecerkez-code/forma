@@ -7,7 +7,7 @@ export function GreskaPodataka({ greske }: { greske: ({ message: string } | null
   if (!prave.length) return null;
   for (const g of prave) console.error('forma: upit nije prosao', g.message);
   return (
-    <p role="alert" className="sekcija text-sm">
+    <p role="alert" className="kartica text-[0.9375rem]">
       Dio podataka se trenutno ne može učitati, pa ovaj prikaz nije potpun. Osvježi stranicu za minutu. Ako se ponavlja,
       provjeri je li pokrenuta zadnja migracija baze.
     </p>

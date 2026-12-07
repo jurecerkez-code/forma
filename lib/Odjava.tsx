@@ -41,7 +41,7 @@ export function Odjava({ className = '' }: { className?: string }) {
   if (stanje === 'upozori') {
     return (
       <div className="mt-3" role="alert">
-        <p className="text-sm">
+        <p className="text-[0.9375rem]">
           {ceka === 1 ? '1 dan još nije na računu.' : `${ceka} dana još nisu na računu.`} Odjava ih briše s ovog
           uređaja.
         </p>
@@ -49,7 +49,7 @@ export function Odjava({ className = '' }: { className?: string }) {
           <button type="button" onClick={() => setStanje('mirno')} className="gumb-sporedni">
             Ostani prijavljen
           </button>
-          <button type="button" onClick={() => odjavi(true)} className="gumb-sporedni">
+          <button type="button" onClick={() => odjavi(true)} className="gumb-opasni">
             Odjavi se svejedno
           </button>
         </div>

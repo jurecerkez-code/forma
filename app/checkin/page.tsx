@@ -7,6 +7,8 @@ import { posalji, useSinkronizacija } from '@/lib/sync';
 import { useSlike } from '@/lib/slike';
 import { obrisiSlike } from '@/lib/actions';
 import { prikaziDatum } from '@/src/domain/dates';
+import { Camera, CalendarDays, History, Ruler } from 'lucide-react';
+import { Gumb, Kartica, Zaglavlje } from '@/lib/ui';
 
 const POLJA: { kljuc: 'kg' | 'struk' | 'ruka' | 'noga'; label: string; jedinica: string }[] = [
   { kljuc: 'kg', label: 'Težina', jedinica: 'kg' },
@@ -33,11 +35,12 @@ function SlikaPolje({
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative aspect-3/4 overflow-hidden rounded-sm border border-line bg-card">
+      <div className="relative aspect-3/4 overflow-hidden rounded-md bg-fill">
         {izvor ? (
           <img src={izvor} alt={`Check-in, ${naziv.toLowerCase()}`} className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full items-center justify-center px-2 text-center text-sm text-muted">
+          <span className="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-[0.8125rem] text-muted">
+            <Camera aria-hidden="true" className="size-6" strokeWidth={1.8} />
             {ima ? 'Učitavam' : naziv}
           </span>
         )}
@@ -45,7 +48,7 @@ function SlikaPolje({
       <input id={id} type="file" accept="image/*" onChange={(e) => onIzbor(e.target.files?.[0])} className="peer sr-only" />
       <label
         htmlFor={id}
-        className="gumb-sporedni cursor-pointer text-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+        className="gumb-sporedni cursor-pointer px-2 text-[0.9375rem] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acc"
       >
         {ima ? 'Zamijeni' : 'Dodaj'}
         <span className="sr-only"> sliku {naziv.toLowerCase()}</span>
@@ -133,14 +136,12 @@ export default function CheckinStranica() {
     <main className="stranica">
       <Nav />
 
-      <header className="mt-8">
-        <h1 className="naslov">Check-in</h1>
-        <p className="mt-2 text-sm text-muted">Jednom tjedno, ujutro prije jela. Isto svjetlo i ista poza za slike.</p>
-      </header>
+      <Zaglavlje naslov="Check-in" opis="Jednom tjedno, ujutro prije jela. Isto svjetlo i ista poza za slike." />
 
-      <form onSubmit={spremi} className="sekcija space-y-8">
-        <div className="max-w-xs">
-          <label htmlFor="checkin-datum" className="oznaka">
+      <form onSubmit={spremi}>
+        <div className="kartica red py-1.5">
+          <label htmlFor="checkin-datum" className="flex items-center gap-2 font-medium">
+            <CalendarDays aria-hidden="true" className="size-5 text-tijelo-tekst" strokeWidth={2.2} />
             Datum
           </label>
           <input
@@ -149,96 +150,95 @@ export default function CheckinStranica() {
             value={datum}
             max={danas()}
             onChange={(e) => e.target.value && setDatum(e.target.value)}
-            className="polje mt-1"
+            className="polje w-auto min-w-0 py-1.5"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+        <Kartica id="checkin-mjere" naslov="Mjere" kategorija="tijelo" ikona={Ruler}>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
           {POLJA.map((p) => (
             <div key={p.kljuc}>
               <label htmlFor={`checkin-${p.kljuc}`} className="oznaka">
                 {p.label}
                 <span className="sr-only">, {p.jedinica}</span>
               </label>
-              <div className="mt-1 flex items-baseline gap-2">
+              <div className="polje mt-1 flex items-center gap-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc">
                 <input
                   id={`checkin-${p.kljuc}`}
                   inputMode="decimal"
                   autoComplete="off"
                   value={polja[p.kljuc] ?? ''}
                   onChange={(e) => setPolja({ ...polja, [p.kljuc]: e.target.value })}
-                  className="polje text-2xl font-semibold"
+                  className="broj w-full min-w-0 bg-transparent text-[1.5rem] outline-none"
                 />
-                <span aria-hidden="true" className="text-sm text-muted">
+                <span aria-hidden="true" className="text-muted">
                   {p.jedinica}
                 </span>
               </div>
             </div>
           ))}
         </div>
+        </Kartica>
 
-        <fieldset>
-          <legend className="oznaka">Slike, vidiš ih samo ti</legend>
-          <div className="mt-2 grid grid-cols-3 gap-3">
-            {FOTKE.map((naziv, i) => (
-              <SlikaPolje key={naziv} naziv={naziv} izvor={izvor(foto[i])} ima={!!foto[i]} onIzbor={(f) => slika(i, f)} />
-            ))}
-          </div>
-        </fieldset>
+        <Kartica id="checkin-slike" naslov="Slike" kategorija="tijelo" ikona={Camera} desno="vidiš ih samo ti">
+          <fieldset>
+            <legend className="sr-only">Slike, vidiš ih samo ti</legend>
+            <div className="grid grid-cols-3 gap-3">
+              {FOTKE.map((naziv, i) => (
+                <SlikaPolje key={naziv} naziv={naziv} izvor={izvor(foto[i])} ima={!!foto[i]} onIzbor={(f) => slika(i, f)} />
+              ))}
+            </div>
+          </fieldset>
+        </Kartica>
 
-        <div>
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className="gumb-glavni w-full sm:w-auto">
-              Spremi check-in
-            </button>
-            {postoji && !brisanje ? (
-              <button type="button" onClick={() => setBrisanje(true)} className="gumb-sporedni">
-                Obriši ovaj dan
-              </button>
-            ) : null}
-          </div>
+        <div className="mt-4">
+          <Gumb type="submit" sirina="puna">
+            Spremi check-in
+          </Gumb>
+          {postoji && !brisanje ? (
+            <Gumb varijanta="tekst" onClick={() => setBrisanje(true)} className="mt-1 w-full justify-center text-opasno">
+              Obriši ovaj dan
+            </Gumb>
+          ) : null}
           {brisanje ? (
-            <div role="alert" className="mt-3 rounded-sm border border-edge p-3 text-sm">
+            <div role="alert" className="kartica text-[0.9375rem]">
               <p>Obrisati check-in za {prikaziDatum(datum)} zajedno sa slikama s ovog dana?</p>
-              <div className="mt-2 flex flex-wrap gap-3">
-                <button type="button" onClick={obrisi} className="gumb-glavni">
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Gumb varijanta="opasni" onClick={obrisi}>
                   Obriši
-                </button>
-                <button type="button" onClick={() => setBrisanje(false)} className="gumb-sporedni">
+                </Gumb>
+                <Gumb varijanta="sporedni" onClick={() => setBrisanje(false)}>
                   Odustani
-                </button>
+                </Gumb>
               </div>
             </div>
           ) : null}
-          <p role="status" className="mt-3 text-sm text-muted">
+          <p role="status" className="mt-2 px-1 text-[0.9375rem] text-muted">
             {poruka ?? ''}
           </p>
         </div>
       </form>
 
-      <section aria-labelledby="povijest" className="sekcija">
-        <h2 id="povijest" className="text-base font-semibold">
-          Povijest
-        </h2>
+      <Kartica id="povijest" naslov="Povijest" kategorija="tijelo" ikona={History}>
         {povijest.length ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full text-[0.9375rem]">
               <caption className="sr-only">Zadnjih osam check-ina</caption>
               <thead>
-                <tr className="text-muted">
-                  <th scope="col" className="py-2 text-left font-normal">
+                <tr className="text-[0.8125rem] text-muted">
+                  <th scope="col" className="pb-1 text-left font-normal">
                     Datum
                   </th>
-                  <th scope="col" className="py-2 text-right font-normal">
+                  <th scope="col" className="pb-1 text-right font-normal">
                     kg
                   </th>
-                  <th scope="col" className="py-2 text-right font-normal">
+                  <th scope="col" className="pb-1 text-right font-normal">
                     Struk
                   </th>
-                  <th scope="col" className="py-2 text-right font-normal">
+                  <th scope="col" className="pb-1 text-right font-normal">
                     Ruka
                   </th>
-                  <th scope="col" className="py-2 text-right font-normal">
+                  <th scope="col" className="pb-1 text-right font-normal">
                     Bedro
                   </th>
                 </tr>
@@ -251,7 +251,7 @@ export default function CheckinStranica() {
                         {prikaziDatum(d)}
                       </button>
                     </th>
-                    <td className="py-1 text-right">{prikaz(c.kg)}</td>
+                    <td className="broj py-1 text-right">{prikaz(c.kg)}</td>
                     <td className="py-1 text-right">{prikaz(c.struk)}</td>
                     <td className="py-1 text-right">{prikaz(c.ruka)}</td>
                     <td className="py-1 text-right">{prikaz(c.noga)}</td>
@@ -261,9 +261,9 @@ export default function CheckinStranica() {
             </table>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-muted">Još nema check-ina. Upiši težinu gore i spremi.</p>
+          <p className="text-[0.9375rem] text-muted">Još nema check-ina. Upiši težinu gore i spremi.</p>
         )}
-      </section>
+      </Kartica>
     </main>
   );
 }

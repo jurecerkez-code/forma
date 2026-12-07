@@ -2,6 +2,31 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
+import {
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Flame,
+  Footprints,
+  Moon,
+  PersonStanding,
+  Printer,
+  Utensils,
+  type LucideIcon,
+} from 'lucide-react';
+import { Gumb, GumbVeza, IkonaPolje, Kartica, Segment, Zaglavlje, type Kategorija } from '@/lib/ui';
+
+// Svaki blok izvjestaja nosi boju i ikonu svoje kategorije, kao na Danas.
+const KATEGORIJA_BLOKA: Record<string, { ikona: LucideIcon; kategorija: Kategorija }> = {
+  kalorije: { ikona: Utensils, kategorija: 'hrana' },
+  protein: { ikona: Flame, kategorija: 'hrana' },
+  trening: { ikona: Dumbbell, kategorija: 'trening' },
+  kardio: { ikona: Activity, kategorija: 'srce' },
+  tezina: { ikona: PersonStanding, kategorija: 'tijelo' },
+  san: { ikona: Moon, kategorija: 'san' },
+  koraci: { ikona: Footprints, kategorija: 'trening' },
+};
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { useSinkronizacija } from '@/lib/sync';
 import { addDays, daysBetween, fromISO, monthRange, toISO, weekStart } from '@/src/domain/dates';
@@ -227,98 +252,108 @@ export function IzvjestajEkran({
         <Nav />
       </div>
 
-      <header className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="naslov">{naslov}</h1>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <div role="group" aria-label="Razdoblje" className="flex gap-1">
-            {(['tjedan', 'mjesec'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={vrsta === v}
-                onClick={() => {
-                  setVrsta(v);
-                  setPomak(0);
-                }}
-                className={
-                  vrsta === v
-                    ? 'min-h-11 rounded-sm bg-ink px-3 text-sm font-semibold text-paper'
-                    : 'min-h-11 rounded-sm border border-edge px-3 text-sm'
-                }
-              >
-                {v === 'tjedan' ? 'Tjedan' : 'Mjesec'}
-              </button>
-            ))}
+      <Zaglavlje
+        naslov={naslov}
+        opis={
+          <>
+            {ime ? `${ime}, ` : ''}
+            {izvjestaj ? `${izvjestaj.dana} dana u razdoblju` : ''}
+            {danasISO
+              ? `, ispis ${new Intl.DateTimeFormat('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
+                  fromISO(danasISO),
+                )}`
+              : ''}
+          </>
+        }
+      />
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3 print:hidden">
+        <Segment
+          oznaka="Razdoblje"
+          className="w-full sm:w-56"
+          opcije={[
+            { vrijednost: 'tjedan', naziv: 'Tjedan' },
+            { vrijednost: 'mjesec', naziv: 'Mjesec' },
+          ]}
+          vrijednost={vrsta}
+          onChange={(v) => {
+            setVrsta(v);
+            setPomak(0);
+          }}
+        />
+        <div className="flex w-full items-center justify-between sm:ml-auto sm:w-auto sm:gap-1">
+          <div className="flex items-center">
+            <button type="button" onClick={() => setPomak(pomak - 1)} className="veza px-2" aria-label="Prethodni">
+              <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
+            </button>
+            <button type="button" onClick={() => setPomak(0)} disabled={pomak === 0} className="veza px-2 font-medium disabled:opacity-35">
+              Ovaj
+            </button>
+            <button
+              type="button"
+              onClick={() => setPomak(pomak + 1)}
+              disabled={pomak >= 0}
+              className="veza px-2 disabled:opacity-35"
+              aria-label="Sljedeći"
+            >
+              <ChevronRight aria-hidden="true" className="size-6" strokeWidth={2.4} />
+            </button>
           </div>
-          <button type="button" onClick={() => setPomak(pomak - 1)} className="gumb-sporedni text-sm">
-            Prethodni
-          </button>
-          <button type="button" onClick={() => setPomak(0)} disabled={pomak === 0} className="gumb-sporedni text-sm">
-            Ovaj
-          </button>
-          <button type="button" onClick={() => setPomak(pomak + 1)} disabled={pomak >= 0} className="gumb-sporedni text-sm">
-            Sljedeći
-          </button>
-          <button type="button" onClick={() => window.print()} className="gumb-sporedni text-sm">
+          <Gumb varijanta="sporedni" ikona={Printer} onClick={() => window.print()}>
             Spremi PDF
-          </button>
+          </Gumb>
         </div>
-      </header>
+      </div>
 
       {nepotpuno ? (
-        <p role="alert" className="mt-4 text-sm">
+        <p role="alert" className="kartica text-[0.9375rem]">
           Dio podataka s računa se nije učitao. Brojevi ispod su samo iz zapisa na ovom uređaju.
         </p>
       ) : null}
 
-      <p className="mt-1 text-sm text-muted">
-        {ime ? `${ime}, ` : ''}
-        {izvjestaj ? `${izvjestaj.dana} dana u razdoblju` : ''}
-        {danasISO
-          ? `, ispis ${new Intl.DateTimeFormat('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
-              fromISO(danasISO),
-            )}`
-          : ''}
-      </p>
-
       {!ciljevi ? (
-        <section className="mt-8 border-t border-line pt-6">
-          <p className="text-lg">Izvještaj traži tvoje brojeve iz profila.</p>
-          <p className="mt-2 max-w-prose text-sm text-muted">
+        <Kartica id="izvjestaj-profil" naslov="Izvještaj traži tvoje brojeve iz profila" kategorija="tijelo" ikona={PersonStanding}>
+          <p className="text-[0.9375rem] text-muted">
             Spol, godine, visina, težina i režim daju ciljeve prema kojima se mjeri svaki tjedan.
           </p>
-          <a href="/profil" className="mt-4 inline-block text-sm underline">
+          <GumbVeza href="/profil" varijanta="sporedni" className="mt-4">
             Otvori Profil
-          </a>
-        </section>
+          </GumbVeza>
+        </Kartica>
       ) : !ucitano ? (
-        <p className="mt-8 border-t border-line pt-6 text-sm text-muted">Učitavam zapis.</p>
+        <p className="kartica text-[0.9375rem] text-muted">Učitavam zapis.</p>
       ) : (
         <>
           {izvjestaj && !izvjestaj.dovoljno && vrsta === 'mjesec' ? (
-            <p className="mt-6 border-l-2 border-ink/30 pl-3 text-sm text-muted">
+            <p className="kartica text-[0.9375rem] text-muted">
               Analiza treba 10 dana unosa hrane. U ovom razdoblju ih je {izvjestaj.dana - izvjestaj.fali_dana}, fali{' '}
               {izvjestaj.fali_dana}. Brojevi iznad stoje i bez analize.
             </p>
           ) : null}
 
-          <section className="mt-8 border-t border-line">
-            {izvjestaj?.blokovi.map((b) => (
-              <div key={b.kljuc} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-b border-line/70 py-3">
-                <div>
-                  <p className="text-sm font-medium">{b.naslov}</p>
-                  <p className="mt-0.5 max-w-prose text-sm text-muted">{b.recenica}</p>
+          <section aria-label="Brojevi razdoblja" className="kartica popis py-0">
+            {izvjestaj?.blokovi.map((b) => {
+              const k = KATEGORIJA_BLOKA[b.kljuc];
+              return (
+                <div key={b.kljuc} className="flex items-start gap-3 py-3.5">
+                  <IkonaPolje ikona={k.ikona} kategorija={k.kategorija} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-semibold">{b.naslov}</p>
+                      <p className="shrink-0 text-right">
+                        <span className="broj text-[1.25rem]">{b.broj}</span>
+                        <span className="ml-1.5 text-[0.8125rem] text-muted">{b.jedinica}</span>
+                      </p>
+                    </div>
+                    <p className="mt-0.5 text-[0.9375rem] text-muted">{b.recenica}</p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-xl font-semibold tracking-tight">{b.broj}</span>
-                  <span className="ml-2 text-xs text-muted">{b.jedinica}</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
 
           {izvjestaj?.analiza ? (
-            <section className="mt-10 grid gap-8 border-t border-line pt-6 sm:grid-cols-3">
+            <section aria-label="Analiza" className="grid gap-x-4 sm:grid-cols-3">
               {(
                 [
                   ['Što se pomaklo', izvjestaj.analiza.pomaklo],
@@ -326,9 +361,9 @@ export function IzvjestajEkran({
                   ['Sljedeće', izvjestaj.analiza.sljedece],
                 ] as const
               ).map(([naslovSekcije, recenice]) => (
-                <div key={naslovSekcije}>
-                  <h2 className="text-sm font-medium">{naslovSekcije}</h2>
-                  <ul className="mt-2 space-y-1.5 text-sm text-muted">
+                <div key={naslovSekcije} className="kartica">
+                  <h2 className="text-[0.9375rem] font-semibold">{naslovSekcije}</h2>
+                  <ul className="mt-2 space-y-1.5 text-[0.9375rem] text-muted">
                     {recenice.map((r) => (
                       <li key={r} className="leading-snug">
                         {r}
@@ -340,7 +375,7 @@ export function IzvjestajEkran({
             </section>
           ) : null}
 
-          <footer className="mt-10 border-t border-line pt-4 text-xs text-muted">
+          <footer className="mt-6 px-1 text-[0.8125rem] text-muted">
             Brojevi iz zapisa hrane, treninga i check-ina na ovom uređaju, plus Fitbit preko Google Healtha. Nijedan broj
             nije upisan rukom: hrana se zbraja iz obroka, obujam iz serija, a spremnost, san i kardio dolaze s uređaja.
             {izvjestaj && izvjestaj.dovoljno ? '' : ' Analiza se piše tek kad razdoblje ima 10 dana unosa hrane.'}

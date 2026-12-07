@@ -2,23 +2,43 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import {
+  CalendarDays,
+  ChartColumn,
+  ChevronRight,
+  CircleAlert,
+  CircleUser,
+  Cloud,
+  CloudOff,
+  CloudUpload,
+  Dumbbell,
+  Ellipsis,
+  HeartPulse,
+  PersonStanding,
+  Sun,
+  Utensils,
+  type LucideIcon,
+} from 'lucide-react';
 import { useStanjeSinkronizacije, type StanjeSinkronizacije } from '@/lib/sync';
 import { Odjava } from '@/lib/Odjava';
+import { IkonaPolje, cn, type Kategorija } from '@/lib/ui';
+
+type Odrediste = { href: string; label: string; ikona: LucideIcon; kategorija: Kategorija };
 
 // Cetiri najcesca odredista idu u donju traku na telefonu, ostalo pod "Više".
-// Na sirem ekranu sve stoji u jednom redu ispod naslova.
-const GLAVNE = [
-  { href: '/', label: 'Danas' },
-  { href: '/treniraj', label: 'Trening' },
-  { href: '/hrana', label: 'Hrana' },
-  { href: '/checkin', label: 'Check-in' },
+// Na sirem ekranu sve stoji u jednom redu iznad sadrzaja.
+const GLAVNE: Odrediste[] = [
+  { href: '/', label: 'Danas', ikona: Sun, kategorija: 'radnja' },
+  { href: '/treniraj', label: 'Trening', ikona: Dumbbell, kategorija: 'trening' },
+  { href: '/hrana', label: 'Hrana', ikona: Utensils, kategorija: 'hrana' },
+  { href: '/checkin', label: 'Check-in', ikona: PersonStanding, kategorija: 'tijelo' },
 ];
 
-const OSTALE = [
-  { href: '/kardio', label: 'Kardio' },
-  { href: '/kalendar', label: 'Kalendar' },
-  { href: '/izvjestaj', label: 'Izvještaj' },
-  { href: '/profil', label: 'Profil' },
+const OSTALE: Odrediste[] = [
+  { href: '/kardio', label: 'Kardio', ikona: HeartPulse, kategorija: 'srce' },
+  { href: '/kalendar', label: 'Kalendar', ikona: CalendarDays, kategorija: 'radnja' },
+  { href: '/izvjestaj', label: 'Izvještaj', ikona: ChartColumn, kategorija: 'san' },
+  { href: '/profil', label: 'Profil', ikona: CircleUser, kategorija: 'radnja' },
 ];
 
 const aktivna = (put: string, href: string) => (href === '/' ? put === '/' : put === href || put.startsWith(`${href}/`));
@@ -28,6 +48,13 @@ export function opisStanja(s: StanjeSinkronizacije): string {
   if (s.ceka > 0) return s.mreza ? `šaljem ${s.ceka}` : `bez mreže, čeka ${s.ceka}`;
   if (!s.mreza) return 'bez mreže';
   return s.racun ? 'spremljeno' : 'samo na uređaju';
+}
+
+function ikonaStanja(s: StanjeSinkronizacije): { ikona: LucideIcon; klasa: string } {
+  if (s.odbijeno > 0) return { ikona: CircleAlert, klasa: 'text-opasno' };
+  if (s.ceka > 0) return { ikona: s.mreza ? CloudUpload : CloudOff, klasa: 'text-muted' };
+  if (!s.mreza) return { ikona: CloudOff, klasa: 'text-muted' };
+  return { ikona: Cloud, klasa: 'text-muted' };
 }
 
 export function Nav() {
@@ -58,86 +85,88 @@ export function Nav() {
   }, [vise]);
 
   const naOstaloj = OSTALE.some((v) => aktivna(put, v.href));
+  const { ikona: IkonaStanja, klasa: klasaStanja } = ikonaStanja(stanje);
 
   return (
     <>
       <a
         href="#sadrzaj"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-card focus:px-3 focus:py-2"
       >
         Preskoči na sadržaj
       </a>
 
-      <header className="bez-ispisa border-b border-line pb-3">
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <a href="/" className="text-xl font-semibold tracking-tight">
-            Forma
-          </a>
-          <p className="text-sm text-muted" aria-live="polite">
-            {opisStanja(stanje)}
-          </p>
-        </div>
-
-        <nav aria-label="Glavna" className="hidden md:block">
-          <ul className="flex flex-wrap gap-x-6">
-            {[...GLAVNE, ...OSTALE].map((v) => (
-              <li key={v.href}>
-                <a
-                  href={v.href}
-                  aria-current={aktivna(put, v.href) ? 'page' : undefined}
-                  className={
-                    aktivna(put, v.href)
-                      ? 'inline-flex min-h-11 items-center text-ink underline decoration-2 underline-offset-8'
-                      : 'inline-flex min-h-11 items-center text-muted hover:text-ink'
-                  }
-                >
-                  {v.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <header className="bez-ispisa flex min-h-11 items-center justify-between gap-4">
+        <a href="/" className="hidden text-lg font-semibold md:inline-flex md:min-h-11 md:items-center">
+          Forma
+        </a>
+        <p aria-live="polite" className={cn('ml-auto inline-flex items-center gap-1.5 text-[0.8125rem]', klasaStanja)}>
+          <IkonaStanja aria-hidden="true" className="size-4" strokeWidth={2.2} />
+          {opisStanja(stanje)}
+        </p>
       </header>
+
+      <nav aria-label="Glavna" className="bez-ispisa mt-2 hidden md:block">
+        <ul className="flex flex-wrap gap-2">
+          {[...GLAVNE, ...OSTALE].map((v) => (
+            <li key={v.href}>
+              <a href={v.href} aria-current={aktivna(put, v.href) ? 'page' : undefined} className="cip gap-1.5">
+                <v.ikona aria-hidden="true" className="size-4" strokeWidth={2.2} />
+                {v.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <nav
         aria-label="Glavna"
-        className="bez-ispisa fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="bez-ispisa fixed inset-x-0 bottom-0 z-40 border-t border-line bg-traka pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
         {vise ? (
-          <div ref={ploca} id="vise-ploca" className="border-b border-line bg-paper px-5 py-2">
-            <ul>
+          <div ref={ploca} id="vise-ploca" className="absolute inset-x-3 bottom-full mb-2 rounded-lg bg-card p-2 shadow-[0_8px_32px_var(--color-sjena)]">
+            <ul className="popis px-2">
               {OSTALE.map((v) => (
                 <li key={v.href}>
                   <a
                     href={v.href}
                     aria-current={aktivna(put, v.href) ? 'page' : undefined}
-                    className={`flex min-h-12 items-center text-base ${aktivna(put, v.href) ? 'font-semibold text-ink' : 'text-ink'}`}
+                    className={cn('red active:opacity-60', aktivna(put, v.href) && 'font-semibold')}
                   >
-                    {v.label}
+                    <span className="flex items-center gap-3">
+                      <IkonaPolje ikona={v.ikona} kategorija={v.kategorija} />
+                      {v.label}
+                    </span>
+                    <ChevronRight aria-hidden="true" className="size-4 text-muted opacity-60" strokeWidth={2.6} />
                   </a>
                 </li>
               ))}
-              <li className="border-t border-line py-2">
-                <Odjava className="flex min-h-12 w-full items-center text-left text-base text-muted" />
+              <li>
+                <Odjava className="red w-full text-left text-opasno" />
               </li>
             </ul>
           </div>
         ) : null}
 
-        <ul className="grid grid-cols-5">
-          {GLAVNE.map((v) => (
-            <li key={v.href}>
-              <a
-                href={v.href}
-                aria-current={aktivna(put, v.href) ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center border-t-2 text-sm ${
-                  aktivna(put, v.href) ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted'
-                }`}
-              >
-                {v.label}
-              </a>
-            </li>
-          ))}
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
+          {GLAVNE.map((v) => {
+            const tu = aktivna(put, v.href);
+            return (
+              <li key={v.href}>
+                <a
+                  href={v.href}
+                  aria-current={tu ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 pt-1 text-[0.6875rem] font-medium',
+                    tu ? 'text-acc' : 'text-muted',
+                  )}
+                >
+                  <v.ikona aria-hidden="true" className="size-6" strokeWidth={tu ? 2.4 : 1.9} />
+                  {v.label}
+                </a>
+              </li>
+            );
+          })}
           <li>
             <button
               ref={gumbVise}
@@ -145,10 +174,12 @@ export function Nav() {
               aria-expanded={vise}
               aria-controls="vise-ploca"
               onClick={() => setVise(!vise)}
-              className={`flex min-h-14 w-full flex-col items-center justify-center border-t-2 text-sm ${
-                naOstaloj || vise ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted'
-              }`}
+              className={cn(
+                'flex min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 pt-1 text-[0.6875rem] font-medium',
+                naOstaloj || vise ? 'text-acc' : 'text-muted',
+              )}
             >
+              <Ellipsis aria-hidden="true" className="size-6" strokeWidth={naOstaloj || vise ? 2.4 : 1.9} />
               Više
             </button>
           </li>

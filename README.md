@@ -422,6 +422,7 @@ forma/
 │  └─ dates.ts          tjedni i mjeseci, bez sistemskog sata
 ├─ app/                 ekrani i rute
 ├─ lib/                 store, sync, actions, Supabase klijenti, Google Health
+│  └─ ui/              komponente izgleda: Gumb, Kartica, Popis, Brojka, Traka, Prsten, Segment
 ├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
 ├─ data/exercises.json  37 vježbi s opisom
@@ -445,7 +446,9 @@ forma/
 
 ## Gate za dizajn
 
-UI se ne piše dok ne prođe pravila iz `docs/design-rules.md`. Kratko: tokeni za sve boje i fontove, tap target 44 px, focus vidljiv, bez ljubičastih gradijenata i bez izmišljenih metrika.
+Izgled ide u smjeru iOS aplikacija: grupirane kartice na sivoj pozadini, sistemski font, donja traka s ikonama, plava za radnje i boje kategorija za podatke kao u Apple Healthu. Svijetli i tamni način prate postavku sustava. Sve je složeno od jednog skupa komponenti u `lib/ui` i klasa u `app/globals.css`, pa novi ekran ne dobiva svoje gumbe ni boje.
+
+UI se ne piše dok ne prođe pravila iz `docs/design-rules.md`. Kratko: tokeni za sve boje i fontove, tap target 44 px, focus vidljiv, kontrast WCAG 2.2 AA u obje teme, bez izmišljenih metrika.
 
 ```bash
 npm run design:check

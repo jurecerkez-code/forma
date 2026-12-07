@@ -9,6 +9,8 @@ import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { profilIzReda } from '@/src/domain/profile';
 import { VEZA_ISTEKLA } from '@/lib/health';
+import { CircleAlert, CircleCheck, Download, KeyRound, PersonStanding, RefreshCw, ShieldCheck, Watch } from 'lucide-react';
+import { Gumb, GumbVeza, Kartica, Podaci, Podatak, Zaglavlje } from '@/lib/ui';
 
 export const metadata: Metadata = { title: 'Profil · Forma' };
 
@@ -70,136 +72,134 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const pocetno = profilIzReda(profil, new Date().getFullYear());
 
+  const inicijal = (profil?.name ?? user.email ?? '?').trim().charAt(0).toUpperCase();
+
   return (
     <main className="stranica">
       <Nav />
       <GreskaPodataka greske={[g1, g2, g3]} />
 
-      <header className="mt-8">
-        <h1 className="naslov">Profil</h1>
-        <p className="mt-2 text-sm text-muted">
-          {ime}, {user.email}. Tvoji podaci su vidljivi samo tebi.
-        </p>
-      </header>
+      <Zaglavlje naslov="Profil" />
+
+      <div className="kartica flex items-center gap-4">
+        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-acc-fill text-[1.5rem] font-semibold text-na-acc">
+          {inicijal}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[1.1875rem] font-semibold">{ime}</p>
+          <p className="truncate text-[0.9375rem] text-muted">{user.email}</p>
+          <p className="mt-0.5 text-[0.8125rem] text-muted">Tvoji podaci su vidljivi samo tebi.</p>
+        </div>
+      </div>
 
       {porukaVeze ? (
-        <p role="status" className="mt-6 rounded-sm border border-edge px-4 py-3 text-sm">
+        <p role="status" className="kartica flex items-start gap-3 text-[0.9375rem]">
+          <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-acc" strokeWidth={2.2} />
           {porukaVeze}
         </p>
       ) : null}
 
-      <section aria-labelledby="tijelo" className="sekcija">
-        <h2 id="tijelo" className="text-base font-semibold">
-          Tijelo i cilj
-        </h2>
-        <p className="mt-1 text-sm text-muted">Iz ovih brojeva motor računa kalorije i makronutrijente.</p>
+      <Kartica id="tijelo" naslov="Tijelo i cilj" kategorija="tijelo" ikona={PersonStanding}>
+        <p className="text-[0.9375rem] text-muted">Iz ovih brojeva motor računa kalorije i makronutrijente.</p>
         <ProfilForma pocetno={pocetno} />
-      </section>
+      </Kartica>
 
-      <section aria-labelledby="fitbit" className="sekcija">
-        <h2 id="fitbit" className="text-base font-semibold">
-          Fitbit
-        </h2>
+      <Kartica
+        id="fitbit"
+        naslov="Fitbit"
+        kategorija="srce"
+        ikona={Watch}
+        desno={veza ? (istekla ? 'veza istekla' : 'povezano') : 'nije povezano'}
+      >
         {veza ? (
           <>
-            <p className="mt-1 text-sm text-muted">
+            <p className="text-[0.9375rem] text-muted">
               Povezano. San, HRV, puls u miru, koraci, kalorije, kardio zone i treninzi dolaze sami, jednom dnevno.
             </p>
-            <dl className="mt-3 space-y-1 text-sm">
-              <div className="flex gap-2">
-                <dt className="text-muted">Zadnje povlačenje:</dt>
-                <dd>{datum(veza.zadnji_sync) ?? 'još nije bilo'}</dd>
-              </div>
+            <Podaci className="mt-4 border-t border-line pt-3">
+              <Podatak naziv="Zadnje povlačenje" vrijednost={<span className="text-[1rem]">{datum(veza.zadnji_sync) ?? 'još nije bilo'}</span>} />
               {veza.osvjezi_istjece ? (
-                <div className="flex gap-2">
-                  <dt className="text-muted">Veza vrijedi do:</dt>
-                  <dd>{datumDana(veza.osvjezi_istjece)}</dd>
-                </div>
+                <Podatak naziv="Veza vrijedi do" vrijednost={<span className="text-[1rem]">{datumDana(veza.osvjezi_istjece)}</span>} />
               ) : null}
-            </dl>
+            </Podaci>
             {istekla ? (
-              <>
-                <p role="alert" className="mt-3 text-sm">
+              <div className="panel mt-4">
+                <p role="alert" className="flex items-start gap-2 text-[0.9375rem]">
+                  <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-opasno" strokeWidth={2.2} />
                   Veza s Googleom je istekla ili je opozvana. Podaci s Fitbita ne dolaze dok je ne obnoviš; sve povučeno
                   ostaje.
                 </p>
-                <a href="/api/zdravlje/povezi" className="gumb-glavni mt-3">
+                <GumbVeza href="/api/zdravlje/povezi" sirina="puna" className="mt-3">
                   Poveži ponovno
-                </a>
-              </>
+                </GumbVeza>
+              </div>
             ) : osvjeziUskoro ? (
-              <p className="mt-2 text-sm">
+              <p className="panel mt-4 text-[0.9375rem]">
                 Veza istječe za {Math.max(1, Math.ceil((doIsteka ?? 0) / 86_400_000))} dana.{' '}
-                <a href="/api/zdravlje/povezi" className="underline">
+                <a href="/api/zdravlje/povezi" className="font-medium text-acc">
                   Obnovi je sad
                 </a>
                 , traje minutu.
               </p>
             ) : veza.zadnja_greska ? (
-              <p role="alert" className="mt-2 text-sm">
+              <p role="alert" className="panel mt-4 text-[0.9375rem]">
                 Zadnje povlačenje nije uspjelo: {veza.zadnja_greska}
               </p>
             ) : null}
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               <form action={sinhronizuj}>
-                <button type="submit" className="gumb-sporedni">
+                <Gumb type="submit" varijanta="sporedni" ikona={RefreshCw}>
                   Povuci sad
-                </button>
+                </Gumb>
               </form>
               <form action={odvezi}>
-                <button type="submit" className="gumb-sporedni text-muted">
+                <Gumb type="submit" varijanta="tekst" className="text-opasno">
                   Odveži Fitbit
-                </button>
+                </Gumb>
               </form>
             </div>
           </>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">
+            <p className="text-[0.9375rem] text-muted">
               Poveži Google račun i Forma sama povlači san, puls, korake i treninge s Fitbita. Bez veze nema ocjene
               spremnosti ni kardio zona.
             </p>
-            <a href="/api/zdravlje/povezi" className="gumb-glavni mt-4">
+            <GumbVeza href="/api/zdravlje/povezi" sirina="puna" className="mt-4">
               Poveži Fitbit
-            </a>
+            </GumbVeza>
           </>
         )}
-      </section>
+      </Kartica>
 
-      <section aria-labelledby="ai" className="sekcija">
-        <h2 id="ai" className="text-base font-semibold">
-          AI pristup
-        </h2>
-        <p className="mt-1 text-sm text-muted">
+      <Kartica id="ai" naslov="AI pristup" ikona={KeyRound}>
+        <p className="text-[0.9375rem] text-muted">
           Ključ pušta tvoj AI da čita tvoje podatke iz Forme. Samo čita, ništa ne mijenja.
         </p>
-        <p className="mt-2 break-all text-sm">
+        <p className="panel mt-3 break-all text-[0.9375rem]">
           <span className="text-muted">MCP adresa: </span>
           <code>https://forma-five-beryl.vercel.app/api/mcp</code>
         </p>
         <Kljuc kljucevi={lista} />
-      </section>
+      </Kartica>
 
-      <section aria-labelledby="podaci" className="sekcija">
-        <h2 id="podaci" className="text-base font-semibold">
-          Tvoji podaci
-        </h2>
-        <p className="mt-1 text-sm text-muted">
+      <Kartica id="podaci" naslov="Tvoji podaci" ikona={ShieldCheck}>
+        <p className="text-[0.9375rem] text-muted">
           Sve što Forma čuva o tebi, u jednoj JSON datoteci: profil, treninzi, obroci, check-ini, podaci s Fitbita i
           linkovi na slike.
         </p>
-        <a href="/api/izvoz" download className="gumb-sporedni mt-3">
+        <GumbVeza href="/api/izvoz" download varijanta="sporedni" ikona={Download} className="mt-3">
           Preuzmi sve podatke
-        </a>
+        </GumbVeza>
         <ObrisiRacun />
-      </section>
+      </Kartica>
 
-      <section aria-labelledby="odjava" className="sekcija">
+      <section aria-labelledby="odjava" className="kartica">
         <h2 id="odjava" className="sr-only">
           Odjava
         </h2>
-        <p className="text-sm text-muted">Odjava briše zapise i spremljene stranice s ovog uređaja. Na računu sve ostaje.</p>
-        <Odjava className="gumb-sporedni mt-3" />
+        <p className="text-[0.9375rem] text-muted">Odjava briše zapise i spremljene stranice s ovog uređaja. Na računu sve ostaje.</p>
+        <Odjava className="gumb-opasni mt-3 w-full" />
       </section>
     </main>
   );

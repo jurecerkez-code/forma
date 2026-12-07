@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
+import { ChevronLeft, ChevronRight, Dumbbell, PersonStanding, Utensils } from 'lucide-react';
+import { cn } from '@/lib/ui';
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { useSinkronizacija } from '@/lib/sync';
 import { useSlike } from '@/lib/slike';
 import { prikaziDatum } from '@/src/domain/dates';
 
-const DANI_PUNO = ['ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota', 'nedjelja'];
+const DANI_PUNO = ['Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota', 'Nedjelja'];
 
 const MJESECI = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj', 'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
 const DANI = ['pon', 'uto', 'sri', 'čet', 'pet', 'sub', 'ned'];
@@ -69,99 +71,133 @@ export default function Kalendar() {
     <main className="stranica">
       <Nav />
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-2 flex items-end justify-between gap-3">
         <h1 className="naslov" aria-live="polite">
           {MJESECI[osnova.getMonth()].charAt(0).toUpperCase() + MJESECI[osnova.getMonth()].slice(1)} {osnova.getFullYear()}
         </h1>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setPomak(pomak - 1)} className="gumb-sporedni text-sm">
-            Prethodni
+        <div className="flex items-center">
+          <button type="button" onClick={() => setPomak(pomak - 1)} className="veza px-2" aria-label="Prethodni">
+            <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
           </button>
-          <button type="button" onClick={() => { setPomak(0); setOdabran(danas()); }} className="gumb-sporedni">
+          <button
+            type="button"
+            onClick={() => {
+              setPomak(0);
+              setOdabran(danas());
+            }}
+            className="veza px-2 font-medium"
+          >
             Danas
           </button>
-          <button type="button" onClick={() => setPomak(pomak + 1)} className="gumb-sporedni text-sm">
-            Sljedeći
+          <button type="button" onClick={() => setPomak(pomak + 1)} className="veza px-2" aria-label="Sljedeći">
+            <ChevronRight aria-hidden="true" className="size-6" strokeWidth={2.4} />
           </button>
         </div>
       </div>
 
-      <div aria-hidden="true" className="mt-6 grid grid-cols-7 gap-px text-center text-xs text-muted">
-        {DANI.map((n) => (
-          <div key={n} className="pb-2">
-            {n}
-          </div>
-        ))}
+      <div className="kartica px-2">
+        <div aria-hidden="true" className="grid grid-cols-7 text-center text-[0.8125rem] font-medium text-muted">
+          {DANI.map((n) => (
+            <div key={n} className="pb-2">
+              {n}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-y-1">
+          {celije.map((c) => {
+            const p = c.dan ? podaci(c.kljuc) : null;
+            const aktivan = c.kljuc === odabran;
+            const jeDanas = c.kljuc === danas();
+            return (
+              <button
+                key={c.kljuc}
+                type="button"
+                disabled={!c.dan}
+                aria-hidden={!c.dan || undefined}
+                aria-label={c.dan ? opisCelije(c.kljuc, c.dan) : undefined}
+                aria-pressed={c.dan ? aktivan : undefined}
+                onClick={() => setOdabran(c.kljuc)}
+                className="flex min-h-12 flex-col items-center justify-start gap-1 rounded-sm py-1 disabled:invisible"
+              >
+                {c.dan ? (
+                  <>
+                    <span
+                      className={cn(
+                        'grid size-8 place-items-center rounded-full text-[1rem] tabular-nums',
+                        aktivan ? 'bg-acc-fill font-semibold text-na-acc' : jeDanas ? 'font-semibold text-acc' : '',
+                      )}
+                    >
+                      {c.dan}
+                    </span>
+                    <span className="flex h-1.5 items-center gap-0.5">
+                      {p && p.obujam.serija > 0 ? <span className="size-1.5 rounded-full bg-trening" title={`${p.obujam.kg} kg`} /> : null}
+                      {p && p.checkin ? (
+                        <span className="size-1.5 rounded-full bg-tijelo" title={p.checkin.kg ? `${p.checkin.kg} kg` : 'check-in'} />
+                      ) : null}
+                      {p && p.hranaKcal > 0 ? <span className="size-1.5 rounded-full bg-hrana" title={`${Math.round(p.hranaKcal)} kcal`} /> : null}
+                    </span>
+                  </>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <p aria-hidden="true" className="mt-3 flex justify-center gap-4 text-[0.75rem] text-muted">
+          <span className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-trening" /> trening
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-tijelo" /> check-in
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-hrana" /> hrana
+          </span>
+        </p>
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
-        {celije.map((c) => {
-          const p = c.dan ? podaci(c.kljuc) : null;
-          const aktivan = c.kljuc === odabran;
-          return (
-            <button
-              key={c.kljuc}
-              type="button"
-              disabled={!c.dan}
-              aria-hidden={!c.dan || undefined}
-              aria-label={c.dan ? opisCelije(c.kljuc, c.dan) : undefined}
-              aria-pressed={c.dan ? aktivan : undefined}
-              onClick={() => setOdabran(c.kljuc)}
-              className={
-                !c.dan
-                  ? 'aspect-square rounded-sm'
-                  : aktivan
-                    ? 'aspect-square rounded-sm border border-ink bg-card p-1 text-left'
-                    : 'aspect-square rounded-sm border border-line bg-card/60 p-1 text-left hover:border-ink'
-              }
-            >
-              {c.dan ? (
-                <span className="flex h-full flex-col justify-between">
-                  <span className="text-sm">{c.dan}</span>
-                  <span className="flex flex-col items-start gap-0.5">
-                    {p && p.obujam.serija > 0 ? <span className="h-1 w-4 rounded-full bg-ink" title={`${p.obujam.kg} kg`} /> : null}
-                    {p && p.checkin ? <span className="h-1 w-4 rounded-full border border-ink" title={p.checkin.kg ? `${p.checkin.kg} kg` : 'check-in'} /> : null}
-                    {p && p.hranaKcal > 0 ? <span className="text-[10px] leading-none text-muted">{Math.round(p.hranaKcal)}</span> : null}
-                  </span>
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-
-      <section className="mt-8 border-t border-line pt-6">
-        <h2 className="text-base font-semibold">
+      <section aria-labelledby="dan-detalj" className="kartica">
+        <h2 id="dan-detalj" className="text-[1.1875rem] font-semibold">
           {DANI_PUNO[(new Date(`${odabran}T12:00:00`).getDay() + 6) % 7]}, {prikaziDatum(odabran)}
         </h2>
 
-        <div className="mt-3 grid grid-cols-3 gap-px">
-          <div>
-            <p className="text-xs text-muted">Trening</p>
-            <p className="mt-1 text-2xl font-semibold">{d.obujam.kg}</p>
-            <p className="text-xs text-muted">kg obujma, {d.obujam.serija} serija</p>
+        <div className="mt-3 grid grid-cols-3 gap-3">
+          <div className="panel px-3">
+            <p className="flex items-center gap-1 text-[0.8125rem] font-semibold text-trening-tekst">
+              <Dumbbell aria-hidden="true" className="size-3.5" strokeWidth={2.6} />
+              Trening
+            </p>
+            <p className="broj mt-1 text-[1.375rem]">{d.obujam.kg}</p>
+            <p className="text-[0.75rem] text-muted">kg obujma, {d.obujam.serija} serija</p>
           </div>
-          <div>
-            <p className="text-xs text-muted">Težina</p>
-            <p className="mt-1 text-2xl font-semibold">{d.checkin?.kg ? d.checkin.kg.replace('.', ',') : '–'}</p>
-            <p className="text-xs text-muted">kg jutro</p>
+          <div className="panel px-3">
+            <p className="flex items-center gap-1 text-[0.8125rem] font-semibold text-tijelo-tekst">
+              <PersonStanding aria-hidden="true" className="size-3.5" strokeWidth={2.6} />
+              Težina
+            </p>
+            <p className="broj mt-1 text-[1.375rem]">{d.checkin?.kg ? d.checkin.kg.replace('.', ',') : '–'}</p>
+            <p className="text-[0.75rem] text-muted">kg jutro</p>
           </div>
-          <div>
-            <p className="text-xs text-muted">Hrana</p>
-            <p className="mt-1 text-2xl font-semibold">{Math.round(d.hranaKcal) || 0}</p>
-            <p className="text-xs text-muted">kcal</p>
+          <div className="panel px-3">
+            <p className="flex items-center gap-1 text-[0.8125rem] font-semibold text-hrana-tekst">
+              <Utensils aria-hidden="true" className="size-3.5" strokeWidth={2.6} />
+              Hrana
+            </p>
+            <p className="broj mt-1 text-[1.375rem]">{Math.round(d.hranaKcal) || 0}</p>
+            <p className="text-[0.75rem] text-muted">kcal</p>
           </div>
         </div>
 
         {d.checkin ? (
-          <div className="mt-6 flex flex-wrap gap-4 text-sm">
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
             {[
               ['Struk', d.checkin.struk],
               ['Ruka', d.checkin.ruka],
               ['Bedro', d.checkin.noga],
             ].map(([k, v]) => (
               <span key={String(k)} className="text-muted">
-                {k} <span className="text-ink">{v ? `${String(v).replace('.', ',')} cm` : '–'}</span>
+                {k} <span className="font-semibold text-ink">{v ? `${String(v).replace('.', ',')} cm` : '–'}</span>
               </span>
             ))}
           </div>
@@ -171,14 +207,9 @@ export default function Kalendar() {
           <div className="mt-4 grid grid-cols-3 gap-2">
             {d.checkin.foto.map((f, i) =>
               izvor(f) ? (
-                <img
-                  key={i}
-                  src={izvor(f)}
-                  alt={`Check-in slika ${i + 1}`}
-                  className="aspect-3/4 w-full rounded-sm border border-line object-cover"
-                />
+                <img key={i} src={izvor(f)} alt={`Check-in slika ${i + 1}`} className="aspect-3/4 w-full rounded-sm object-cover" />
               ) : (
-                <span key={i} className="flex aspect-3/4 items-center justify-center rounded-sm border border-line text-xs text-muted">
+                <span key={i} className="flex aspect-3/4 items-center justify-center rounded-sm bg-fill text-[0.75rem] text-muted">
                   Slika {i + 1}
                 </span>
               ),
@@ -187,29 +218,19 @@ export default function Kalendar() {
         ) : null}
 
         {obroci.length ? (
-          <ul className="mt-6 space-y-1 text-sm">
+          <ul className="popis mt-4 border-t border-line text-[0.9375rem]">
             {obroci.map((o, i) => (
-              <li key={i} className="flex justify-between border-b border-line py-1">
+              <li key={i} className="flex justify-between gap-3 py-2">
                 <span>{o.ime}</span>
-                <span className="text-muted">{o.kcal} kcal</span>
+                <span className="shrink-0 text-muted">{o.kcal} kcal</span>
               </li>
             ))}
           </ul>
         ) : null}
 
         {!d.obujam.serija && !d.checkin && !obroci.length ? (
-          <p className="mt-6 text-sm text-muted">Za ovaj dan nema zapisa.</p>
+          <p className="mt-4 text-[0.9375rem] text-muted">Za ovaj dan nema zapisa.</p>
         ) : null}
-
-        <p aria-hidden="true" className="mt-6 flex gap-4 text-xs text-muted">
-          <span className="flex items-center gap-1">
-            <span className="h-1 w-4 rounded-full bg-ink" /> trening
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-1 w-4 rounded-full border border-ink" /> check-in
-          </span>
-          <span>broj = kcal</span>
-        </p>
       </section>
     </main>
   );

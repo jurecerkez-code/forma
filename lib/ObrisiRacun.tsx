@@ -28,15 +28,15 @@ export function ObrisiRacun() {
 
   return (
     <details className="mt-4">
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">Obriši račun</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-opasno">Obriši račun</summary>
       <form
-        className="mt-2 rounded-sm border border-edge p-4"
+        className="panel mt-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (spremno && !radi) void obrisi();
         }}
       >
-        <p className="text-sm">
+        <p className="text-[0.9375rem]">
           Briše profil, treninge, obroke, check-ine sa slikama, vezu s Fitbitom i AI ključeve, na računu i na ovom
           uređaju. Ne može se vratiti. Ako želiš kopiju, prvo preuzmi podatke.
         </p>
@@ -49,14 +49,14 @@ export function ObrisiRacun() {
           onChange={(e) => setPotvrda(e.target.value)}
           autoComplete="off"
           autoCapitalize="characters"
-          className="polje mt-1 max-w-xs"
+          className="polje mt-1 bg-card"
         />
         {greska ? (
-          <p role="alert" className="mt-2 text-sm">
+          <p role="alert" className="mt-2 text-[0.9375rem] text-opasno">
             {greska}
           </p>
         ) : null}
-        <button type="submit" disabled={!spremno || radi} className="gumb-glavni mt-4">
+        <button type="submit" disabled={!spremno || radi} className="gumb-opasni mt-4 w-full">
           {radi ? 'Brišem' : 'Trajno obriši račun'}
         </button>
       </form>

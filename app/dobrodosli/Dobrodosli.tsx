@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { imaPodatkeZaCiljeve, pisiProfil, type Profil } from '@/lib/profil';
 import { spremiProfil } from '@/lib/actions';
 import { AktivnostPolje, BrojPolje, Ciljevi, Izbor, RezimPolje } from '@/lib/PoljaProfila';
+import { ChevronLeft, Dumbbell, Watch } from 'lucide-react';
+import { Gumb, GumbVeza, cn } from '@/lib/ui';
 
 const KORACI = ['O tebi', 'Cilj i tjedan', 'Spremno'];
 
@@ -60,18 +62,25 @@ export function Dobrodosli({
 
   return (
     <main className="stranica max-w-xl">
-      <p className="text-xl font-semibold tracking-tight">Forma</p>
-
-      <div className="mt-8">
-        <p className="text-sm text-muted">
+      <div className="flex min-h-11 items-center justify-between">
+        {korak === 1 ? (
+          <button type="button" onClick={() => setKorak(0)} className="veza -ml-1 font-medium">
+            <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
+            Natrag
+          </button>
+        ) : (
+          <span className="text-[1.0625rem] font-semibold">Forma</span>
+        )}
+        <p className="text-[0.9375rem] text-muted">
           Korak {korak + 1} od {KORACI.length}
         </p>
-        <ol aria-hidden="true" className="mt-2 grid grid-cols-3 gap-1">
-          {KORACI.map((k, i) => (
-            <li key={k} className={`h-1 rounded-sm ${i <= korak ? 'bg-ink' : 'bg-line'}`} />
-          ))}
-        </ol>
       </div>
+
+      <ol aria-hidden="true" className="mt-2 grid grid-cols-3 gap-1.5">
+        {KORACI.map((k, i) => (
+          <li key={k} className={cn('h-1 rounded-full', i <= korak ? 'bg-acc-fill' : 'bg-fill')} />
+        ))}
+      </ol>
 
       <h1 ref={naslov} tabIndex={-1} className="naslov mt-6 outline-none">
         {korak === 0 ? 'Prvo tvoje tijelo' : korak === 1 ? 'Što želiš postići' : 'Tvoji brojevi su spremni'}
@@ -79,105 +88,108 @@ export function Dobrodosli({
 
       {korak === 0 ? (
         <form
-          className="mt-6 space-y-6"
+          className="mt-2 flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             if (tijeloGotovo) setKorak(1);
           }}
         >
-          <p className="text-base text-muted">Iz ovoga računam koliko trošiš. Vidiš samo ti.</p>
-          <div>
-            <label htmlFor="dob-ime" className="oznaka">
-              Kako da te zovem
-            </label>
-            <input
-              id="dob-ime"
-              value={p.ime}
-              autoComplete="given-name"
-              onChange={(e) => postavi('ime', e.target.value)}
-              className="polje mt-1"
+          <p className="text-[1.0625rem] text-muted">Iz ovoga računam koliko trošiš. Vidiš samo ti.</p>
+          <div className="kartica mt-6 space-y-5">
+            <div>
+              <label htmlFor="dob-ime" className="oznaka">
+                Kako da te zovem
+              </label>
+              <input
+                id="dob-ime"
+                value={p.ime}
+                autoComplete="given-name"
+                onChange={(e) => postavi('ime', e.target.value)}
+                className="polje mt-1"
+              />
+            </div>
+            <Izbor
+              legenda="Spol, za formulu bazalnog metabolizma"
+              opcije={[
+                { id: 'female', naziv: 'Žensko' },
+                { id: 'male', naziv: 'Muško' },
+              ]}
+              vrijednost={spolOdabran ? p.sex : ('' as Profil['sex'])}
+              onChange={(v) => {
+                setSpolOdabran(true);
+                postavi('sex', v);
+              }}
             />
+            <div className="grid grid-cols-3 gap-3">
+              <BrojPolje label="Godine" vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
+              <BrojPolje label="Visina" jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
+              <BrojPolje label="Težina" jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
+            </div>
           </div>
-          <Izbor
-            legenda="Spol, za formulu bazalnog metabolizma"
-            opcije={[
-              { id: 'female', naziv: 'Žensko' },
-              { id: 'male', naziv: 'Muško' },
-            ]}
-            vrijednost={spolOdabran ? p.sex : ('' as Profil['sex'])}
-            onChange={(v) => {
-              setSpolOdabran(true);
-              postavi('sex', v);
-            }}
-          />
-          <div className="grid grid-cols-3 gap-4">
-            <BrojPolje label="Godine" vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
-            <BrojPolje label="Visina" jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
-            <BrojPolje label="Težina" jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
+          <div className="mt-auto pt-6">
+            <Gumb type="submit" disabled={!tijeloGotovo} sirina="puna">
+              Dalje
+            </Gumb>
           </div>
-          <button type="submit" disabled={!tijeloGotovo} className="gumb-glavni w-full">
-            Dalje
-          </button>
         </form>
       ) : null}
 
       {korak === 1 ? (
         <form
-          className="mt-6 space-y-6"
+          className="mt-2 flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             void spremi();
           }}
         >
-          <RezimPolje p={p} postavi={postavi} />
-          <Izbor
-            legenda="Koliko treninga tjedno"
-            stupci={3}
-            opcije={(['2', '3', '4', '5', '6'] as const).map((n) => ({ id: n, naziv: n }))}
-            vrijednost={String(p.danaTjedno) as '2' | '3' | '4' | '5' | '6'}
-            onChange={(v) => postavi('danaTjedno', Number(v))}
-          />
-          <AktivnostPolje p={p} postavi={postavi} />
+          <p className="text-[1.0625rem] text-muted">Iz cilja i tjedna slažem kalorije i makronutrijente za svaki dan.</p>
+          <div className="kartica mt-6 space-y-5">
+            <RezimPolje p={p} postavi={postavi} />
+            <Izbor
+              legenda="Koliko treninga tjedno"
+              opcije={(['2', '3', '4', '5', '6'] as const).map((n) => ({ id: n, naziv: n }))}
+              vrijednost={String(p.danaTjedno) as '2' | '3' | '4' | '5' | '6'}
+              onChange={(v) => postavi('danaTjedno', Number(v))}
+            />
+            <AktivnostPolje p={p} postavi={postavi} />
+          </div>
 
-          <div className="border-t border-line pt-4">
+          <div className="kartica">
             <Ciljevi p={p} />
           </div>
 
           {greska ? (
-            <p role="alert" className="text-sm">
+            <p role="alert" className="mt-4 text-[0.9375rem] text-opasno">
               {greska}
             </p>
           ) : null}
 
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <button type="button" onClick={() => setKorak(0)} className="gumb-sporedni">
-              Natrag
-            </button>
-            <button type="submit" disabled={!imaPodatkeZaCiljeve(p) || radi} className="gumb-glavni flex-1">
-              {radi ? 'Spremam' : 'Spremi i nastavi'}
-            </button>
-          </div>
+          <Gumb type="submit" disabled={!imaPodatkeZaCiljeve(p) || radi} sirina="puna" className="mt-6">
+            {radi ? 'Spremam' : 'Spremi i nastavi'}
+          </Gumb>
         </form>
       ) : null}
 
       {korak === 2 ? (
-        <div className="mt-6 space-y-6">
-          <p className="text-base text-muted">
+        <div className="mt-2 flex flex-1 flex-col">
+          <p className="text-[1.0625rem] text-muted">
             Ciljevi se mijenjaju po danu: na dan treninga jedeš više, na dan odmora manje. Sve možeš promijeniti u
             Profilu.
           </p>
-          <Ciljevi p={p} />
+          <div className="kartica mt-6">
+            <Ciljevi p={p} />
+          </div>
 
-          <div className="space-y-3">
-            <a href="/treniraj" className="gumb-glavni w-full">
+          <div className="mt-auto space-y-3 pt-8">
+            <GumbVeza href="/treniraj" sirina="puna" ikona={Dumbbell}>
               Počni prvi trening
-            </a>
-            <a href="/api/zdravlje/povezi" className="gumb-sporedni w-full">
+            </GumbVeza>
+            <GumbVeza href="/api/zdravlje/povezi" varijanta="sporedni" sirina="puna" ikona={Watch}>
               Poveži Fitbit za san, puls i korake
-            </a>
-            <a href="/" className="veza w-full justify-center text-sm text-muted">
+            </GumbVeza>
+            <GumbVeza href="/" varijanta="tekst" sirina="puna" className="justify-center">
               Preskoči, idem na Danas
-            </a>
+            </GumbVeza>
           </div>
         </div>
       ) : null}

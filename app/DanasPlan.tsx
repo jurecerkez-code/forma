@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Dumbbell, PersonStanding, Utensils } from 'lucide-react';
 import { citaj, danas as lokalniDan, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { useSinkronizacija } from '@/lib/sync';
 import { daysBetween, prikaziDatum } from '@/src/domain/dates';
 import type { Targets } from '@/src/domain/tdee';
 import { oblikSerija } from '@/src/domain/izvjestaj';
+import { Brojka, GumbVeza, Kartica, Prsten, Traka } from '@/lib/ui';
 
 const broj = new Intl.NumberFormat('hr-HR');
 
@@ -38,22 +40,6 @@ function izracunaj(dan: string): Stanje {
   };
 }
 
-function Traka({ udio, oznaka }: { udio: number; oznaka: string }) {
-  const posto = Math.round(Math.min(1, Math.max(0, udio)) * 100);
-  return (
-    <div
-      role="progressbar"
-      aria-label={oznaka}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={posto}
-      className="mt-2 h-2 w-full overflow-hidden rounded-sm bg-line"
-    >
-      <div className="h-full bg-acc" style={{ width: `${posto}%` }} />
-    </div>
-  );
-}
-
 /**
  * Sto danas treba napraviti, iz zapisa na uredjaju: hrana prema cilju, trening i
  * check-in. Radi bez mreze i bez Fitbita, pa je prva stvar koju novi korisnik vidi.
@@ -70,69 +56,76 @@ export function DanasPlan({ ciljevi, danas }: { ciljevi: { trening: Targets; odm
   const cilj = trening ? ciljevi.trening : ciljevi.odmor;
   const ostalo = cilj.kcal - stanje.kcal;
   const danaOdCheckina = stanje.zadnjiCheckin ? daysBetween(stanje.zadnjiCheckin.datum, stanje.dan) : null;
+  const udioKcal = cilj.kcal ? stanje.kcal / cilj.kcal : 0;
 
   return (
-    <section aria-labelledby="plan-naslov" className="sekcija">
+    <section aria-labelledby="plan-naslov">
       <h2 id="plan-naslov" className="sr-only">
         Plan za danas
       </h2>
 
-      <div className="grid gap-8 sm:grid-cols-2">
-        <div>
-          <p className="oznaka">Hrana, cilj za dan {trening ? 'treninga' : 'odmora'}</p>
-          <p className="mt-1">
-            <span className="text-3xl font-semibold tracking-tight">{broj.format(stanje.kcal)}</span>
-            <span className="text-sm text-muted"> od {broj.format(cilj.kcal)} kcal</span>
-          </p>
-          <Traka udio={stanje.kcal / cilj.kcal} oznaka="Kalorije prema cilju" />
-          <p className="mt-2 text-sm text-muted">
-            {ostalo >= 0 ? `Još ${broj.format(ostalo)} kcal` : `${broj.format(-ostalo)} kcal preko cilja`}, proteini{' '}
-            {stanje.protein} od {cilj.proteinG} g.
-          </p>
-          <a href="/hrana" className="gumb-sporedni mt-3">
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        <Kartica id="plan-hrana" naslov="Hrana" kategorija="hrana" ikona={Utensils} desno={`cilj za dan ${trening ? 'treninga' : 'odmora'}`}>
+          <div className="flex items-center gap-4">
+            <Prsten udio={udioKcal} oznaka="Kalorije prema cilju" kategorija="hrana" velicina={76} debljina={9}>
+              <span aria-hidden="true" className="broj text-[0.9375rem]">
+                {Math.round(Math.min(udioKcal, 9.99) * 100)}%
+              </span>
+            </Prsten>
+            <div className="min-w-0">
+              <Brojka vrijednost={broj.format(stanje.kcal)} jedinica={`od ${broj.format(cilj.kcal)} kcal`} />
+              <p className="mt-1 text-[0.9375rem] text-muted">
+                {ostalo >= 0 ? `Još ${broj.format(ostalo)} kcal` : `${broj.format(-ostalo)} kcal preko cilja`}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="flex items-baseline justify-between text-[0.9375rem]">
+              <span className="text-muted">Proteini</span>
+              <span>
+                <span className="broj font-semibold">{stanje.protein}</span>
+                <span className="text-muted"> od {cilj.proteinG} g</span>
+              </span>
+            </div>
+            <Traka className="mt-1.5" udio={stanje.protein / (cilj.proteinG || 1)} oznaka="Proteini prema cilju" kategorija="hrana" />
+          </div>
+          <GumbVeza href="/hrana" varijanta="sporedni" sirina="puna" className="mt-4">
             Upiši obrok
-          </a>
-        </div>
+          </GumbVeza>
+        </Kartica>
 
-        <div>
-          <p className="oznaka">Trening</p>
+        <Kartica id="plan-trening" naslov="Trening" kategorija="trening" ikona={Dumbbell}>
           {trening ? (
             <>
-              <p className="mt-1">
-                <span className="text-3xl font-semibold tracking-tight">{stanje.serija}</span>
-                <span className="text-sm text-muted">
-                  {' '}
-                  {oblikSerija(stanje.serija)}, {broj.format(stanje.kg)} kg obujma
-                </span>
-              </p>
-              <p className="mt-2 text-sm text-muted">Odrađeno danas.</p>
-              <a href="/treniraj" className="gumb-sporedni mt-3">
+              <Brojka vrijednost={stanje.serija} jedinica={`${oblikSerija(stanje.serija)}, ${broj.format(stanje.kg)} kg obujma`} />
+              <p className="mt-1 text-[0.9375rem] text-muted">Odrađeno danas.</p>
+              <GumbVeza href="/treniraj" varijanta="sporedni" sirina="puna" className="mt-4">
                 Otvori trening
-              </a>
+              </GumbVeza>
             </>
           ) : (
             <>
-              <p className="mt-1 text-lg">Danas još nema treninga.</p>
-              <p className="mt-2 text-sm text-muted">Ako ne treniraš, cilj je za dan odmora.</p>
-              <a href="/treniraj" className="gumb-glavni mt-3">
+              <p className="text-[1.1875rem] font-semibold">Danas još nema treninga.</p>
+              <p className="mt-1 text-[0.9375rem] text-muted">Ako ne treniraš, cilj je za dan odmora.</p>
+              <GumbVeza href="/treniraj" sirina="puna" className="mt-4">
                 Počni trening
-              </a>
+              </GumbVeza>
             </>
           )}
-        </div>
+        </Kartica>
       </div>
 
       {danaOdCheckina === null || danaOdCheckina >= 7 ? (
-        <p className="mt-6 flex flex-wrap items-center gap-x-3 text-sm">
-          <span>
+        <Kartica id="plan-checkin" naslov="Check-in" kategorija="tijelo" ikona={PersonStanding}>
+          <p className="text-[0.9375rem]">
             {stanje.zadnjiCheckin
               ? `Zadnji check-in ${prikaziDatum(stanje.zadnjiCheckin.datum)}, prije ${danaOdCheckina} dana.`
               : 'Još nema check-ina. Težina i mjere jednom tjedno pokazuju napredak.'}
-          </span>
-          <a href="/checkin" className="veza">
+          </p>
+          <GumbVeza href="/checkin" varijanta="tekst" className="-mb-2">
             Napravi check-in
-          </a>
-        </p>
+          </GumbVeza>
+        </Kartica>
       ) : null}
     </section>
   );

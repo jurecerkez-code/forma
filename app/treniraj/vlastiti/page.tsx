@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Nav } from '@/lib/Nav';
+import { Zaglavlje } from '@/lib/ui';
 import { citajVlastiti, type Vlastiti, type VlastitiDan } from '@/lib/vlastiti';
 import { posaljiVlastiti, useSinkronizacija } from '@/lib/sync';
 
@@ -84,12 +85,11 @@ export default function VlastitiPage() {
     <main className="stranica">
       <Nav />
 
-      <h1 className="naslov mt-8">Vlastiti program</h1>
-      <p className="mt-2 text-sm text-muted">Dani i vježbe kako ih ti radiš. Sve ostalo u aplikaciji radi isto.</p>
+      <Zaglavlje naslov="Vlastiti program" opis="Dani i vježbe kako ih ti radiš. Sve ostalo u aplikaciji radi isto." />
 
-      <div className="mt-8 space-y-8">
+      <div>
         {v.days.map((d, i) => (
-          <fieldset key={d.key} className="border-t border-line pt-4">
+          <fieldset key={d.key} className="kartica">
             <legend className="sr-only">Dan {i + 1}</legend>
             <div className="flex items-end gap-3">
               <div className="min-w-0 flex-1">
@@ -100,10 +100,10 @@ export default function VlastitiPage() {
                   id={`dan-${i}`}
                   value={d.name}
                   onChange={(e) => promijeniDan(i, 'name', e.target.value)}
-                  className="polje mt-1 text-lg font-semibold"
+                  className="polje mt-1 font-semibold"
                 />
               </div>
-              <button type="button" onClick={() => obrisiDan(i)} className="veza text-sm text-muted">
+              <button type="button" onClick={() => obrisiDan(i)} className="veza text-[0.9375rem] text-opasno">
                 Obriši dan<span className="sr-only"> {d.name || i + 1}</span>
               </button>
             </div>
@@ -114,12 +114,12 @@ export default function VlastitiPage() {
               id={`fokus-${i}`}
               value={d.focus}
               onChange={(e) => promijeniDan(i, 'focus', e.target.value)}
-              className="polje mt-1 text-sm"
+              className="polje mt-1"
             />
 
-            <ol className="mt-4 space-y-4">
+            <ol className="popis mt-4 border-t border-line">
               {d.exercises.map((e, j) => (
-                <li key={j} className="grid grid-cols-12 items-end gap-x-3 gap-y-2">
+                <li key={j} className="grid grid-cols-12 items-end gap-x-2 gap-y-2 py-3">
                   <div className="col-span-12 sm:col-span-5">
                     <label htmlFor={`vj-${i}-${j}`} className="oznaka">
                       Vježba {j + 1}
@@ -128,7 +128,7 @@ export default function VlastitiPage() {
                       id={`vj-${i}-${j}`}
                       value={e.name}
                       onChange={(ev) => promijeniVjezbu(i, j, 'name', ev.target.value)}
-                      className="polje mt-1 text-sm"
+                      className="polje mt-1"
                     />
                   </div>
                   {(
@@ -147,38 +147,38 @@ export default function VlastitiPage() {
                         value={e[polje]}
                         onChange={(ev) => promijeniVjezbu(i, j, polje, Number(ev.target.value) || 0)}
                         inputMode="numeric"
-                        className="polje mt-1 text-sm"
+                        className="polje mt-1"
                       />
                     </div>
                   ))}
-                  <button type="button" onClick={() => obrisiVjezbu(i, j)} className="veza col-span-3 text-sm text-muted sm:col-span-1">
+                  <button type="button" onClick={() => obrisiVjezbu(i, j)} className="veza col-span-3 justify-center text-[0.9375rem] text-opasno sm:col-span-1">
                     Obriši<span className="sr-only"> vježbu {e.name || j + 1}</span>
                   </button>
                 </li>
               ))}
             </ol>
 
-            <button type="button" onClick={() => dodajVjezbu(i)} className="gumb-sporedni mt-4 text-sm">
+            <button type="button" onClick={() => dodajVjezbu(i)} className="gumb-sporedni mt-2 w-full">
               Dodaj vježbu
             </button>
           </fieldset>
         ))}
       </div>
 
-      <button type="button" onClick={dodajDan} className="gumb-sporedni mt-6 self-start text-sm">
+      <button type="button" onClick={dodajDan} className="gumb-sporedni mt-4 w-full">
         Dodaj dan
       </button>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => void spremi()} disabled={radi} className="gumb-glavni">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <button type="button" onClick={() => void spremi()} disabled={radi} className="gumb-glavni flex-1">
           {radi ? 'Spremam' : 'Spremi program'}
         </button>
-        <a href="/treniraj" className="veza text-sm text-muted">
+        <a href="/treniraj" className="veza">
           Natrag na trening
         </a>
       </div>
 
-      <p role="status" className="mt-3 text-sm text-muted">
+      <p role="status" className="mt-2 px-1 text-[0.9375rem] text-muted">
         {poruka ?? ''}
       </p>
     </main>

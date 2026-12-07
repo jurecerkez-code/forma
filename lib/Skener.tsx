@@ -130,15 +130,15 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
   const kod = broj.replace(/\D/g, '');
 
   return (
-    <div className="mt-3 rounded-sm border border-edge p-3" role="group" aria-label="Skener barkoda">
-      <div className="relative overflow-hidden rounded-sm bg-black" style={{ aspectRatio: '4 / 3' }}>
+    <div className="mt-3" role="group" aria-label="Skener barkoda">
+      <div className="relative overflow-hidden rounded-md bg-black" style={{ aspectRatio: '4 / 3' }}>
         <video ref={video} playsInline muted poster={PRAZAN_KADAR} aria-hidden="true" className="h-full w-full object-cover" />
         {stanje === 'trazi' ? (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-[12%] top-1/2 h-1/3 -translate-y-1/2 rounded-sm border-2 border-white/80" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-[12%] top-1/2 h-1/3 -translate-y-1/2 rounded-md border-[3px] border-white/90" />
         ) : null}
       </div>
 
-      <p role="status" className="mt-2 text-sm">
+      <p role="status" className="mt-2 text-[0.9375rem] text-muted">
         {stanje === 'pali'
           ? 'Palim kameru.'
           : stanje === 'trazi'
@@ -150,14 +150,14 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
         <button ref={zatvori} type="button" onClick={onZatvori} className="gumb-sporedni">
           Zatvori kameru
         </button>
-        <button type="button" onClick={() => setRucno(!rucno)} aria-expanded={rucno} className="veza text-sm text-muted">
+        <button type="button" onClick={() => setRucno(!rucno)} aria-expanded={rucno} className="veza">
           Ne čita? Upiši broj
         </button>
       </div>
 
       {rucno ? (
         <form
-          className="mt-3 flex items-end gap-3"
+          className="panel mt-3 flex items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (/^\d{6,14}$/.test(kod)) onKod(kod);
@@ -173,7 +173,7 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
               onChange={(e) => setBroj(e.target.value)}
               inputMode="numeric"
               autoComplete="off"
-              className="polje mt-1"
+              className="polje mt-1 bg-card"
             />
           </div>
           <button type="submit" disabled={!/^\d{6,14}$/.test(kod)} className="gumb-sporedni">

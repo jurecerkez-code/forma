@@ -36,12 +36,13 @@ export function BrojPolje({
 }) {
   const id = useId();
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="oznaka">
         {label}
         {jedinica ? <span className="sr-only">, {jedinica}</span> : null}
       </label>
-      <div className="mt-1 flex items-baseline gap-2">
+      {/* Jedinica stoji u polju, kao u iOS formama; fokus se vidi na cijelom polju. */}
+      <div className="polje mt-1 flex items-center gap-1.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc focus-within:outline">
         <input
           id={id}
           inputMode={decimalno ? 'decimal' : 'numeric'}
@@ -49,16 +50,16 @@ export function BrojPolje({
           defaultValue={vrijednost > 0 ? String(vrijednost).replace('.', ',') : ''}
           onChange={(e) => onChange(broj(e.target.value), e.target.value)}
           aria-describedby={pomoc ? `${id}-p` : undefined}
-          className="polje text-lg"
+          className="w-full min-w-0 bg-transparent outline-none"
         />
         {jedinica ? (
-          <span aria-hidden="true" className="text-sm text-muted">
+          <span aria-hidden="true" className="shrink-0 text-muted">
             {jedinica}
           </span>
         ) : null}
       </div>
       {pomoc ? (
-        <p id={`${id}-p`} className="mt-1 text-xs text-muted">
+        <p id={`${id}-p`} className="mt-1 text-[0.8125rem] text-muted">
           {pomoc}
         </p>
       ) : null}
@@ -66,48 +67,38 @@ export function BrojPolje({
   );
 }
 
-/** Dvije ili vise opcija kao radio grupa: tipkovnica, citac ekrana i dodir rade isto. */
+/**
+ * Jedna od nekoliko opcija kao radio grupa: tipkovnica, citac ekrana i dodir rade isto.
+ * Izgleda kao iOS segmentirani izbor.
+ */
 export function Izbor<T extends string>({
   legenda,
   opcije,
   vrijednost,
   onChange,
-  stupci = 2,
 }: {
   legenda: string;
-  opcije: { id: T; naziv: string; opis?: string }[];
+  opcije: { id: T; naziv: string }[];
   vrijednost: T;
   onChange: (v: T) => void;
+  /** Zadrzano zbog starih poziva; segment uvijek stane u jedan red. */
   stupci?: 1 | 2 | 3;
 }) {
   const ime = useId();
-  const mreza = stupci === 3 ? 'sm:grid-cols-3' : stupci === 2 ? 'grid-cols-2' : '';
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="oznaka">{legenda}</legend>
-      <div className={`mt-2 grid gap-2 ${mreza}`}>
-        {opcije.map((o) => {
-          const odabrano = o.id === vrijednost;
-          return (
-            <label
-              key={o.id}
-              className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-sm border px-3 py-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
-                odabrano ? 'border-ink bg-ink text-paper' : 'border-edge text-ink hover:bg-card'
-              }`}
-            >
-              <input
-                type="radio"
-                name={ime}
-                value={o.id}
-                checked={odabrano}
-                onChange={() => onChange(o.id)}
-                className="sr-only"
-              />
-              <span className="text-sm font-semibold">{o.naziv}</span>
-              {o.opis ? <span className={`text-xs ${odabrano ? 'text-paper/80' : 'text-muted'}`}>{o.opis}</span> : null}
-            </label>
-          );
-        })}
+      <div className="segment mt-1.5">
+        {opcije.map((o) => (
+          <label
+            key={o.id}
+            data-izabrano={o.id === vrijednost}
+            className="cursor-pointer text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc"
+          >
+            <input type="radio" name={ime} value={o.id} checked={o.id === vrijednost} onChange={() => onChange(o.id)} className="sr-only" />
+            {o.naziv}
+          </label>
+        ))}
       </div>
     </fieldset>
   );
@@ -162,7 +153,7 @@ export function RezimPolje({ p, postavi }: { p: Profil; postavi: (k: 'rezim', v:
         vrijednost={p.rezim}
         onChange={(v) => postavi('rezim', v)}
       />
-      <p className="mt-2 text-sm text-muted">{REGIMES[p.rezim]?.summary}</p>
+      <p className="mt-2 text-[0.9375rem] text-muted">{REGIMES[p.rezim]?.summary}</p>
     </div>
   );
 }
@@ -189,27 +180,27 @@ export function Ciljevi({ p }: { p: Profil }) {
   }, [p]);
 
   if (!ciljevi) {
-    return <p className="text-sm text-muted">Upiši godine, visinu, težinu i broj treninga pa ovdje vidiš svoje brojeve.</p>;
+    return <p className="text-[0.9375rem] text-muted">Upiši godine, visinu, težinu i broj treninga pa ovdje vidiš svoje brojeve.</p>;
   }
 
   return (
-    <table className="w-full text-sm">
+    <table className="w-full text-[0.9375rem]">
       <caption className="sr-only">Dnevni ciljevi</caption>
       <thead>
-        <tr className="text-muted">
-          <th scope="col" className="py-2 text-left font-normal">
+        <tr className="text-[0.8125rem] text-muted">
+          <th scope="col" className="pb-2 text-left font-normal">
             Dan
           </th>
-          <th scope="col" className="py-2 text-right font-normal">
+          <th scope="col" className="pb-2 text-right font-normal">
             kcal
           </th>
-          <th scope="col" className="py-2 text-right font-normal">
+          <th scope="col" className="pb-2 text-right font-normal">
             Proteini
           </th>
-          <th scope="col" className="py-2 text-right font-normal">
+          <th scope="col" className="pb-2 text-right font-normal">
             UH
           </th>
-          <th scope="col" className="py-2 text-right font-normal">
+          <th scope="col" className="pb-2 text-right font-normal">
             Masti
           </th>
         </tr>
@@ -222,13 +213,13 @@ export function Ciljevi({ p }: { p: Profil }) {
           ] as const
         ).map(([naziv, c]) => (
           <tr key={naziv} className="border-t border-line">
-            <th scope="row" className="py-2 text-left font-normal">
+            <th scope="row" className="py-2.5 text-left font-medium">
               {naziv}
             </th>
-            <td className="py-2 text-right text-base font-semibold">{c.kcal}</td>
-            <td className="py-2 text-right">{c.proteinG} g</td>
-            <td className="py-2 text-right">{c.carbsG} g</td>
-            <td className="py-2 text-right">{c.fatG} g</td>
+            <td className="broj py-2.5 text-right text-[1.1875rem]">{c.kcal}</td>
+            <td className="py-2.5 text-right">{c.proteinG} g</td>
+            <td className="py-2.5 text-right">{c.carbsG} g</td>
+            <td className="py-2.5 text-right">{c.fatG} g</td>
           </tr>
         ))}
       </tbody>

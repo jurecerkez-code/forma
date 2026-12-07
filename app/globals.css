@@ -1,17 +1,76 @@
-/* Hallmark · posture: restrained · shape: app screen · nav: top links on desktop, bottom tabs on phone · footer: none */
+/* Hallmark · posture: native iOS · shape: app screen · surface: absolute · nav: bottom tab bar on phone, chips on desktop · footer: none */
+/* Hallmark · waive 7b · surface: absolute · iOS system palette on the phone screen: white cards and black text in light mode, pure black behind cards in dark mode for OLED */
+/* Forma · iOS smjer: grupirane kartice na sivoj pozadini, sistemski font, jedna plava za radnje,
+   boje kategorija (trening, hrana, san, srce, tijelo) samo za podatke, kao u Apple Healthu.
+   Svijetlo i tamno prate postavku sustava. */
 @import 'tailwindcss';
 
 @theme {
-  --color-paper: #f7f5f0;
-  --color-card: #fffdf8;
-  --color-ink: #14130f;
-  --color-muted: #5d584d;
-  --color-line: #d6cfc0;
-  /* Rub polja i gumba: 3,7:1 prema papiru, dovoljno za WCAG 1.4.11. Line ostaje za razdjelnike. */
-  --color-edge: #857d6d;
-  --color-acc: #4b6b4a;
-  --color-ispis: #fdfcf9;
-  --font-sans: Switzer, ui-sans-serif, system-ui, sans-serif;
+  /* Pozadina, kartice i polja */
+  --color-paper: #f2f2f7;
+  --color-card: #ffffff;
+  --color-fill: #ececf0;
+  /* Tekst: crna; siva 5,5:1 na bijeloj, 5,0:1 na pozadini, 4,7:1 na ispuni */
+  --color-ink: #000000;
+  --color-muted: #68686c;
+  /* Razdjelnici su ukras; rub kontrola ima 3,3:1 (WCAG 1.4.11) */
+  --color-line: #d1d1d6;
+  --color-edge: #8e8e93;
+  /* Jedna boja radnje: tekst i ikone (acc), pozadina glavnog gumba (acc-fill), tekst na njoj */
+  --color-acc: #005ccc;
+  --color-acc-fill: #005ccc;
+  --color-na-acc: #ffffff;
+  --color-opasno: #c00013;
+  /* Kategorije podataka: zivlja boja za grafove, tamnija za tekst (4,5:1 i na ispuni) */
+  --color-trening: #ff9500;
+  --color-trening-tekst: #c03100;
+  --color-hrana: #34c759;
+  --color-hrana-tekst: #1f7a37;
+  --color-san: #5e5ce6;
+  --color-san-tekst: #3634a3;
+  --color-srce: #ff2d55;
+  --color-srce-tekst: #d70015;
+  --color-tijelo: #af52de;
+  --color-tijelo-tekst: #8944ab;
+  --color-sjena: rgb(0 0 0 / 0.08);
+  --color-traka: rgb(249 249 249 / 0.86);
+  --color-ispis: #ffffff;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  /* Brojke u podacima: SF Pro Rounded na Appleovim uredjajima, sistemski font drugdje */
+  --font-broj: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #000000;
+    --color-card: #1c1c1e;
+    --color-fill: #2c2c2e;
+    --color-ink: #ffffff;
+    --color-muted: #98989f;
+    --color-line: #38383a;
+    --color-edge: #8e8e93;
+    --color-acc: #3d9bff;
+    --color-acc-fill: #0a6cdb;
+    --color-opasno: #ff6961;
+    --color-trening: #ff9f0a;
+    --color-trening-tekst: #ff9f0a;
+    --color-hrana: #30d158;
+    --color-hrana-tekst: #30d158;
+    --color-san: #7d7aff;
+    --color-san-tekst: #9d9bff;
+    --color-srce: #ff375f;
+    --color-srce-tekst: #ff6482;
+    --color-tijelo: #bf5af2;
+    --color-tijelo-tekst: #d38cff;
+    --color-sjena: rgb(0 0 0 / 0.4);
+    --color-traka: rgb(22 22 24 / 0.86);
+  }
 }
 
 html,
@@ -20,16 +79,20 @@ body {
 }
 
 html {
+  color-scheme: light dark;
   background: var(--color-paper);
   color: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   /* Fokus i skok na sidro ne smiju zavrsiti ispod donje trake na telefonu. */
-  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 body {
-  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
 
@@ -41,123 +104,253 @@ h3 {
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-acc-fill);
+  color: var(--color-na-acc);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+/* U base sloju, da polje unutar okvira (jedinica, trazilica) moze ugasiti svoj obrub
+   s outline-none, a okvir pokaze fokus preko focus-within. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-acc);
+    outline-offset: 2px;
+  }
+}
+
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 @layer components {
-  /* Okvir svake stranice: ista sirina, isti razmaci, mjesto za donju traku na telefonu. */
+  /* Okvir svake stranice: uski stupac kao na iPhoneu, mjesto za donju traku. */
   .stranica {
     margin-inline: auto;
     display: flex;
     min-height: 100dvh;
     width: 100%;
-    max-width: 48rem;
+    max-width: 42rem;
     flex-direction: column;
-    padding: 1.25rem 1.25rem calc(6rem + env(safe-area-inset-bottom));
+    padding: calc(env(safe-area-inset-top) + 0.5rem) 1rem calc(6.5rem + env(safe-area-inset-bottom));
   }
 
   @media (min-width: 48rem) {
     .stranica {
-      padding: 2.5rem 2rem 3.5rem;
+      padding: 1.5rem 1.5rem 4rem;
     }
   }
 
+  /* Veliki naslov ekrana (iOS Large Title) */
   .naslov {
-    font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.875rem, 1.65rem + 1vw, 2.125rem);
+    font-weight: 700;
     line-height: 1.15;
   }
 
-  .gumb-glavni {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--color-ink);
-    padding: 0.625rem 1.25rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-paper);
-    transition: opacity 150ms ease;
-  }
-
-  .gumb-sporedni {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border: 1px solid var(--color-edge);
-    border-radius: 0.25rem;
-    background: transparent;
-    padding: 0.5rem 1rem;
-    font-size: 0.9375rem;
-    color: var(--color-ink);
-    transition: background-color 150ms ease;
-  }
-
-  .gumb-glavni:hover {
-    opacity: 0.88;
-  }
-
-  .gumb-sporedni:hover {
+  /* Kartica: grupa sadrzaja na pozadini. Kartica nikad ne ide u karticu; unutra je .panel. */
+  .sekcija,
+  .kartica {
+    margin-top: 1rem;
+    border-radius: var(--radius-md);
     background: var(--color-card);
+    padding: 1rem;
+  }
+
+  /* Unutarnja grupa u kartici: ispuna umjesto okvira. */
+  .panel {
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+    padding: 0.875rem 1rem;
+  }
+
+  /* Popis redova s razdjelnicima izmedju, kao u Postavkama. */
+  .popis > * + * {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .red {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.625rem;
+  }
+
+  .gumb-glavni,
+  .gumb-sporedni,
+  .gumb-opasni {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-align: center;
+    transition:
+      opacity 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .gumb-glavni {
+    min-height: 3.125rem;
+    background: var(--color-acc-fill);
+    padding: 0.75rem 1.25rem;
+    font-size: 1.0625rem;
+    color: var(--color-na-acc);
+  }
+
+  /* Drugi po vaznosti: plava na blijedoplavoj, kao iOS tinted gumb. 10 % podloge drzi tekst iznad 4,5:1. */
+  .gumb-sporedni {
+    min-height: 2.75rem;
+    background: color-mix(in srgb, var(--color-acc-fill) 10%, transparent);
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    color: var(--color-acc);
+  }
+
+  .gumb-opasni {
+    min-height: 2.75rem;
+    background: color-mix(in srgb, var(--color-opasno) 12%, transparent);
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    color: var(--color-opasno);
   }
 
   .gumb-glavni:active,
-  .gumb-sporedni:active {
-    transform: translateY(1px);
+  .gumb-sporedni:active,
+  .gumb-opasni:active {
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    .gumb-glavni:hover {
+      opacity: 0.88;
+    }
+
+    .gumb-sporedni:hover {
+      background: color-mix(in srgb, var(--color-acc-fill) 16%, transparent);
+    }
   }
 
   .gumb-glavni:disabled,
-  .gumb-sporedni:disabled {
+  .gumb-sporedni:disabled,
+  .gumb-opasni:disabled {
     cursor: not-allowed;
-    opacity: 0.45;
+    opacity: 0.35;
   }
 
-  /* Tekstualna veza koja je ujedno meta dodira od 44 px. */
+  /* Tekstualni gumb ili veza: plavi tekst, meta dodira od 44 px. */
   .veza {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    gap: 0.25rem;
+    color: var(--color-acc);
+  }
+
+  .veza:active {
+    opacity: 0.6;
   }
 
   .polje {
     width: 100%;
     min-height: 2.75rem;
-    border-bottom: 1px solid var(--color-edge);
-    background: transparent;
-    padding: 0.5rem 0;
-    font-size: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--color-fill);
+    padding: 0.625rem 0.875rem;
+    font-size: 1.0625rem;
+    color: var(--color-ink);
     outline: none;
   }
 
   .polje:focus-visible {
-    border-bottom-color: var(--color-ink);
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-acc);
+    outline-offset: 1px;
+  }
+
+  .polje:disabled {
+    opacity: 0.5;
   }
 
   .oznaka {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     color: var(--color-muted);
   }
 
-  .sekcija {
-    margin-top: 2.5rem;
-    border-top: 1px solid var(--color-line);
-    padding-top: 1.5rem;
+  /* Brojka u podacima: zaobljeni font, poravnate znamenke. */
+  .broj {
+    font-family: var(--font-broj);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Kapsula za izbor (dani programa, filtri). aria-pressed ili aria-current oznacava izbor. */
+  .cip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-fill);
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+
+  .cip[aria-pressed='true'],
+  .cip[aria-current='true'],
+  .cip[aria-current='page'] {
+    background: var(--color-acc-fill);
+    color: var(--color-na-acc);
+  }
+
+  /* Segmentirani izbor (2 do 4 opcije): siva podloga, izabrano je bijela plocica. */
+  .segment {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.125rem;
+    border-radius: 0.6875rem;
+    background: var(--color-fill);
+    padding: 0.1875rem;
+  }
+
+  .segment > * {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .segment > [aria-pressed='true'],
+  .segment > [aria-checked='true'],
+  .segment > [aria-current='true'],
+  .segment > [data-izabrano='true'] {
+    background: var(--color-card);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px var(--color-sjena),
+      0 0 0 0.5px var(--color-sjena);
+  }
+
+  /* Traka napretka */
+  .traka {
+    height: 0.5rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--color-fill);
   }
 }
 
@@ -168,11 +361,20 @@ h3 {
   }
 }
 
-/* Ispis izvještaja: A4, bez navigacije, crno na gotovo bijelom. */
+/* Ispis izvjestaja: A4, bez navigacije, svijetlo i kad je sustav u tamnom nacinu. */
 @media print {
   @page {
     size: A4;
     margin: 18mm 17mm;
+  }
+
+  :root {
+    --color-paper: #ffffff;
+    --color-card: #ffffff;
+    --color-fill: #f2f2f7;
+    --color-ink: #000000;
+    --color-muted: #545458;
+    --color-line: #c6c6c8;
   }
 
   html,
@@ -182,6 +384,11 @@ h3 {
 
   .stranica {
     max-width: none;
+    padding: 0;
+  }
+
+  .sekcija,
+  .kartica {
     padding: 0;
   }
 

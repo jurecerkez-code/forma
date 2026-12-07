@@ -1,16 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
 import { SwRegistar } from './SwRegistar';
 import './globals.css';
-
-const switzer = localFont({
-  src: [
-    { path: './fonts/switzer-400.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/switzer-600.woff2', weight: '600', style: 'normal' },
-  ],
-  variable: '--font-switzer',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Forma',
@@ -18,6 +8,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   applicationName: 'Forma',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Forma' },
+  formatDetection: { telephone: false },
   icons: {
     icon: [
       { url: '/ikone/192.png', sizes: '192x192', type: 'image/png' },
@@ -28,13 +19,18 @@ export const metadata: Metadata = {
   },
 };
 
+// Boja trake preglednika prati svijetli i tamni nacin, iste vrijednosti kao --color-paper.
 export const viewport: Viewport = {
-  themeColor: '#f7f5f0',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f2f2f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hr" className={switzer.className}>
+    <html lang="hr">
       <body className="bg-paper text-ink min-h-dvh">
         {children}
         <SwRegistar />

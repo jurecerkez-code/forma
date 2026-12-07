@@ -59,7 +59,7 @@ export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
 
       <SpolPolje p={p} postavi={postavi} />
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5">
         <BrojPolje label="Godine" vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
         <BrojPolje label="Visina" jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
         <BrojPolje label="Težina" jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
@@ -69,15 +69,15 @@ export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
       <AktivnostPolje p={p} postavi={postavi} />
       <RezimPolje p={p} postavi={postavi} />
 
-      <div className="border-t border-line pt-4">
+      <div className="panel">
         <Ciljevi p={p} />
       </div>
 
       <div>
-        <button type="submit" disabled={!spreman || radi} className="gumb-glavni">
+        <button type="submit" disabled={!spreman || radi} className="gumb-glavni w-full">
           {radi ? 'Spremam' : 'Spremi profil'}
         </button>
-        <p role="status" className={`mt-3 text-sm ${poruka?.greska ? 'text-ink' : 'text-muted'}`}>
+        <p role="status" className={`mt-2 text-[0.9375rem] ${poruka?.greska ? 'text-opasno' : 'text-muted'}`}>
           {poruka?.tekst ?? ''}
         </p>
       </div>

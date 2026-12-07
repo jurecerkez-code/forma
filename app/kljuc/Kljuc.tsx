@@ -41,7 +41,7 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
   const ugaseni = kljucevi.filter((k) => k.opozvan);
 
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <form
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
         onSubmit={(e) => {
@@ -61,15 +61,15 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
             className="polje mt-1"
           />
         </div>
-        <button type="submit" disabled={radi || aktivni.length >= 10} className="gumb-glavni">
+        <button type="submit" disabled={radi || aktivni.length >= 10} className="gumb-sporedni">
           {radi ? 'Stvaram' : 'Novi ključ'}
         </button>
       </form>
 
       {token ? (
-        <div className="mt-4 rounded-sm border border-edge p-4" role="status">
-          <p className="text-sm font-semibold">Kopiraj ga sada. Ključ se prikazuje samo jednom.</p>
-          <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-sm">{token}</code>
+        <div className="panel mt-4" role="status">
+          <p className="text-[0.9375rem] font-semibold">Kopiraj ga sada. Ključ se prikazuje samo jednom.</p>
+          <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-[0.9375rem]">{token}</code>
           <button
             type="button"
             onClick={() => {
@@ -82,29 +82,29 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
         </div>
       ) : null}
 
-      <p role="status" className="mt-3 text-sm text-muted">
+      <p role="status" className="mt-2 text-[0.9375rem] text-muted">
         {poruka ?? ''}
       </p>
 
       {aktivni.length ? (
-        <ul className="mt-4 divide-y divide-line border-t border-line text-sm">
+        <ul className="popis mt-2 border-t border-line text-[0.9375rem]">
           {aktivni.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
               <span>
                 {k.naziv} <span className="font-mono text-muted">{k.prefiks}…</span>
               </span>
               <span className="text-muted">Zadnje korišten: {datum(k.zadnji_put)}</span>
-              <button type="button" onClick={() => opozovi(k.id)} disabled={radi} className="veza text-muted">
+              <button type="button" onClick={() => opozovi(k.id)} disabled={radi} className="veza text-opasno">
                 Opozovi <span className="sr-only">ključ {k.naziv}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-muted">Još nema aktivnih ključeva.</p>
+        <p className="mt-2 text-[0.9375rem] text-muted">Još nema aktivnih ključeva.</p>
       )}
 
-      {ugaseni.length ? <p className="mt-4 text-xs text-muted">Opozvanih ključeva: {ugaseni.length}. Više ne rade.</p> : null}
+      {ugaseni.length ? <p className="mt-3 text-[0.8125rem] text-muted">Opozvanih ključeva: {ugaseni.length}. Više ne rade.</p> : null}
     </div>
   );
 }

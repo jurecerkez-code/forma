@@ -33,7 +33,7 @@ export function GoogleDugme({ dalje }: { dalje: string }) {
         {radi ? 'Otvaram Google' : 'Nastavi s Google računom'}
       </button>
       {greska ? (
-        <p role="alert" className="mt-3 text-sm">
+        <p role="alert" className="mt-3 text-[0.9375rem] text-opasno">
           Prijava nije krenula: {greska}. Pokušaj ponovno.
         </p>
       ) : null}

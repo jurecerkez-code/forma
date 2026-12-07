@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-248%20prolaze-2f5d46" alt="248 testova">
+  <img src="https://img.shields.io/badge/testovi-257%20prolaze-2f5d46" alt="257 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/namirnice-3.096-b4471f" alt="3.096 namirnica">
   <img src="https://img.shields.io/badge/baza-12%20tablica-6f6a5e" alt="12 tablica">
@@ -91,7 +91,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-248 testova u 24 fajla. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a jedanaest scenarija u `features/` prolazi cijeli put kroz pravi build.
+257 testova u 25 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a dvanaest scenarija u `features/` prolazi cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -446,7 +446,7 @@ forma/
 │  ├─ namirnice.py      gradi bazu namirnica iz CIQUAL tablice
 │  ├─ uvuci_slike.py    slike vježbi u public/vjezbe, bez CDN-a
 │  └─ ikone.py          favicon i ikone za početni ekran
-├─ test/                248 testova u 24 fajla
+├─ test/                257 testova u 25 fajlova
 ├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
 │  ├─ arhitektura.md    kako su dijelovi povezani i tko što smije

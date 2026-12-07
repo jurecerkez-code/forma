@@ -4,7 +4,14 @@
 // drugi put nadje odmah i bez mreze. Cuva se zadnjih 300; odjava ih brise s
 // ostalim forma: kljucevima.
 
-export type Proizvod = { barkod: string; ime: string; n: Record<string, number>; izvor: 'off' | 'moj' };
+export type Proizvod = {
+  barkod: string;
+  ime: string;
+  n: Record<string, number>;
+  izvor: 'off' | 'moj';
+  /** Pakiranje s deklaracije, npr. "330 ml" ili "4 x 125 g". */
+  kolicina?: string | null;
+};
 
 const KLJUC = 'forma:proizvodi';
 const NAJVISE = 300;
@@ -41,7 +48,7 @@ export type Ishod =
 /** Uredjaj prvo, onda server (vlastiti, kes, Open Food Facts). */
 export async function nadjiProizvod(barkod: string): Promise<Ishod> {
   const lokalno = sve()[barkod];
-  if (lokalno) return { ok: true, proizvod: { barkod, ime: lokalno.ime, n: lokalno.n, izvor: lokalno.izvor } };
+  if (lokalno) return { ok: true, proizvod: { barkod, ime: lokalno.ime, n: lokalno.n, izvor: lokalno.izvor, kolicina: lokalno.kolicina } };
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return { ok: false, nepoznat: false, poruka: 'Ovaj proizvod još nije na uređaju, a za prvo traženje treba mreža.' };
@@ -51,7 +58,13 @@ export async function nadjiProizvod(barkod: string): Promise<Ishod> {
     const r = await fetch(`/api/namirnica/${barkod}`);
     const d = await r.json().catch(() => ({}));
     if (r.ok && d?.n) {
-      const proizvod: Proizvod = { barkod, ime: d.ime, n: d.n, izvor: d.izvor === 'moj' ? 'moj' : 'off' };
+      const proizvod: Proizvod = {
+        barkod,
+        ime: d.ime,
+        n: d.n,
+        izvor: d.izvor === 'moj' ? 'moj' : 'off',
+        kolicina: typeof d.kolicina === 'string' ? d.kolicina.slice(0, 60) : null,
+      };
       spremiNaUredjaj(proizvod);
       return { ok: true, proizvod };
     }

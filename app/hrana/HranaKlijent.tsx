@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { citaj, danas, obujam, pisi, zbrojiHranu, type Hrana, type Log, type Obrok } from '@/lib/store';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { dnevniCiljevi } from '@/lib/profil';
@@ -11,8 +11,10 @@ import { traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
 import { CalendarDays, ChevronDown, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
 import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
 import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
+import { GRAM, mjereZa, opisKolicine, pocetnaKolicina, prikazKolicine, uGrame, type Mjera } from '@/src/domain/mjere';
+import { KolicinaPolje } from './KolicinaPolje';
 
-type Izabran = { ime: string; na100: Record<string, number>; izvor?: string; opis?: string };
+type Izabran = { ime: string; na100: Record<string, number>; izvor?: string; opis?: string; kolicina?: string | null };
 type RucniUnos = { ime: string; kcal: string; p: string; u: string; m: string };
 type Deklaracija = { naziv: string; kcal: string; p: string; u: string; m: string; secer: string; sol: string };
 
@@ -42,7 +44,8 @@ export function HranaKlijent() {
   const [bazaGreska, setBazaGreska] = useState(false);
   const [trazi, setTrazi] = useState('');
   const [izabran, setIzabran] = useState<Izabran | null>(null);
-  const [grama, setGrama] = useState('100');
+  const [kolicina, setKolicina] = useState('100');
+  const [mjera, setMjera] = useState<Mjera>(GRAM);
   const [skener, setSkener] = useState(false);
   const [nepoznat, setNepoznat] = useState<string | null>(null);
   const [deklaracija, setDeklaracija] = useState<Deklaracija>(PRAZNA_DEKLARACIJA);
@@ -50,6 +53,7 @@ export function HranaKlijent() {
   const [novi, setNovi] = useState<RucniUnos>(PRAZNO);
   const [uredi, setUredi] = useState<number | null>(null);
   const [novaKolicina, setNovaKolicina] = useState('');
+  const [novaMjera, setNovaMjera] = useState<Mjera>(GRAM);
   const [poruka, setPoruka] = useState<string | null>(null);
   const gramaPolje = useRef<HTMLInputElement>(null);
 
@@ -98,22 +102,25 @@ export function HranaKlijent() {
     posalji('hrana', datum, lista);
   }
 
-  function izaberi(i: Izabran, g = 100) {
+  function izaberi(i: Izabran, g?: number) {
+    const pocetak = pocetnaKolicina(mjereZa(i.ime, i.izvor, i.kolicina), g);
     setIzabran(i);
-    setGrama(String(g));
+    setKolicina(dec(pocetak.kolicina));
+    setMjera(pocetak.mjera);
     setNepoznat(null);
     setPoruka(null);
   }
 
   function dodajIzabran() {
     if (!izabran) return;
-    const g = br(grama);
+    const g = uGrame(br(kolicina), mjera);
     if (g <= 0) return;
     spremiDan([...obroci, obrokIzNamirnice(izabran.ime, izabran.na100, g, izabran.izvor)]);
-    setPoruka(`${izabran.ime}, ${dec(g)} g dodano.`);
+    setPoruka(`${izabran.ime}, ${opisKolicine(br(kolicina), mjera)} dodano.`);
     setIzabran(null);
     setTrazi('');
-    setGrama('100');
+    setKolicina('100');
+    setMjera(GRAM);
   }
 
   async function poBarkodu(kod: string) {
@@ -121,7 +128,13 @@ export function HranaKlijent() {
     setPoruka('Tražim proizvod.');
     const ishod = await nadjiProizvod(kod);
     if (ishod.ok) {
-      izaberi({ ime: ishod.proizvod.ime, na100: ishod.proizvod.n, izvor: `barkod:${kod}`, opis: 'Vrijednosti s pakiranja, na 100 g.' });
+      izaberi({
+        ime: ishod.proizvod.ime,
+        na100: ishod.proizvod.n,
+        izvor: `barkod:${kod}`,
+        opis: 'Vrijednosti s pakiranja, na 100 g ili 100 ml.',
+        kolicina: ishod.proizvod.kolicina,
+      });
       setPoruka(recenica(`Pronađeno: ${ishod.proizvod.ime}`));
       return;
     }
@@ -165,7 +178,7 @@ export function HranaKlijent() {
   }
 
   function spremiKolicinu(i: number) {
-    const g = br(novaKolicina);
+    const g = uGrame(br(novaKolicina), novaMjera);
     if (g <= 0) return;
     spremiDan(obroci.map((o, j) => (j === i ? promijeniKolicinu(o, g) : o)));
     setUredi(null);
@@ -197,7 +210,8 @@ export function HranaKlijent() {
     </div>
   );
 
-  const izabranG = br(grama);
+  const mjereIzabrane = izabran ? mjereZa(izabran.ime, izabran.izvor, izabran.kolicina) : [GRAM];
+  const izabranG = uGrame(br(kolicina), mjera);
   const pregled = izabran ? obrokIzNamirnice(izabran.ime, izabran.na100, izabranG) : null;
   const redNamirnice = 'red w-full flex-wrap gap-x-3 text-left active:opacity-60';
 
@@ -341,7 +355,7 @@ export function HranaKlijent() {
                       <History aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={2.2} />
                       {z.ime}
                     </span>
-                    <span className="text-[0.8125rem] text-muted">zadnje {dec(z.g)} g</span>
+                    <span className="text-[0.8125rem] text-muted">zadnje {prikazKolicine(z.g, z.ime, z.izvor)}</span>
                   </button>
                 </li>
               ))}
@@ -359,26 +373,26 @@ export function HranaKlijent() {
           >
             <p className="font-semibold">{izabran.ime}</p>
             {izabran.opis ? <p className="text-[0.8125rem] text-muted">{izabran.opis}</p> : null}
-            <div className="mt-3 flex items-center gap-3">
-              <label htmlFor="hrana-grama" className="sr-only">
-                Količina u gramima
-              </label>
-              <div className="polje flex w-32 items-center gap-1 bg-card focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc">
-                <input
-                  ref={gramaPolje}
-                  id="hrana-grama"
-                  inputMode="decimal"
-                  value={grama}
-                  onChange={(e) => setGrama(e.target.value)}
-                  className="broj w-full min-w-0 bg-transparent text-[1.1875rem] outline-none"
-                />
-                <span aria-hidden="true" className="text-muted">
-                  g
-                </span>
-              </div>
-              <span className="flex-1 text-right text-[0.8125rem] text-muted" aria-live="polite">
+            <div className="mt-3">
+              <KolicinaPolje
+                id="hrana-grama"
+                oznaka="Količina"
+                kolicina={kolicina}
+                mjera={mjera}
+                mjere={mjereIzabrane}
+                grama={izabranG}
+                onKolicina={setKolicina}
+                onMjera={(m) => {
+                  // Promjena mjere zadrzi istu kolicinu hrane, samo je drukcije izrazi.
+                  const g = uGrame(br(kolicina), mjera);
+                  setMjera(m);
+                  setKolicina(g > 0 ? dec(m.id === 'g' || m.id === 'ml' ? g / m.g : Math.max(1, Math.round((g / m.g) * 2) / 2)) : '1');
+                }}
+                ulaz={gramaPolje}
+              />
+              <p className="mt-2 text-[0.9375rem]" aria-live="polite">
                 {makro(pregled.kcal, pregled.p, pregled.u, pregled.m)}
-              </span>
+              </p>
             </div>
             <div className="mt-3 flex flex-wrap gap-3">
               <Gumb type="submit" disabled={izabranG <= 0} className="flex-1">
@@ -515,69 +529,123 @@ export function HranaKlijent() {
 
       <Kartica id="hrana-dan" naslov="Pojedeno" kategorija="hrana" ikona={Utensils} desno={obroci.length ? `${Math.round(zbroj.kcal)} kcal` : undefined}>
         {obroci.length ? (
-          <ul className="popis">
-            {obroci.map((o, i) => {
-              const { ime, g } = imeIGrami(o);
-              return (
-                <li key={i} className="py-2.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block font-medium">{ime}</span>
-                      <span className="block text-[0.8125rem] text-muted">
-                        {g ? `${dec(g)} g, ` : ''}
-                        {makro(o.kcal, o.p, o.u, o.m)}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 gap-x-1">
-                      {o.g ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUredi(uredi === i ? null : i);
-                            setNovaKolicina(String(o.g));
-                          }}
-                          aria-expanded={uredi === i}
-                          className="veza px-1.5 text-[0.9375rem]"
-                        >
-                          Količina<span className="sr-only"> za {ime}</span>
-                        </button>
+          <div className="-mx-1 overflow-x-auto">
+            <table className="w-full border-collapse text-[0.9375rem]">
+              <caption className="sr-only">Pojedeno s proteinima, ugljikohidratima i mastima, i ukupno za dan</caption>
+              <thead>
+                <tr className="text-[0.8125rem] text-muted">
+                  <th scope="col" className="px-1 pb-1.5 text-left font-medium">
+                    Namirnica
+                  </th>
+                  <th scope="col" className="w-12 px-1 pb-1.5 text-right font-medium">
+                    kcal
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title="proteini, g" className="no-underline">
+                      P
+                    </abbr>
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title="ugljikohidrati, g" className="no-underline">
+                      UH
+                    </abbr>
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title="masti, g" className="no-underline">
+                      M
+                    </abbr>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {obroci.map((o, i) => {
+                  const { ime, g } = imeIGrami(o);
+                  const mjereStavke = mjereZa(ime, o.izvor);
+                  return (
+                    <Fragment key={i}>
+                      <tr className="border-t border-line align-top">
+                        <th scope="row" className="px-1 py-2.5 text-left font-normal">
+                          <span className="block font-medium">{ime}</span>
+                          {g ? <span className="block text-[0.8125rem] text-muted">{prikazKolicine(g, ime, o.izvor)}</span> : null}
+                          <span className="mt-0.5 flex gap-x-3">
+                            {o.g ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const pocetak = pocetnaKolicina(mjereStavke, o.g);
+                                  setUredi(uredi === i ? null : i);
+                                  setNovaKolicina(dec(pocetak.kolicina));
+                                  setNovaMjera(pocetak.mjera);
+                                }}
+                                aria-expanded={uredi === i}
+                                className="veza min-h-8 text-[0.8125rem]"
+                              >
+                                Količina<span className="sr-only"> za {ime}</span>
+                              </button>
+                            ) : null}
+                            <button type="button" onClick={() => obrisi(i)} className="veza min-h-8 text-[0.8125rem] text-opasno">
+                              Obriši<span className="sr-only"> {ime}</span>
+                            </button>
+                          </span>
+                        </th>
+                        <td className="broj px-1 py-2.5 text-right">{Math.round(o.kcal)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.p)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.u)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.m)}</td>
+                      </tr>
+                      {uredi === i ? (
+                        <tr>
+                          <td colSpan={5} className="px-1 pb-3">
+                            <form
+                              className="grid gap-2"
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                spremiKolicinu(i);
+                              }}
+                            >
+                              <div className="min-w-0">
+                                <KolicinaPolje
+                                  id={`kolicina-${i}`}
+                                  oznaka={`Nova količina za ${ime}`}
+                                  kolicina={novaKolicina}
+                                  mjera={novaMjera}
+                                  mjere={mjereStavke}
+                                  grama={uGrame(br(novaKolicina), novaMjera)}
+                                  onKolicina={setNovaKolicina}
+                                  onMjera={(m) => {
+                                    const gr = uGrame(br(novaKolicina), novaMjera);
+                                    setNovaMjera(m);
+                                    setNovaKolicina(
+                                      gr > 0 ? dec(m.id === 'g' || m.id === 'ml' ? gr / m.g : Math.max(1, Math.round((gr / m.g) * 2) / 2)) : '1',
+                                    );
+                                  }}
+                                  autoFocus
+                                />
+                              </div>
+                              <Gumb type="submit" varijanta="sporedni" className="justify-self-start" disabled={uGrame(br(novaKolicina), novaMjera) <= 0}>
+                                Spremi
+                              </Gumb>
+                            </form>
+                          </td>
+                        </tr>
                       ) : null}
-                      <button type="button" onClick={() => obrisi(i)} className="veza px-1.5 text-[0.9375rem] text-opasno">
-                        Obriši<span className="sr-only"> {ime}</span>
-                      </button>
-                    </span>
-                  </div>
-                  {uredi === i ? (
-                    <form
-                      className="mt-2 flex items-center gap-3"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        spremiKolicinu(i);
-                      }}
-                    >
-                      <label htmlFor={`kolicina-${i}`} className="sr-only">
-                        Nova količina u gramima za {ime}
-                      </label>
-                      <input
-                        id={`kolicina-${i}`}
-                        inputMode="decimal"
-                        value={novaKolicina}
-                        onChange={(e) => setNovaKolicina(e.target.value)}
-                        className="polje w-24"
-                        autoFocus
-                      />
-                      <span aria-hidden="true" className="text-muted">
-                        g
-                      </span>
-                      <Gumb type="submit" varijanta="sporedni" disabled={br(novaKolicina) <= 0}>
-                        Spremi
-                      </Gumb>
-                    </form>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-edge font-semibold">
+                  <th scope="row" className="px-1 pt-2.5 text-left">
+                    Ukupno
+                  </th>
+                  <td className="broj px-1 pt-2.5 text-right">{Math.round(zbroj.kcal)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.p)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.u)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.m)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
         ) : (
           <p className="text-[0.9375rem] text-muted">Za ovaj dan još nema obroka. Skeniraj barkod ili potraži namirnicu gore.</p>
         )}

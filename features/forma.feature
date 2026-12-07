@@ -28,6 +28,16 @@ Feature: Forma radi od prijave do odjave
     And vidim vitamine i minerale dana
     And današnja hrana na računu ima grame i nutrijente
 
+  Scenario: Hrana se upisuje po komadu i u mililitrima, s tablicom i zbrojem
+    Given sam prijavljen s punim profilom
+    When na Hrani dodam "Jaje, sirovo" kao "srednje jaje (51 g)" u količini "1"
+    And na Hrani dodam "Banana" kao "velika banana (136 g)" u količini "1"
+    And na Hrani dodam "Mlijeko, polumasno" kao "ml" u količini "250"
+    Then u Pojedenom piše "1 srednje jaje (51 g)"
+    And u Pojedenom piše "1 velika banana (136 g)"
+    And u Pojedenom piše "250 ml"
+    And u tablici Pojedeno ukupno piše 314 kcal
+
   Scenario: Proizvod s barkodom nađe se u Open Food Factsu
     Given sam prijavljen s punim profilom
     When na Hrani otvorim skener i upišem barkod "3850000000015"

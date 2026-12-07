@@ -1,5 +1,5 @@
 import { createBdd } from 'playwright-bdd';
-import { expect, type BrowserContext } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 const { Given, When, Then } = createBdd();
 
@@ -100,12 +100,19 @@ Then('današnja hrana je poslana na račun', async () => {
     .toContain(`hrana:${danas()}`);
 });
 
+/** Kolicina u gramima: mjera se prebaci na g kad nudi i druge. */
+async function upisiGrame(page: Page, g: number) {
+  const mjera = page.getByLabel('Mjera', { exact: true });
+  if (await mjera.count()) await mjera.selectOption('g');
+  await page.getByLabel('Količina', { exact: true }).fill(String(g));
+}
+
 When('na Hrani potražim {string} i dodam {int} g prvog rezultata', async ({ page }, upit: string, g: number) => {
   await page.goto('/hrana');
   await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
   await page.getByLabel('Ili potraži namirnicu').fill(upit);
   await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button').first().click();
-  await page.getByLabel('Količina u gramima', { exact: true }).fill(String(g));
+  await upisiGrame(page, g);
   await page.getByRole('button', { name: 'Dodaj u dan' }).click();
 });
 
@@ -124,12 +131,28 @@ When('s deklaracije upišem {string} od {int} kcal', async ({ page }, naziv: str
 });
 
 When('dodam {int} g', async ({ page }, g: number) => {
-  await page.getByLabel('Količina u gramima', { exact: true }).fill(String(g));
+  await upisiGrame(page, g);
   await page.getByRole('button', { name: 'Dodaj u dan' }).click();
 });
 
 Then('piše {string}', async ({ page }, tekst: string) => {
   await expect(page.getByRole('status').filter({ hasText: tekst })).toBeVisible();
+});
+
+When('na Hrani dodam {string} kao {string} u količini {string}', async ({ page }, upit: string, mjera: string, kolicina: string) => {
+  await page.goto('/hrana');
+  await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
+  await page.getByLabel('Ili potraži namirnicu').fill(upit);
+  await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button', { name: new RegExp(`^${upit}`) }).first().click();
+  await page.getByLabel('Mjera', { exact: true }).selectOption({ label: mjera });
+  await page.getByLabel('Količina', { exact: true }).fill(kolicina);
+  await page.getByRole('button', { name: 'Dodaj u dan' }).click();
+});
+
+Then('u tablici Pojedeno ukupno piše {int} kcal', async ({ page }, kcal: number) => {
+  const ukupno = page.locator('section[aria-labelledby="hrana-dan"] tfoot tr');
+  await expect(ukupno.getByRole('rowheader', { name: 'Ukupno' })).toBeVisible();
+  await expect(ukupno.locator('td').first()).toHaveText(String(kcal));
 });
 
 Then('u Pojedenom piše {string}', async ({ page }, tekst: string) => {

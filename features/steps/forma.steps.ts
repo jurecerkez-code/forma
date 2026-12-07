@@ -27,10 +27,12 @@ async function prijavi(context: BrowserContext, baseURL: string, profil: 'prazan
   await context.addCookies([{ name: 'sb-127-auth-token', value: kolacic(), url: baseURL }]);
 }
 
-const danas = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+// Preglednik u testu zivi u Europe/Berlin (playwright.config.ts), a CI runner u UTC.
+// Datum se zato racuna u istoj zoni kao preglednik, inace izmedju 23 i 24 h UTC
+// test trazi jucerasnji dan.
+const ZONA = 'Europe/Berlin';
+const datumU = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const danas = () => datumU(new Date());
 
 Given('sam prijavljen s praznim profilom', async ({ context, baseURL }) => {
   await prijavi(context, baseURL!, 'prazan');
@@ -159,8 +161,8 @@ Then('na računu je moj proizvod {string}', async ({}, kod: string) => {
 });
 
 const jucer = () => {
-  const d = new Date(Date.now() - 86_400_000);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const [g, m, d] = danas().split('-').map(Number);
+  return datumU(new Date(Date.UTC(g, m - 1, d - 1, 12)));
 };
 
 Given('jučer sam odradio Push A s Bench Pressom 3 x 60 kg x 8', async ({ page }) => {

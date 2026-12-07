@@ -23,7 +23,11 @@ const OFF_PROIZVOD = {
   nutriments: { 'energy-kcal_100g': 61, proteins_100g: 3.4, carbohydrates_100g: 4.6, fat_100g: 2.8, calcium_100g: 0.12, sodium_100g: 0.04 },
 };
 
-const dan = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+// Dan u zoni preglednika iz testa (Europe/Berlin), ne u UTC-u CI runnera.
+const dan = (n) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+    new Date(Date.now() - n * 86_400_000),
+  );
 
 function aktivnost() {
   return Array.from({ length: 35 }, (_, i) => ({

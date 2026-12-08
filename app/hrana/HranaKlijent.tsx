@@ -8,7 +8,8 @@ import { Skener } from '@/lib/Skener';
 import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
 import { spremiMojProizvod } from '@/lib/actions';
 import { traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
-import { CalendarDays, ChevronDown, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
+import { addDays } from '@/src/domain/dates';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
 import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
 import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
 import { GRAM, mjereZa, opisKolicine, pocetnaKolicina, prikazKolicine, uGrame, type Mjera } from '@/src/domain/mjere';
@@ -36,7 +37,8 @@ export function HranaKlijent() {
     trening: null,
     odmor: null,
   });
-  const [datum, setDatum] = useState(danas());
+  const danasnji = danas();
+  const [datum, setDatum] = useState(danasnji);
   const [trenirano, setTrenirano] = useState(false);
   const [sve, setSve] = useState<Hrana>({});
 
@@ -217,18 +219,48 @@ export function HranaKlijent() {
 
   return (
     <>
-      <div className="kartica red py-1.5">
-        <label htmlFor="hrana-datum" className="flex items-center gap-2 font-medium">
-          <CalendarDays aria-hidden="true" className="size-5 text-hrana-tekst" strokeWidth={2.2} />
-          Dan
-        </label>
-        <input
-          id="hrana-datum"
-          type="date"
-          value={datum}
-          onChange={(e) => e.target.value && setDatum(e.target.value)}
-          className="polje w-auto min-w-0 py-1.5"
-        />
+      <div className="kartica py-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDatum(addDays(datum, -1))}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-acc active:bg-fill"
+            aria-label="Prethodni dan"
+          >
+            <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
+          </button>
+          <div className="flex min-w-0 flex-1 flex-col items-center">
+            <label htmlFor="hrana-datum" className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
+              <CalendarDays aria-hidden="true" className="size-4 text-hrana-tekst" strokeWidth={2.2} />
+              {datum === danasnji ? 'Danas' : datum === addDays(danasnji, -1) ? 'Jučer' : 'Dan'}
+            </label>
+            <input
+              id="hrana-datum"
+              type="date"
+              value={datum}
+              max={danasnji}
+              onChange={(e) => e.target.value && setDatum(e.target.value > danasnji ? danasnji : e.target.value)}
+              className="min-w-0 bg-transparent text-center text-[1.0625rem] font-semibold text-ink"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setDatum(addDays(datum, 1))}
+            disabled={datum >= danasnji}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-acc active:bg-fill disabled:text-edge"
+            aria-label="Sljedeći dan"
+          >
+            <ChevronRight aria-hidden="true" className="size-6" strokeWidth={2.4} />
+          </button>
+        </div>
+        {datum !== danasnji ? (
+          <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-[0.8125rem] text-muted">
+            Upisuješ za prošli dan.
+            <button type="button" onClick={() => setDatum(danasnji)} className="veza min-h-8">
+              Natrag na danas
+            </button>
+          </p>
+        ) : null}
       </div>
 
       <Kartica

@@ -6,6 +6,7 @@ import { BOJA_ZONE, Brojka, Dijelovi, GumbVeza, Kartica, Krivulja, Podaci, Podat
 import { TrakaTjedna } from './TrakaTjedna';
 import { DanasPlan } from './DanasPlan';
 import { Pregled } from './Pregled';
+import { OsvjeziFitbit } from './OsvjeziFitbit';
 import { addDays, danasU } from '@/src/domain/dates';
 import { ciljeviIzReda } from '@/src/domain/ciljevi';
 import { GreskaPodataka } from '@/lib/GreskaPodataka';
@@ -298,6 +299,7 @@ export default async function Danas() {
         naslov={ime ? `Bok, ${ime}` : 'Danas'}
         opis={velikoSlovo(datumNaslov.format(new Date(`${danas}T12:00:00`)))}
       />
+      {povezano ? <OsvjeziFitbit /> : null}
 
       <GreskaPodataka greske={[greskaProfila, greskaAktivnosti, greskaTreninga]} />
 

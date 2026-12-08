@@ -21,6 +21,11 @@ Feature: Forma radi od prijave do odjave
     Then Danas pokazuje 150 pojedenih kcal
     And današnja hrana je poslana na račun
 
+  Scenario: Hrana se može upisati i za prošli dan
+    Given sam prijavljen s punim profilom
+    When na Hrani se vratim na jučer i ručno upišem "Sarma" od 400 kcal
+    Then jučerašnja hrana je poslana na račun
+
   Scenario: Namirnica iz baze nosi vitamine i minerale
     Given sam prijavljen s punim profilom
     When na Hrani potražim "zobene" i dodam 60 g prvog rezultata

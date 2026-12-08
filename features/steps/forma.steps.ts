@@ -86,6 +86,25 @@ When('na Hrani ručno upišem {string} od {int} kcal', async ({ page }, ime: str
   await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(ime);
 });
 
+When('na Hrani se vratim na jučer i ručno upišem {string} od {int} kcal', async ({ page }, ime: string, kcal: number) => {
+  await page.goto('/hrana');
+  await page.getByRole('button', { name: 'Prethodni dan' }).click();
+  await expect(page.getByText('Upisuješ za prošli dan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Ručni unos' }).click();
+  await page.getByLabel('Što si jeo').fill(ime);
+  await page.getByLabel('Kalorije, kcal').fill(String(kcal));
+  await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
+  await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(ime);
+});
+
+Then('jučerašnja hrana je poslana na račun', async () => {
+  const [g, m, d] = danas().split('-').map(Number);
+  const jucer = datumU(new Date(Date.UTC(g, m - 1, d - 1, 12)));
+  await expect
+    .poll(async () => Object.keys((await (await fetch(`${LAZNI}/__dani`)).json()) as Record<string, unknown>))
+    .toContain(`hrana:${jucer}`);
+});
+
 Then('Danas pokazuje {int} pojedenih kcal', async ({ page }, kcal: number) => {
   const plan = page.locator('section[aria-labelledby="plan-naslov"]');
   await expect(plan).toContainText(`${kcal} od`);

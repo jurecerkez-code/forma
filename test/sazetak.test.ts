@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sastaviKardio, sastaviOporavak, sastaviSazetak } from '../lib/api/sazetak';
-import type { AktivnostRed, KardioRed, Podaci } from '../lib/api/podaci';
+import { ocistiKardio, type AktivnostRed, type KardioRed, type Podaci } from '../lib/api/podaci';
 
 /** Tri dana stvarnih Fitbit brojeva i dvije sesije iz uredaja. */
 function dan(o: Partial<AktivnostRed> & { datum: string }): AktivnostRed {
@@ -36,7 +36,7 @@ function sesija(o: Partial<KardioRed> & { pocetak: string; kraj: string }): Kard
     koraci: null,
     puls_prosj: null,
     min_lako: null,
-    min_umereno: null,
+    min_umjereno: null,
     min_jako: null,
     min_vrh: null,
     ...o,
@@ -118,7 +118,7 @@ const kardio: KardioRed[] = [
     koraci: 7100,
     puls_prosj: 148,
     min_lako: 6.5,
-    min_umereno: 24,
+    min_umjereno: 24,
     min_jako: 12.5,
     min_vrh: 2,
   }),
@@ -133,7 +133,7 @@ const kardio: KardioRed[] = [
     koraci: 0,
     puls_prosj: 132,
     min_lako: 12,
-    min_umereno: 58,
+    min_umjereno: 58,
     min_jako: 18,
     min_vrh: 2,
   }),
@@ -246,7 +246,7 @@ describe('sazetak: kardio', () => {
     expect(k.broj).toBe(2);
     expect(k.ukupno_min).toBe(135);
     expect(k.ukupno_kcal).toBe(1206);
-    expect(k.min_po_zonama).toEqual({ lako: 18.5, umereno: 82, jako: 30.5, vrh: 4 });
+    expect(k.min_po_zonama).toEqual({ lako: 18.5, umjereno: 82, jako: 30.5, vrh: 4 });
   });
 
   it('grupira po tipu s prosjekom trajanja i pulsa', () => {
@@ -290,7 +290,7 @@ describe('sazetak: kardio', () => {
     expect(k.broj).toBe(0);
     expect(k.ukupno_min).toBe(0);
     expect(k.ukupno_kcal).toBe(0);
-    expect(k.min_po_zonama).toEqual({ lako: 0, umereno: 0, jako: 0, vrh: 0 });
+    expect(k.min_po_zonama).toEqual({ lako: 0, umjereno: 0, jako: 0, vrh: 0 });
     expect(k.po_tipu).toEqual([]);
     expect(k.najduzi).toBeNull();
     expect(k.zadnji).toBeNull();
@@ -325,5 +325,47 @@ describe('sazetak: sastaviSazetak', () => {
     expect(s.kardio.broj).toBe(0);
     expect(s.kardio.najduzi).toBeNull();
     expect(s.aktivnost).toBeNull();
+  });
+});
+
+describe('sazetak: odmak od cilja', () => {
+  it('svaki dan mjeri prema svom cilju: dan s treningom prema treningu, ostali prema odmoru', () => {
+    const s = sastaviSazetak(podaci());
+    const c = s.ciljevi!;
+    // 27.11. bez treninga (1200 kcal, 70 g), 28.11. s treningom (510 kcal, 31 g)
+    expect(s.prehrana.dana_treninga).toBe(1);
+    expect(s.prehrana.odmak_kcal_od_cilja).toBe(Math.round((1200 - c.odmor.kcal + (510 - c.trening.kcal)) / 2));
+    expect(s.prehrana.odmak_protein_g_od_cilja).toBe(Math.round((70 - c.odmor.proteinG + (31 - c.trening.proteinG)) / 2));
+  });
+
+  it('trening bez ijedne serije ne cini dan treninga', () => {
+    const p = podaci();
+    p.treninzi = p.treninzi.map((t) => ({ ...t, serija: 0, setovi: [] }));
+    const s = sastaviSazetak(p);
+    const c = s.ciljevi!;
+    expect(s.prehrana.dana_treninga).toBe(0);
+    expect(s.prehrana.odmak_kcal_od_cilja).toBe(Math.round((1200 - c.odmor.kcal + (510 - c.odmor.kcal)) / 2));
+  });
+});
+
+describe('podaci: ocistiKardio', () => {
+  it('mice vjezbe koje Forma upise na vremensku crtu, a Fitbitov trening snage ostavlja', () => {
+    const k = ocistiKardio([
+      { pocetak: '2026-12-08T22:34:12Z', kraj: '2026-12-08T22:43:07Z', tip: 'strength', naziv: 'Barbell Row', trajanje_min: 8.9 },
+      { pocetak: '2026-12-08T22:11:31Z', kraj: '2026-12-08T22:52:01Z', tip: 'STRENGTH_TRAINING', naziv: 'Trening snage', trajanje_min: 40.5, min_umereno: 12 },
+    ]);
+    expect(k).toHaveLength(1);
+    expect(k[0].tip).toBe('STRENGTH_TRAINING');
+  });
+
+  it('preimenuje min_umereno iz baze u min_umjereno', () => {
+    const [k] = ocistiKardio([{ pocetak: '2026-12-08T10:00:00Z', kraj: '2026-12-08T10:30:00Z', tip: 'WALKING', min_umereno: 15 }]);
+    expect(k.min_umjereno).toBe(15);
+    expect('min_umereno' in k).toBe(false);
+  });
+
+  it('podnosi prazan ili nevaljan ulaz', () => {
+    expect(ocistiKardio(null)).toEqual([]);
+    expect(ocistiKardio(undefined)).toEqual([]);
   });
 });

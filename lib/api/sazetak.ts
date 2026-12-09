@@ -65,7 +65,7 @@ export type KardioSazetak = {
   broj: number;
   ukupno_min: number;
   ukupno_kcal: number;
-  min_po_zonama: { lako: number; umereno: number; jako: number; vrh: number };
+  min_po_zonama: { lako: number; umjereno: number; jako: number; vrh: number };
   azm_min_prosjek: number | null;
   po_tipu: { tip: string; broj: number; prosjek_min: number; prosjek_puls: number | null }[];
   najduzi: { tip: string | null; naziv: string | null; min: number; kcal: number; datum: string } | null;
@@ -86,6 +86,8 @@ export type Sazetak = {
     dana_s_hranom: number;
     prosjek: { kcal: number; protein_g: number; ugljik_g: number; masti_g: number };
     zadnjih_7_dana: { kcal: number; protein_g: number; dana: number };
+    /** Koliko dana s hranom je bilo dana treninga; ostali se mjere prema cilju za odmor. */
+    dana_treninga: number;
     odmak_kcal_od_cilja: number | null;
     odmak_protein_g_od_cilja: number | null;
   };
@@ -213,7 +215,7 @@ export function sastaviOporavak(akt: AktivnostRed[]): Oporavak {
 /** Kardio iz Fitbitovih sesija: zbrojevi po zonama, prosjeci po tipu, najduzi i zadnji. */
 export function sastaviKardio(kardio: KardioRed[], akt: AktivnostRed[]): KardioSazetak {
   const sesije = kardio ?? [];
-  const zone = { lako: 0, umereno: 0, jako: 0, vrh: 0 };
+  const zone = { lako: 0, umjereno: 0, jako: 0, vrh: 0 };
   const poTipu = new Map<string, { broj: number; min: number; puls: number[] }>();
   let ukupnoMin = 0;
   let ukupnoKcal = 0;
@@ -227,7 +229,7 @@ export function sastaviKardio(kardio: KardioRed[], akt: AktivnostRed[]): KardioS
     ukupnoMin += min;
     ukupnoKcal += broj(k.kcal);
     zone.lako += broj(k.min_lako);
-    zone.umereno += broj(k.min_umereno);
+    zone.umjereno += broj(k.min_umjereno);
     zone.jako += broj(k.min_jako);
     zone.vrh += broj(k.min_vrh);
 
@@ -253,7 +255,7 @@ export function sastaviKardio(kardio: KardioRed[], akt: AktivnostRed[]): KardioS
     ukupno_kcal: zaokruzi(ukupnoKcal),
     min_po_zonama: {
       lako: zaokruzi(zone.lako, 1),
-      umereno: zaokruzi(zone.umereno, 1),
+      umjereno: zaokruzi(zone.umjereno, 1),
       jako: zaokruzi(zone.jako, 1),
       vrh: zaokruzi(zone.vrh, 1),
     },
@@ -315,12 +317,24 @@ export function sastaviSazetak(p: Podaci): Sazetak {
   sedamOd.setUTCDate(sedamOd.getUTCDate() - 6);
   const sedam = [...poDanu.entries()].filter(([d]) => Date.parse(d + 'T00:00:00Z') >= sedamOd.getTime());
 
+  // Dan treninga je dan s barem jednom serijom u Formi, isto kao na pocetnom ekranu (DanasPlan).
+  const daniTreninga = new Set(treninzi.filter((t) => broj(t.serija) > 0).map((t) => t.datum));
+
   const checkini = checkins.filter((c) => c.tezina_kg != null);
   const prvi = checkini[0];
   const zadnji = checkini[checkini.length - 1];
   const tezinaZadnja = zadnji ? broj(zadnji.tezina_kg) : (p.profil?.tezina_kg ?? null);
   const ciljevi = ciljeviZa(p.profil, tezinaZadnja);
-  const treningCilj = ciljevi?.trening;
+
+  // Odmak od cilja: svaki dan prema svom cilju (trening ili odmor), pa prosjek.
+  const odmaci = ciljevi
+    ? [...poDanu.entries()].map(([datum, d]) => {
+        const cilj = daniTreninga.has(datum) ? ciljevi.trening : ciljevi.odmor;
+        return { kcal: d.kcal - cilj.kcal, protein_g: d.protein_g - cilj.proteinG };
+      })
+    : [];
+  const prosjekOdmaka = (kljuc: 'kcal' | 'protein_g') =>
+    odmaci.length ? zaokruzi(zbrojNiza(odmaci.map((o) => o[kljuc])) / odmaci.length) : null;
 
   let promjenaTjedna: number | null = null;
   if (prvi && zadnji && prvi.datum !== zadnji.datum) {
@@ -370,9 +384,9 @@ export function sastaviSazetak(p: Podaci): Sazetak {
         protein_g: zaokruzi(sedam.length ? sedam.reduce((s, [, d]) => s + d.protein_g, 0) / sedam.length : 0),
         dana: sedam.length,
       },
-      odmak_kcal_od_cilja: treningCilj && daniS.length ? zaokruzi(podijeli(zbroj('kcal')) - treningCilj.kcal) : null,
-      odmak_protein_g_od_cilja:
-        treningCilj && daniS.length ? zaokruzi(podijeli(zbroj('protein_g')) - treningCilj.proteinG) : null,
+      dana_treninga: [...poDanu.keys()].filter((d) => daniTreninga.has(d)).length,
+      odmak_kcal_od_cilja: prosjekOdmaka('kcal'),
+      odmak_protein_g_od_cilja: prosjekOdmaka('protein_g'),
     },
     treninzi: {
       broj: treninzi.length,

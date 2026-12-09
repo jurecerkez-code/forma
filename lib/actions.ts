@@ -285,7 +285,11 @@ export async function zapisiTreningNaVremensku(trening: {
         },
       ];
 
-  const { data, error } = await sb.rpc('uredaji_upisi', { treninzi: redovi });
+  // Vjezba otvorena i zatvorena bez rada (0 s) nije trening; ne ide na vremensku crtu.
+  const sRadom = redovi.filter((r) => r.trajanje_s > 0);
+  if (!sRadom.length) return { ok: true, redova: 0 };
+
+  const { data, error } = await sb.rpc('uredaji_upisi', { treninzi: sRadom });
   if (error) return { greska: error.message };
   revalidatePath('/kardio');
   return { ok: true, redova: data as number };

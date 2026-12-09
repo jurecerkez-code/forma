@@ -48,7 +48,10 @@ export type TreningRed = {
   setovi: SetRed[];
 };
 
-/** Jedna Fitbit sesija iz forma.uredaji_treninzi, kako je vraca RPC api_podaci. */
+/**
+ * Jedna Fitbit sesija iz forma.uredaji_treninzi. RPC api_podaci vraca stupac kao
+ * min_umereno (ime iz baze); ocistiKardio ga preimenuje u min_umjereno za API.
+ */
 export type KardioRed = {
   pocetak: string;
   kraj: string;
@@ -60,7 +63,7 @@ export type KardioRed = {
   koraci: number | null;
   puls_prosj: number | null;
   min_lako: number | null;
-  min_umereno: number | null;
+  min_umjereno: number | null;
   min_jako: number | null;
   min_vrh: number | null;
 };
@@ -106,6 +109,23 @@ export function tokenIz(zahtjev: Request): string | null {
 
 const niz = <T>(v: T[] | null | undefined): T[] => (Array.isArray(v) ? v : []);
 
+/** Tip koji Forma sama upisuje na vremensku crtu za svaku vjezbu (lib/actions.ts). */
+export const TIP_FORMA_VJEZBA = 'strength';
+
+/**
+ * Kardio za API: samo sesije s uredaja. Vjezbe koje Forma upise na vremensku crtu
+ * vec su u treninzi sa svim serijama, pa bi ovdje bile dvaput i kvarile prosjeke
+ * (bez pulsa, cesto 0 minuta). Fitbitov trening snage ima tip STRENGTH_TRAINING i ostaje.
+ */
+export function ocistiKardio(sirovo: unknown): KardioRed[] {
+  return niz(sirovo as Record<string, unknown>[])
+    .filter((k) => k && k.tip !== TIP_FORMA_VJEZBA)
+    .map((k) => {
+      const { min_umereno, min_umjereno, ...ostalo } = k as Record<string, unknown>;
+      return { ...ostalo, min_umjereno: (min_umjereno ?? min_umereno ?? null) as number | null } as KardioRed;
+    });
+}
+
 /** RPC u teoriji vraca sve, ali klijent ne smije puknuti ako polje izostane. */
 function normaliziraj(p: Podaci): Podaci {
   return {
@@ -114,7 +134,7 @@ function normaliziraj(p: Podaci): Podaci {
     obroci: niz(p.obroci),
     treninzi: niz(p.treninzi),
     aktivnost: niz(p.aktivnost),
-    kardio: niz(p.kardio),
+    kardio: ocistiKardio(p.kardio),
   };
 }
 

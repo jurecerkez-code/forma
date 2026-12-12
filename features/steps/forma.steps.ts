@@ -105,6 +105,25 @@ Then('jučerašnja hrana je poslana na račun', async () => {
     .toContain(`hrana:${jucer}`);
 });
 
+When('na Treningu slučajno pokrenem i završim trening', async ({ page }) => {
+  await page.goto('/treniraj');
+  await page.getByRole('button', { name: 'Počni trening' }).click();
+  await page.getByRole('button', { name: 'Završi trening' }).click();
+  await expect(page.getByText(/^Trajanje /)).toBeVisible();
+});
+
+When('obrišem taj trening', async ({ page }) => {
+  await page.getByRole('button', { name: 'Obriši trening' }).click();
+  await page.getByRole('button', { name: 'Obriši', exact: true }).click();
+});
+
+Then('trening nije zapisan ni nakon ponovnog otvaranja', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Počni trening' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Počni trening' })).toBeVisible();
+  await expect(page.getByText('Sat krene s prvom kvačicom.')).toBeVisible();
+});
+
 Then('Danas pokazuje {int} pojedenih kcal', async ({ page }, kcal: number) => {
   const plan = page.locator('section[aria-labelledby="plan-naslov"]');
   await expect(plan).toContainText(`${kcal} od`);

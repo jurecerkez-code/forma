@@ -21,6 +21,12 @@ Feature: Forma radi od prijave do odjave
     Then Danas pokazuje 150 pojedenih kcal
     And današnja hrana je poslana na račun
 
+  Scenario: Slučajno pokrenut trening može se obrisati
+    Given sam prijavljen s punim profilom
+    When na Treningu slučajno pokrenem i završim trening
+    And obrišem taj trening
+    Then trening nije zapisan ni nakon ponovnog otvaranja
+
   Scenario: Hrana se može upisati i za prošli dan
     Given sam prijavljen s punim profilom
     When na Hrani se vratim na jučer i ručno upišem "Sarma" od 400 kcal

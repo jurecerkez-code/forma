@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ListChecks, Play, Timer } from 'lucide-react';
+import { Check, ChevronDown, ListChecks, Play, Timer, Trash2 } from 'lucide-react';
 import { Gumb, Kartica, Prsten, Zaglavlje, cn } from '@/lib/ui';
 import type { ExerciseMedia } from '@/lib/exercises';
 import { Nav } from '@/lib/Nav';
@@ -9,7 +9,7 @@ import { citaj as citajSpremljeno, danas, obujam, pisi, type Log as StoreLog } f
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { rekord, sazetak, zadnji } from '@/lib/povijest';
 import { vlastitiProgram } from '@/lib/vlastiti';
-import { zapisiTreningNaVremensku } from '@/lib/actions';
+import { obrisiTreningSVremenske, zapisiTreningNaVremensku } from '@/lib/actions';
 import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTreninga } from '@/src/domain/sesija';
 import { prikaziDatum } from '@/src/domain/dates';
 import { nazivMisica } from '@/src/domain/programs';
@@ -67,6 +67,31 @@ function posaljiNaVremensku(datum: string, kljuc: string, v: Vrijeme) {
     .catch(() => {
       // Bez mreze, probaj opet sljedeci put.
     });
+}
+
+// Obrisani treninzi koje treba maknuti i s vremenske crte kad mreza dopusti.
+const BRISANJA = 'forma:brisanja-treninga';
+
+function citajBrisanja(): { datum: string; kljuc: string }[] {
+  try {
+    return JSON.parse(localStorage.getItem(BRISANJA) ?? '[]') as { datum: string; kljuc: string }[];
+  } catch {
+    return [];
+  }
+}
+
+async function obrisiNaServeru(datum: string, kljuc: string) {
+  const ostalo = citajBrisanja().filter((b) => !(b.datum === datum && b.kljuc === kljuc));
+  try {
+    const r = await obrisiTreningSVremenske(datum, kljuc);
+    if ('ok' in r && r.ok) {
+      localStorage.setItem(BRISANJA, JSON.stringify(ostalo));
+      return;
+    }
+  } catch {
+    // Bez mreze: ostaje na popisu za sljedeci put.
+  }
+  localStorage.setItem(BRISANJA, JSON.stringify([...ostalo, { datum, kljuc }]));
 }
 
 function pisiVremena(v: SvaVremena) {
@@ -254,6 +279,34 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     postaviVrijeme({ ...ses, vjezbe: vj });
   }
 
+  const [potvrdaBrisanja, setPotvrdaBrisanja] = useState(false);
+
+  /** Brise trening ovog dana: sat, serije i zapis na vremenskoj crti. */
+  function obrisiTrening() {
+    postaviVrijeme(null);
+    const noviLog = { ...log, [datum]: { ...(log[datum] ?? {}) } };
+    delete noviLog[datum][kljuc];
+    setLog(noviLog);
+    pisi('log', noviLog);
+    if (kasnije.current) clearTimeout(kasnije.current);
+    posalji('log', datum, noviLog[datum]);
+    if (localStorage.getItem(VREMENSKA)?.startsWith(`${datum}:${kljuc}:`)) localStorage.removeItem(VREMENSKA);
+    setOtvorena(null);
+    setOdmor(null);
+    setPotvrdaBrisanja(false);
+    void obrisiNaServeru(datum, kljuc);
+  }
+
+  // Brisanja koja nisu stigla do servera salju se kad se mreza vrati.
+  useEffect(() => {
+    const ponovi = () => {
+      for (const b of citajBrisanja()) void obrisiNaServeru(b.datum, b.kljuc);
+    };
+    ponovi();
+    window.addEventListener('online', ponovi);
+    return () => window.removeEventListener('online', ponovi);
+  }, []);
+
   function zavrsiTrening() {
     const sva = citajVremena();
     const ses = sva[datum]?.[kljuc];
@@ -360,6 +413,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
 
   const ukupno = dan.exercises.reduce((n, v) => n + v.sets, 0);
   const gotovo = dan.exercises.reduce((n, v) => n + setovi(v).filter((s) => s.gotov).length, 0);
+  const imaSerija = Object.values(log[datum]?.[kljuc] ?? {}).some((l) => l.some((x) => x.gotov || x.kg || x.reps));
   const vol = useMemo(() => obujam(log as StoreLog, datum), [log, datum]);
 
   return (
@@ -431,6 +485,29 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               </Gumb>
             )}
           </div>
+          {vrijeme || imaSerija ? (
+            <div className="w-full">
+              {potvrdaBrisanja ? (
+                <div className="rounded-md border border-line p-3" role="group" aria-labelledby="brisanje-pitanje">
+                  <p id="brisanje-pitanje" className="text-[0.9375rem]">
+                    Obrisati ovaj trening? Brišu se vrijeme i sve upisane serije za {prikaziDatum(datum)}.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <Gumb varijanta="opasni" onClick={obrisiTrening} className="flex-1">
+                      Obriši
+                    </Gumb>
+                    <Gumb varijanta="sporedni" onClick={() => setPotvrdaBrisanja(false)} className="flex-1">
+                      Odustani
+                    </Gumb>
+                  </div>
+                </div>
+              ) : (
+                <Gumb varijanta="tekst" ikona={Trash2} onClick={() => setPotvrdaBrisanja(true)} className="text-opasno">
+                  Obriši trening
+                </Gumb>
+              )}
+            </div>
+          ) : null}
           {vrijeme?.do ? (
             <div className="w-full">
               <Sažetak log={log} datum={datum} kljuc={kljuc} vrijeme={vrijeme} />

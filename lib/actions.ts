@@ -295,6 +295,39 @@ export async function zapisiTreningNaVremensku(trening: {
   return { ok: true, redova: data as number };
 }
 
+/**
+ * Brise trening s vremenske crte (Kardio, Zadnji trening) kad ga korisnik
+ * obrise u Treningu. Samo vlastiti redovi koje je napisala Forma za taj dan i dan programa.
+ */
+export async function obrisiTreningSVremenske(datum: string, kljuc: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !kljuc || kljuc.length > 80) return { greska: 'Neispravan trening.' };
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+
+  // Korisnik ne smije sam pisati u uredaji_treninzi, pa brise server, i to samo njegove redove.
+  const klijent = supabaseAdmin() ?? sb;
+  const { data: redovi, error } = await klijent
+    .from('uredaji_treninzi')
+    .select('id, vanjski_id')
+    .eq('user_id', ja.user.id)
+    .eq('izvor', 'forma')
+    .eq('datum', datum);
+  if (error) return { greska: error.message };
+
+  const id = `forma:${datum}:${kljuc}`;
+  const ids = (redovi ?? [])
+    .filter((r: { vanjski_id: string | null }) => r.vanjski_id === id || r.vanjski_id?.startsWith(`${id}:`))
+    .map((r: { id: string | number }) => r.id);
+  if (ids.length) {
+    const { error: e } = await klijent.from('uredaji_treninzi').delete().eq('user_id', ja.user.id).in('id', ids);
+    if (e) return { greska: e.message };
+  }
+  revalidatePath('/');
+  revalidatePath('/kardio');
+  return { ok: true, obrisano: ids.length };
+}
+
 /** Brise slike check-ina iz storagea. Samo vlastite, putanja pocinje id-om korisnika. */
 export async function obrisiSlike(putanje: string[]) {
   const sb = await supabaseServer();

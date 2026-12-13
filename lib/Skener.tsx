@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { valjanBarkod } from '@/src/domain/off';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
+import type { Jezik } from '@/src/domain/jezik';
 
 type Detektor = { detect(izvor: HTMLVideoElement): Promise<{ rawValue: string }[]> };
 type IzvorniDetektor = {
@@ -35,14 +38,15 @@ async function napraviDetektor(): Promise<Detektor> {
   return new BarcodeDetector({ formats: FORMATI as never[] });
 }
 
-function porukaGreske(e: unknown): string {
+function porukaGreske(e: unknown, j: Jezik): string {
+  const t = poruke(j).skener;
   const ime = (e as { name?: string })?.name;
   if (ime === 'NotAllowedError' || ime === 'SecurityError') {
-    return 'Kamera nije dopuštena. Dopusti kameru za ovu stranicu u postavkama preglednika i pokušaj ponovno.';
+    return t.nijeDopustena;
   }
-  if (ime === 'NotFoundError' || ime === 'OverconstrainedError') return 'Ovaj uređaj nema kameru koju preglednik može koristiti.';
-  if (ime === 'NotReadableError') return 'Kameru trenutno koristi druga aplikacija. Zatvori je i pokušaj ponovno.';
-  return 'Kamera se nije upalila. Pokušaj ponovno ili upiši broj ispod barkoda.';
+  if (ime === 'NotFoundError' || ime === 'OverconstrainedError') return t.nemaKamere;
+  if (ime === 'NotReadableError') return t.zauzeta;
+  return t.nijeUpalila;
 }
 
 /**
@@ -50,6 +54,8 @@ function porukaGreske(e: unknown): string {
  * javlja prvi valjani. Rucni unos je tu samo kad kamera ne radi.
  */
 export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZatvori: () => void }) {
+  const j = useJezik();
+  const t = poruke(j).skener;
   const video = useRef<HTMLVideoElement>(null);
   const [stanje, setStanje] = useState<'pali' | 'trazi' | 'greska'>('pali');
   const [greska, setGreska] = useState('');
@@ -72,7 +78,7 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
 
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
-        setGreska(window.isSecureContext ? 'Preglednik ne daje pristup kameri.' : 'Kamera radi samo preko sigurne veze (https).');
+        setGreska(window.isSecureContext ? t.nemaPristupa : t.https);
         setStanje('greska');
         return;
       }
@@ -117,7 +123,7 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
         void citaj();
       } catch (e) {
         if (!ziv) return;
-        setGreska(porukaGreske(e));
+        setGreska(porukaGreske(e, j));
         setStanje('greska');
       }
     })();
@@ -140,18 +146,18 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
 
       <p role="status" className="mt-2 text-[0.9375rem] text-muted">
         {stanje === 'pali'
-          ? 'Palim kameru.'
+          ? t.palim
           : stanje === 'trazi'
-            ? 'Usmjeri kameru na barkod, 10 do 20 cm od pakiranja. Prepoznaje se sam.'
+            ? t.usmjeri
             : greska}
       </p>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
         <button ref={zatvori} type="button" onClick={onZatvori} className="gumb-sporedni">
-          Zatvori kameru
+          {t.zatvori}
         </button>
         <button type="button" onClick={() => setRucno(!rucno)} aria-expanded={rucno} className="veza">
-          Ne čita? Upiši broj
+          {t.neCita}
         </button>
       </div>
 
@@ -165,7 +171,7 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
         >
           <div className="min-w-0 flex-1">
             <label htmlFor="skener-broj" className="oznaka">
-              Broj ispod barkoda
+              {t.broj}
             </label>
             <input
               id="skener-broj"
@@ -177,7 +183,7 @@ export function Skener({ onKod, onZatvori }: { onKod: (kod: string) => void; onZ
             />
           </div>
           <button type="submit" disabled={!/^\d{6,14}$/.test(kod)} className="gumb-sporedni">
-            Traži
+            {t.trazi}
           </button>
         </form>
       ) : null}

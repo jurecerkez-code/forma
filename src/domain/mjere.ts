@@ -16,6 +16,30 @@ export type Mjera = {
 
 export const GRAM: Mjera = { id: 'g', naziv: 'g', g: 1 };
 
+/** Engleski nazivi komada; kljuc je hrvatski naziv iz tablice KOMADI. */
+const KOMAD_EN: Record<string, string> = {
+  'malo jaje': 'small egg', 'srednje jaje': 'medium egg', 'veliko jaje': 'large egg',
+  bjelanjak: 'egg white', žumanjak: 'egg yolk',
+  'mala banana': 'small banana', 'srednja banana': 'medium banana', 'velika banana': 'large banana',
+  'mala jabuka': 'small apple', 'srednja jabuka': 'medium apple', 'velika jabuka': 'large apple',
+  'mala kruška': 'small pear', 'srednja kruška': 'medium pear', 'velika kruška': 'large pear',
+  'mala naranča': 'small orange', 'srednja naranča': 'medium orange', 'velika naranča': 'large orange',
+  'mala mandarina': 'small mandarin', 'srednja mandarina': 'medium mandarin', 'velika mandarina': 'large mandarin',
+  'mala breskva': 'small peach', 'srednja breskva': 'medium peach', 'velika breskva': 'large peach',
+  kivi: 'kiwi', šljiva: 'plum', marelica: 'apricot', 'svježa smokva': 'fresh fig', 'suha smokva': 'dried fig',
+  datulja: 'date', 'pola avokada': 'half an avocado', avokado: 'avocado', mango: 'mango',
+  'mala rajčica': 'small tomato', 'srednja rajčica': 'medium tomato', 'velika rajčica': 'large tomato',
+  krastavac: 'cucumber',
+  'mala paprika': 'small pepper', 'srednja paprika': 'medium pepper', 'velika paprika': 'large pepper',
+  'mala mrkva': 'small carrot', 'srednja mrkva': 'medium carrot', 'velika mrkva': 'large carrot',
+  'mali luk': 'small onion', 'srednji luk': 'medium onion', 'veliki luk': 'large onion',
+  'režanj češnjaka': 'garlic clove', tikvica: 'courgette',
+  'mali krumpir': 'small potato', 'srednji krumpir': 'medium potato', 'veliki krumpir': 'large potato',
+  'šnita kruha': 'slice of bread', 'šnita tosta': 'slice of toast', kroasan: 'croissant', tortilja: 'tortilla',
+  hrenovka: 'frankfurter', ćevap: 'cevap', 'trokut sira': 'cheese triangle', mjerica: 'scoop',
+  'kugla mozzarelle': 'mozzarella ball', žlica: 'tablespoon', žličica: 'teaspoon',
+};
+
 type Komad = [oznaka: string, naziv: string, grama: number];
 
 const JAJE: Komad[] = [
@@ -214,7 +238,8 @@ export function pakiranje(kolicina?: string | null): { komad: number; tekucina: 
  * Sve mjere za namirnicu, grami prvi. Kod tekucine i ml; kod poznatih komada
  * i komadi; kod proizvoda s barkodom i jedno pakiranje.
  */
-export function mjereZa(ime: string, izvor?: string | null, kolicina?: string | null): Mjera[] {
+export function mjereZa(ime: string, izvor?: string | null, kolicina?: string | null, j: 'hr' | 'en' = 'hr'): Mjera[] {
+  const en = j === 'en';
   const id = idIzIzvora(izvor);
   const pak = izvor?.startsWith('barkod:') ? pakiranje(kolicina) : null;
   const izlaz: Mjera[] = [GRAM];
@@ -223,8 +248,10 @@ export function mjereZa(ime: string, izvor?: string | null, kolicina?: string | 
   const gust = pak?.tekucina ? 1 : gustoca(ime, id);
   if (gust !== null) izlaz.push({ id: 'ml', naziv: 'ml', g: gust });
 
-  for (const [oznaka, naziv, grama] of (id && KOMADI[id]) || []) izlaz.push({ id: `kom:${oznaka}`, naziv, g: grama });
-  if (pak) izlaz.push({ id: 'kom:pak', naziv: pak.tekucina ? `pakiranje (${pak.komad} ml)` : `pakiranje (${pak.komad} g)`, g: pak.komad });
+  for (const [oznaka, naziv, grama] of (id && KOMADI[id]) || [])
+    izlaz.push({ id: `kom:${oznaka}`, naziv: en ? (KOMAD_EN[naziv] ?? naziv) : naziv, g: grama });
+  const pakRijec = en ? 'package' : 'pakiranje';
+  if (pak) izlaz.push({ id: 'kom:pak', naziv: `${pakRijec} (${pak.komad} ${pak.tekucina ? 'ml' : 'g'})`, g: pak.komad });
   return izlaz;
 }
 
@@ -233,29 +260,32 @@ export function uGrame(kolicina: number, mjera: Mjera): number {
   return Math.round(kolicina * mjera.g * 10) / 10;
 }
 
-const dec = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+const dec = (n: number, j: 'hr' | 'en' = 'hr') => {
+  const t = String(Math.round(n * 10) / 10);
+  return j === 'en' ? t : t.replace('.', ',');
+};
 
 /** "1 srednje jaje", "2 × srednje jaje", "250 ml", "120 g". */
-export function opisKolicine(kolicina: number, mjera: Mjera): string {
-  if (mjera.id === 'g' || mjera.id === 'ml') return `${dec(kolicina)} ${mjera.naziv}`;
-  const naziv = mjera.naziv.replace(/^pakiranje \(.*\)$/, 'pakiranje');
-  return kolicina === 1 ? `1 ${naziv}` : `${dec(kolicina)} × ${naziv}`;
+export function opisKolicine(kolicina: number, mjera: Mjera, j: 'hr' | 'en' = 'hr'): string {
+  if (mjera.id === 'g' || mjera.id === 'ml') return `${dec(kolicina, j)} ${mjera.naziv}`;
+  const naziv = mjera.naziv.replace(/^(pakiranje|package) \(.*\)$/, '$1');
+  return kolicina === 1 ? `1 ${naziv}` : `${dec(kolicina, j)} × ${naziv}`;
 }
 
 /**
  * Kako prikazati vec upisane grame: kao komade kad se slazu s nekim komadom
  * na pola komada, kao ml kod tekucine, inace u gramima. Zapis ostaje u gramima.
  */
-export function prikazKolicine(g: number, ime: string, izvor?: string | null): string {
-  const mjere = mjereZa(ime, izvor);
+export function prikazKolicine(g: number, ime: string, izvor?: string | null, j: 'hr' | 'en' = 'hr'): string {
+  const mjere = mjereZa(ime, izvor, null, j);
   for (const m of mjere) {
     if (!m.id.startsWith('kom:')) continue;
     const n = g / m.g;
-    if (n >= 0.5 && Math.abs(n * 2 - Math.round(n * 2)) < 0.02) return `${opisKolicine(Math.round(n * 2) / 2, m)} (${dec(g)} g)`;
+    if (n >= 0.5 && Math.abs(n * 2 - Math.round(n * 2)) < 0.02) return `${opisKolicine(Math.round(n * 2) / 2, m, j)} (${dec(g, j)} g)`;
   }
   const ml = mjere.find((m) => m.id === 'ml');
-  if (ml) return `${dec(Math.round(g / ml.g))} ml`;
-  return `${dec(g)} g`;
+  if (ml) return `${dec(Math.round(g / ml.g), j)} ml`;
+  return `${dec(g, j)} g`;
 }
 
 /**

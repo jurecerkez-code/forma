@@ -65,3 +65,43 @@ export function referenceFor(code: string): number | null {
 export function saltFromSodium(sodiumMg: number): number {
   return Math.round(((sodiumMg * 2.5) / 1000) * 100) / 100;
 }
+
+/** Engleski nazivi nutrijenata po kodu, za prikaz na engleskom. */
+export const NUTRIJENT_EN: Record<string, string> = {
+  kcal: 'Energy',
+  protein_g: 'Protein',
+  carbs_g: 'Carbohydrates',
+  fat_g: 'Fat',
+  satfat_g: 'Saturated fat',
+  sugar_g: 'Sugars',
+  fiber_g: 'Fibre',
+  salt_g: 'Salt',
+  vitamin_a_ug: 'Vitamin A',
+  vitamin_d_ug: 'Vitamin D',
+  vitamin_e_mg: 'Vitamin E',
+  vitamin_k_ug: 'Vitamin K',
+  vitamin_c_mg: 'Vitamin C',
+  thiamin_mg: 'Vitamin B1 (thiamin)',
+  riboflavin_mg: 'Vitamin B2 (riboflavin)',
+  niacin_mg: 'Niacin (B3)',
+  vitamin_b6_mg: 'Vitamin B6',
+  folate_ug: 'Folate (B9)',
+  vitamin_b12_ug: 'Vitamin B12',
+  biotin_ug: 'Biotin (B7)',
+  pantothenic_mg: 'Pantothenic acid (B5)',
+  potassium_mg: 'Potassium',
+  chloride_mg: 'Chloride',
+  calcium_mg: 'Calcium',
+  phosphorus_mg: 'Phosphorus',
+  magnesium_mg: 'Magnesium',
+  iron_mg: 'Iron',
+  zinc_mg: 'Zinc',
+  copper_mg: 'Copper',
+  manganese_mg: 'Manganese',
+  fluoride_mg: 'Fluoride',
+  selenium_ug: 'Selenium',
+  chromium_ug: 'Chromium',
+  molybdenum_ug: 'Molybdenum',
+  iodine_ug: 'Iodine',
+  sodium_mg: 'Sodium',
+};

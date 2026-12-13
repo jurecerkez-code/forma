@@ -61,3 +61,18 @@ describe('pocetna kolicina', () => {
     expect(r.mjera.naziv).toBe('velika banana');
   });
 });
+
+describe('mjere na engleskom', () => {
+  it('komadi i pakiranje imaju engleske nazive', () => {
+    const banana = mjereZa('Banana', 'baza:c13005', null, 'en').map((m) => m.naziv);
+    expect(banana).toContain('large banana');
+    expect(banana.join(' ')).not.toMatch(/srednja|velika|mala/);
+    const mlijeko = mjereZa('Mlijeko', 'barkod:1', '1 l', 'en').map((m) => m.naziv);
+    expect(mlijeko).toContain('package (1000 ml)');
+  });
+
+  it('prikaz kolicine koristi tocku i engleski naziv', () => {
+    expect(prikazKolicine(136, 'Banana', 'baza:c13005', 'en')).toBe('1 large banana (136 g)');
+    expect(opisKolicine(1.5, GRAM, 'en')).toBe('1.5 g');
+  });
+});

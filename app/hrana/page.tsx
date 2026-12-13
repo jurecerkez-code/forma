@@ -1,16 +1,21 @@
 import type { Metadata } from 'next';
+import { prijevod } from '@/lib/i18n/server';
 import { Nav } from '@/lib/Nav';
 import { Zaglavlje } from '@/lib/ui';
 import { HranaKlijent } from './HranaKlijent';
 
-export const metadata: Metadata = { title: 'Hrana · Forma' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await prijevod();
+  return { title: t.hrana.naslovStranice };
+}
 
-export default function HranaStranica() {
+export default async function HranaStranica() {
+  const { t } = await prijevod();
   return (
     <main className="stranica">
       <Nav />
 
-      <Zaglavlje naslov="Hrana" opis="Upiši što si jeo. Zapis ostaje na uređaju i ide na račun kad ima mreže." />
+      <Zaglavlje naslov={t.hrana.naslov} opis={t.hrana.opis} />
 
       <HranaKlijent />
     </main>

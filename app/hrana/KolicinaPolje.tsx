@@ -2,8 +2,10 @@
 
 import type { Ref } from 'react';
 import type { Mjera } from '@/src/domain/mjere';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
 
-const dec = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+const decEn = (n: number) => String(Math.round(n * 10) / 10);
 
 /**
  * Kolicina i mjera u jednom polju: broj lijevo, mjera desno (g, ml, komad).
@@ -32,6 +34,9 @@ export function KolicinaPolje({
   ulaz?: Ref<HTMLInputElement>;
   autoFocus?: boolean;
 }) {
+  const j = useJezik();
+  const t = poruke(j).hrana;
+  const dec = (n: number) => (j === 'en' ? decEn(n) : decEn(n).replace('.', ','));
   return (
     <div className="min-w-0">
       <div className="flex items-stretch gap-2">
@@ -50,7 +55,7 @@ export function KolicinaPolje({
         {mjere.length > 1 ? (
           <>
             <label htmlFor={`${id}-mjera`} className="sr-only">
-              Mjera
+              {t.mjera}
             </label>
             <select
               id={`${id}-mjera`}
@@ -71,7 +76,7 @@ export function KolicinaPolje({
       </div>
       {mjera.id !== 'g' ? (
         <p className="mt-1 text-[0.8125rem] text-muted" aria-live="polite">
-          {grama > 0 ? `${dec(grama)} g` : 'Upiši količinu.'}
+          {grama > 0 ? `${dec(grama)} g` : t.upisiKolicinu}
         </p>
       ) : null}
     </div>

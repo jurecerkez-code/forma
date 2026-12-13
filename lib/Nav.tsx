@@ -99,7 +99,7 @@ export function Nav() {
         href="#sadrzaj"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-card focus:px-3 focus:py-2"
       >
-        Preskoči na sadržaj
+        {t.preskoci}
       </a>
 
       <header className="bez-ispisa flex min-h-11 items-center justify-between gap-4">
@@ -193,7 +193,7 @@ export function Nav() {
       </nav>
 
       <span id="sadrzaj" tabIndex={-1} className="sr-only">
-        Sadržaj
+        {t.sadrzaj}
       </span>
     </>
   );

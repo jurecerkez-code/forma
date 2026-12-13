@@ -4,6 +4,9 @@
 // drugi put nadje odmah i bez mreze. Cuva se zadnjih 300; odjava ih brise s
 // ostalim forma: kljucevima.
 
+import { poruke } from '@/lib/i18n/poruke';
+import type { Jezik } from '@/src/domain/jezik';
+
 export type Proizvod = {
   barkod: string;
   ime: string;
@@ -46,12 +49,13 @@ export type Ishod =
   | { ok: false; nepoznat: boolean; poruka: string; ime?: string };
 
 /** Uredjaj prvo, onda server (vlastiti, kes, Open Food Facts). */
-export async function nadjiProizvod(barkod: string): Promise<Ishod> {
+export async function nadjiProizvod(barkod: string, j: Jezik = 'hr'): Promise<Ishod> {
+  const t = poruke(j).hrana;
   const lokalno = sve()[barkod];
   if (lokalno) return { ok: true, proizvod: { barkod, ime: lokalno.ime, n: lokalno.n, izvor: lokalno.izvor, kolicina: lokalno.kolicina } };
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return { ok: false, nepoznat: false, poruka: 'Ovaj proizvod još nije na uređaju, a za prvo traženje treba mreža.' };
+    return { ok: false, nepoznat: false, poruka: t.nijeNaUredaju };
   }
 
   try {
@@ -68,9 +72,9 @@ export async function nadjiProizvod(barkod: string): Promise<Ishod> {
       spremiNaUredjaj(proizvod);
       return { ok: true, proizvod };
     }
-    if (r.status === 401) return { ok: false, nepoznat: false, poruka: 'Prijava je istekla. Prijavi se ponovno.' };
-    return { ok: false, nepoznat: Boolean(d?.nepoznat), poruka: d?.greska ?? 'Proizvod nije pronađen.', ime: d?.ime };
+    if (r.status === 401) return { ok: false, nepoznat: false, poruka: t.prijavaIstekla };
+    return { ok: false, nepoznat: Boolean(d?.nepoznat), poruka: (j === 'hr' && d?.greska) || t.nijePronaden, ime: d?.ime };
   } catch {
-    return { ok: false, nepoznat: false, poruka: 'Za prvo traženje proizvoda treba mreža.' };
+    return { ok: false, nepoznat: false, poruka: t.trebaMreza };
   }
 }

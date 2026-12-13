@@ -35,24 +35,25 @@ function uVjezbu(v: VlastitaVjezba): Vjezba {
   };
 }
 
-function uDan(d: VlastitiDan, i: number): Dan {
+function uDan(d: VlastitiDan, i: number, en = false): Dan {
   return {
     key: d.key || `dan-${i + 1}`,
-    name: d.name || `Dan ${i + 1}`,
+    name: d.name || `${en ? 'Day' : 'Dan'} ${i + 1}`,
     focus: d.focus ? d.focus.split(',').map((s) => s.trim()).filter(Boolean) : [],
     exercises: d.exercises.map(uVjezbu),
   };
 }
 
-export function vlastitiProgram(): Program | null {
+export function vlastitiProgram(j: 'hr' | 'en' = 'hr'): Program | null {
+  const en = j === 'en';
   const v = citajVlastiti();
   const dani = v.days.filter((d) => d.exercises.length > 0);
   if (!dani.length) return null;
   return {
     id: 'custom',
-    name: 'Vlastiti',
-    summary: 'Tvoj program, kako si ga složio.',
+    name: en ? 'Custom' : 'Vlastiti',
+    summary: en ? 'Your program, the way you built it.' : 'Tvoj program, kako si ga složio.',
     daysPerWeek: dani.length,
-    days: dani.map(uDan),
+    days: dani.map((d, i) => uDan(d, i, en)),
   };
 }

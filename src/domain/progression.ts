@@ -9,6 +9,8 @@ export type NextTarget = {
   repsTarget: number;
   action: ProgressionAction;
   reason: string;
+  /** Isti razlog na engleskom. */
+  reasonEn: string;
 };
 
 export function roundToIncrement(value: number, incrementKg: number): number {
@@ -20,7 +22,7 @@ export function roundToIncrement(value: number, incrementKg: number): number {
 export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 'repsMax' | 'incrementKg'>): NextTarget {
   const done = last.filter((s) => s.reps > 0);
   if (done.length === 0) {
-    return { weightKg: null, repsTarget: plan.repsMax, action: 'hold', reason: 'Nema zapisa, ostaje plan' };
+    return { weightKg: null, repsTarget: plan.repsMax, action: 'hold', reason: 'Nema zapisa, ostaje plan', reasonEn: 'No log yet, the plan stays' };
   }
 
   const bodyweight = done.every((s) => s.weightKg == null);
@@ -31,6 +33,7 @@ export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 
       repsTarget: allMaxed ? plan.repsMax + 1 : plan.repsMax,
       action: allMaxed ? 'bodyweight_reps' : 'add_reps',
       reason: allMaxed ? 'Sve serije na vrhu raspona, dodaj ponavljanje' : 'Ostani na tijelu, gurni ponavljanja',
+      reasonEn: allMaxed ? 'All sets at the top of the range, add a rep' : 'Stay with bodyweight, push the reps',
     };
   }
 
@@ -48,6 +51,7 @@ export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 
       repsTarget: plan.repsMin,
       action: 'reduce',
       reason: 'Propao ispod raspona do otkaza, skini 5% i vrati se na dno raspona',
+      reasonEn: 'Fell below the range at failure, drop 5% and go back to the bottom of the range',
     };
   }
 
@@ -57,6 +61,7 @@ export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 
       repsTarget: plan.repsMin,
       action: 'add_weight',
       reason: `Sve serije na ${plan.repsMax}, dodaj ${String(plan.incrementKg).replace('.', ',')} kg`,
+      reasonEn: `All sets at ${plan.repsMax}, add ${plan.incrementKg} kg`,
     };
   }
 
@@ -66,10 +71,11 @@ export function nextTarget(last: SetLog[], plan: Pick<ExercisePlan, 'repsMin' | 
       repsTarget: plan.repsMin,
       action: 'add_weight',
       reason: 'Ostalo je 3 ili više ponavljanja u rezervi, težina je premala',
+      reasonEn: '3 or more reps left in reserve, the weight is too light',
     };
   }
 
-  return { weightKg: weight, repsTarget: plan.repsMax, action: 'add_reps', reason: 'Ista težina, puni raspon ponavljanja' };
+  return { weightKg: weight, repsTarget: plan.repsMax, action: 'add_reps', reason: 'Ista težina, puni raspon ponavljanja', reasonEn: 'Same weight, fill the rep range' };
 }
 
 export type EffortSummary = { hardSets: number; failureSets: number; avgRir: number | null; totalReps: number };

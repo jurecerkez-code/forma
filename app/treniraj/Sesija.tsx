@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ListChecks, Play, Timer, Trash2 } from 'lucide-react';
 import { Gumb, Kartica, Prsten, Zaglavlje, cn } from '@/lib/ui';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
+import { lokalizacija, type Jezik } from '@/src/domain/jezik';
 import type { ExerciseMedia } from '@/lib/exercises';
 import { Nav } from '@/lib/Nav';
 import { citaj as citajSpremljeno, danas, obujam, pisi, type Log as StoreLog } from '@/lib/store';
@@ -109,9 +112,11 @@ function trajanje(od: string, do_: string | null) {
 
 const velikoSlovo = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-const brojTekst = (n: number) => String(n).replace('.', ',');
+// Decimalni zarez za hrvatski, tocka za engleski; jezik se postavi pri prikazu.
+let jezikPrikaza: Jezik = 'hr';
+const brojTekst = (n: number) => (jezikPrikaza === 'en' ? String(n) : String(n).replace('.', ','));
 
-const minTekst = (m: number) => (m > 0 ? `${m} min` : 'manje od minute');
+const minTekst = (m: number) => (m > 0 ? `${m} min` : poruke(jezikPrikaza).trening.manjeOdMinute);
 
 // Rucno izabran dan vrijedi samo taj dan; sutra Forma opet nudi sljedeci po redu.
 const IZABRAN_DAN = 'forma:dan';
@@ -130,6 +135,9 @@ const mmss = (sek: number) => `${Math.floor(sek / 60)}:${String(sek % 60).padSta
 const citaj = () => citajSpremljeno<Log>('log');
 
 export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
+  const j = useJezik();
+  jezikPrikaza = j;
+  const t = poruke(j).trening;
   const [custom, setCustom] = useState<Program | null>(null);
   const programi = useMemo(
     () => [...ugradjeni.filter((p) => p.id !== 'custom'), custom].filter(Boolean) as Program[],
@@ -153,9 +161,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     setVremena(citajVremena());
     // Novi objekt samo kad se program stvarno promijenio, inace bi se popis
     // programa i izbor dana vrtjeli ukrug na svakom ucitavanju.
-    const c = vlastitiProgram();
+    const c = vlastitiProgram(j);
     setCustom((prije) => (JSON.stringify(prije) === JSON.stringify(c) ? prije : c));
-  }, []);
+  }, [j]);
 
   useEffect(() => {
     ucitaj();
@@ -425,13 +433,13 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           naslov={<span id="dan-naslov">{dan.name}</span>}
           opis={
             <>
-              {velikoSlovo(dan.focus.map(nazivMisica).join(', '))}
-              {poRedu ? '. Na redu je prema zadnjem treningu.' : ''}
+              {velikoSlovo(dan.focus.map((m) => nazivMisica(m, j)).join(', '))}
+              {poRedu ? t.naRedu : ''}
             </>
           }
         />
 
-        <div role="group" aria-label="Dan programa" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div role="group" aria-label={t.danPrograma} className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {program.days.map((d) => (
             <button
               key={d.key}
@@ -451,37 +459,37 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         </div>
 
         <div className="kartica flex flex-wrap items-center gap-4">
-          <Prsten udio={ukupno ? gotovo / ukupno : 0} oznaka={`${gotovo} od ${ukupno} serija gotovo`} kategorija="trening" velicina={60} debljina={7}>
+          <Prsten udio={ukupno ? gotovo / ukupno : 0} oznaka={t.gotovoOd(gotovo, ukupno)} kategorija="trening" velicina={60} debljina={7}>
             <span aria-hidden="true" className="broj text-[0.875rem]">
               {gotovo}/{ukupno}
             </span>
           </Prsten>
           <div className="min-w-0 flex-1">
             <p className="text-[0.9375rem] text-muted">
-              {prikaziDatum(datum)}, {gotovo} od {ukupno} {oblikSerija(ukupno)}
+              {t.datumSerije(prikaziDatum(datum), gotovo, ukupno, oblikSerija(ukupno))}
             </p>
             {vrijeme ? (
               <p className="broj text-[1.5rem] leading-tight" aria-live="off">
-                {vrijeme.do ? `Trajanje ${trajanje(vrijeme.od, vrijeme.do)}` : `Traje ${trajanje(vrijeme.od, null)}`}
+                {vrijeme.do ? t.trajanje(trajanje(vrijeme.od, vrijeme.do)) : t.traje(trajanje(vrijeme.od, null))}
               </p>
             ) : (
-              <p className="text-[1.0625rem] font-semibold">Sat krene s prvom kvačicom.</p>
+              <p className="text-[1.0625rem] font-semibold">{t.satKrene}</p>
             )}
           </div>
           <div className="w-full">
             {vrijeme ? (
               vrijeme.do ? (
                 <Gumb varijanta="sporedni" sirina="puna" onClick={nastaviTrening}>
-                  Nastavi trening
+                  {t.nastavi}
                 </Gumb>
               ) : (
                 <Gumb sirina="puna" onClick={zavrsiTrening}>
-                  Završi trening
+                  {t.zavrsi}
                 </Gumb>
               )
             ) : (
               <Gumb sirina="puna" ikona={Play} onClick={() => postaviVrijeme({ od: new Date().toISOString(), do: null })}>
-                Počni trening
+                {t.pocni}
               </Gumb>
             )}
           </div>
@@ -490,33 +498,33 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               {potvrdaBrisanja ? (
                 <div className="rounded-md border border-line p-3" role="group" aria-labelledby="brisanje-pitanje">
                   <p id="brisanje-pitanje" className="text-[0.9375rem]">
-                    Obrisati ovaj trening? Brišu se vrijeme i sve upisane serije za {prikaziDatum(datum)}.
+                    {t.obrisatiPitanje(prikaziDatum(datum))}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-3">
                     <Gumb varijanta="opasni" onClick={obrisiTrening} className="flex-1">
-                      Obriši
+                      {t.obrisi}
                     </Gumb>
                     <Gumb varijanta="sporedni" onClick={() => setPotvrdaBrisanja(false)} className="flex-1">
-                      Odustani
+                      {t.odustani}
                     </Gumb>
                   </div>
                 </div>
               ) : (
                 <Gumb varijanta="tekst" ikona={Trash2} onClick={() => setPotvrdaBrisanja(true)} className="text-opasno">
-                  Obriši trening
+                  {t.obrisiTrening}
                 </Gumb>
               )}
             </div>
           ) : null}
           {vrijeme?.do ? (
             <div className="w-full">
-              <Sažetak log={log} datum={datum} kljuc={kljuc} vrijeme={vrijeme} />
+              <Sažetak log={log} datum={datum} kljuc={kljuc} vrijeme={vrijeme} j={j} />
             </div>
           ) : null}
         </div>
       </section>
 
-      <ol className="kartica popis py-0" aria-label="Vježbe">
+      <ol className="kartica popis py-0" aria-label={t.vjezbe}>
         {dan.exercises.map((v) => {
           const otv = otvorena === v.name;
           const lista = setovi(v);
@@ -550,17 +558,17 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{v.name}</span>
                   <span className="mt-0.5 block text-[0.875rem] text-muted">
-                    {v.sets} {oblikSerija(v.sets)}, {v.repsMin} do {v.repsMax} ponavljanja, {nazivMisica(v.muscle)}
+                    {t.opisVjezbe(v.sets, oblikSerija(v.sets), v.repsMin, v.repsMax, nazivMisica(v.muscle, j))}
                   </span>
                   <span className="mt-0.5 block truncate text-[0.875rem] text-muted">
-                    {prije ? `Zadnji put ${prikaziDatum(prije.datum)}: ${sazetak(prije)}` : 'Prvi put'}
-                    {pr ? `. Rekord ${brojTekst(pr.kg)} kg x ${pr.reps}` : ''}
+                    {prije ? t.zadnjiPut(prikaziDatum(prije.datum), sazetak(prije)) : t.prviPut}
+                    {pr ? t.rekord(brojTekst(pr.kg), pr.reps) : ''}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5 text-right text-[0.875rem]">
                   <span>
                     <span className={cn('block broj', sviGotovi ? 'text-trening-tekst' : 'text-muted')}>
-                      <span className="sr-only">Gotovo </span>
+                      <span className="sr-only">{t.gotovo} </span>
                       {zavrseno}/{v.sets}
                     </span>
                     {vVrijeme ? (
@@ -584,16 +592,16 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                       <div className="dvije-faze relative aspect-4/3 w-full overflow-hidden rounded-md bg-white">
                         <img
                           src={v.media.images[0]}
-                          alt={`${v.name}, početni položaj`}
+                          alt={t.pocetni(v.name)}
                           className="anim-a absolute inset-0 h-full w-full object-contain"
                         />
                         <img
                           src={v.media.images[1]}
-                          alt={`${v.name}, završni položaj`}
+                          alt={t.zavrsni(v.name)}
                           className="anim-b absolute inset-0 h-full w-full object-contain"
                         />
                       </div>
-                      <figcaption className="mt-1.5 text-[0.8125rem] text-muted">Početni pa završni položaj, izmjenjuju se.</figcaption>
+                      <figcaption className="mt-1.5 text-[0.8125rem] text-muted">{t.izmjenjuju}</figcaption>
                     </figure>
                   ) : null}
 
@@ -608,36 +616,36 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                   {danas ? (
                     <div className="panel mt-4 text-[0.9375rem]">
                       <p>
-                        <span className="font-semibold">Danas: </span>
+                        <span className="font-semibold">{t.danas}</span>
                         {danas.kg != null ? `${brojTekst(danas.kg)} kg, ` : ''}
                         {danas.akcija === 'add_weight' || danas.akcija === 'reduce'
-                          ? `${danas.reps} ponavljanja po setu`
-                          : `cilj ${danas.reps} ponavljanja po setu`}
+                          ? t.ponavljanjaPoSetu(danas.reps)
+                          : t.ciljPonavljanja(danas.reps)}
                       </p>
-                      <p className="mt-0.5 text-muted">{danas.razlog}.</p>
+                      <p className="mt-0.5 text-muted">{j === 'en' ? danas.razlogEn : danas.razlog}.</p>
                       {danas.kg != null && lista.some((x) => !x.gotov && x.kg === '') ? (
                         <button type="button" onClick={() => upisiPrijedlog(v, danas.kg!)} className="veza -mb-2 font-medium">
-                          Upiši {brojTekst(danas.kg)} kg u sve setove
+                          {t.upisiSve(brojTekst(danas.kg))}
                         </button>
                       ) : null}
                     </div>
                   ) : null}
 
                   <table className="mt-4 w-full text-[0.9375rem]">
-                    <caption className="sr-only">Serije za {v.name}</caption>
+                    <caption className="sr-only">{t.serijeZa(v.name)}</caption>
                     <thead>
                       <tr className="text-[0.8125rem] text-muted">
                         <th scope="col" className="w-10 pb-1 text-left font-normal">
-                          Set
+                          {t.set}
                         </th>
                         <th scope="col" className="pb-1 text-left font-normal">
                           kg
                         </th>
                         <th scope="col" className="pb-1 text-left font-normal">
-                          Ponavljanja
+                          {t.ponavljanja}
                         </th>
                         <th scope="col" className="w-14 pb-1 text-right font-normal">
-                          Gotovo
+                          {t.gotovo}
                         </th>
                       </tr>
                     </thead>
@@ -653,7 +661,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                                 value={s.kg}
                                 onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
                                 placeholder={z.kg || '0'}
-                                aria-label={`Set ${i + 1}, kilogrami`}
+                                aria-label={t.setKg(i + 1)}
                                 className={cn('polje w-20 text-center', s.gotov && 'bg-trening/15')}
                               />
                             </td>
@@ -663,7 +671,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                                 value={s.reps}
                                 onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
                                 placeholder={z.reps || `${v.repsMin}-${v.repsMax}`}
-                                aria-label={`Set ${i + 1}, ponavljanja`}
+                                aria-label={t.setPonavljanja(i + 1)}
                                 className={cn('polje w-24 text-center', s.gotov && 'bg-trening/15')}
                               />
                             </td>
@@ -680,7 +688,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                                   className="pointer-events-none absolute right-1.5 hidden size-5 text-white peer-checked:block"
                                   strokeWidth={3}
                                 />
-                                <span className="sr-only">Set {i + 1} gotov</span>
+                                <span className="sr-only">{t.setGotov(i + 1)}</span>
                               </label>
                             </td>
                           </tr>
@@ -690,8 +698,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                   </table>
 
                   <p className="mt-3 text-[0.8125rem] text-muted">
-                    Ostavi {v.rirTarget} ponavljanja u rezervi. Kad svi setovi dođu do {v.repsMax}, dodaj{' '}
-                    {brojTekst(v.incrementKg)} kg.
+                    {v.incrementKg > 0
+                      ? t.rezerva(v.rirTarget, v.repsMax, brojTekst(v.incrementKg))
+                      : t.rezervaTijelo(v.rirTarget, v.repsMax)}
                   </p>
                 </div>
               ) : null}
@@ -700,9 +709,9 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         })}
       </ol>
 
-      <Kartica id="program-naslov" naslov="Program" kategorija="trening" ikona={ListChecks} href="/treniraj/vlastiti" hrefOznaka="Složi vlastiti">
+      <Kartica id="program-naslov" naslov={t.program} kategorija="trening" ikona={ListChecks} href="/treniraj/vlastiti" hrefOznaka={t.slozi}>
         <label htmlFor="program" className="oznaka">
-          Program, {program.daysPerWeek} dana tjedno
+          {t.programDana(program.daysPerWeek)}
         </label>
         <select
           id="program"
@@ -734,12 +743,12 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
           <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-4">
             <div
               role="group"
-              aria-label="Odmor između setova"
+              aria-label={t.odmorIzmedju}
               className="mx-auto flex max-w-[40rem] items-center gap-3 rounded-lg bg-card p-3 shadow-[0_8px_32px_var(--color-sjena)]"
             >
               <Prsten
                 udio={odmorGotov ? 1 : ostaloOdmora / Math.max(1, odmor.ukupno)}
-                oznaka="Preostali odmor"
+                oznaka={t.preostaliOdmor}
                 kategorija="trening"
                 velicina={40}
                 debljina={5}
@@ -747,7 +756,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 <Timer aria-hidden="true" className="size-4 text-trening-tekst" strokeWidth={2.4} />
               </Prsten>
               <p role="status" className="broj flex-1 text-[1.1875rem]">
-                {odmorGotov ? 'Odmor gotov, sljedeći set.' : `Odmor ${mmss(ostaloOdmora)}`}
+                {odmorGotov ? t.odmorGotov : t.odmor(mmss(ostaloOdmora))}
               </p>
               {!odmorGotov ? (
                 <Gumb varijanta="sporedni" onClick={() => setOdmor({ kraj: odmor.kraj + 30_000, ukupno: odmor.ukupno + 30 })}>
@@ -755,7 +764,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 </Gumb>
               ) : null}
               <Gumb varijanta="sporedni" onClick={() => setOdmor(null)}>
-                {odmorGotov ? 'U redu' : 'Preskoči'}
+                {odmorGotov ? t.uRedu : t.preskoci}
               </Gumb>
             </div>
           </div>
@@ -763,38 +772,39 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
       ) : null}
 
       <p className="mt-6 px-1 text-[0.9375rem] text-muted">
-        Danas ukupno: <span className="font-semibold text-ink">{new Intl.NumberFormat('hr-HR').format(vol.kg)} kg</span> obujma,{' '}
-        {vol.serija} serija.
+        {t.ukupnoDanas} <span className="font-semibold text-ink">{new Intl.NumberFormat(lokalizacija(j)).format(vol.kg)} kg</span> {t.obujma}{' '}
+        {t.serija(vol.serija)}
       </p>
     </main>
   );
 }
 
 // Sto je trening napravio: trajanje, obujam, rekordi i minute po vjezbi.
-function Sažetak({ log, datum, kljuc, vrijeme }: { log: Log; datum: string; kljuc: string; vrijeme: Vrijeme }) {
+function Sažetak({ log, datum, kljuc, vrijeme, j }: { log: Log; datum: string; kljuc: string; vrijeme: Vrijeme; j: Jezik }) {
+  const t = poruke(j).trening;
   const ob = obujamKljuca(log, datum, kljuc);
   const reci = noviRekordi(log, datum, kljuc);
   const vjezbe = minuteVjezbi(vrijeme);
   const min = minuteIzmedju(vrijeme.od, vrijeme.do);
-  const nf = new Intl.NumberFormat('hr-HR');
+  const nf = new Intl.NumberFormat(lokalizacija(j));
 
   return (
     <div className="panel">
-      <p className="text-[0.8125rem] font-semibold text-trening-tekst">Trening gotov</p>
+      <p className="text-[0.8125rem] font-semibold text-trening-tekst">{t.treningGotov}</p>
       <p className="broj mt-0.5 text-[1.75rem] leading-tight">{minTekst(min)}</p>
       <p className="mt-0.5 text-[0.9375rem] text-muted">
-        {nf.format(ob.kg)} kg obujma, {ob.serija} serija, {ob.ponavljanja} ponavljanja
+        {t.sazetak(nf.format(ob.kg), ob.serija, ob.ponavljanja)}
       </p>
 
       {reci.length ? (
         <>
-          <p className="mt-4 text-[0.8125rem] font-semibold text-muted">Rekordi</p>
+          <p className="mt-4 text-[0.8125rem] font-semibold text-muted">{t.rekordi}</p>
           <ul className="mt-1 space-y-1 text-[0.9375rem]">
             {reci.map((r) => (
               <li key={r.vjezba}>
                 {r.vjezba} {brojTekst(r.danas.kg)} kg x {r.danas.reps}
                 <span className="text-muted">
-                  {r.prije ? `, prije ${brojTekst(r.prije.kg)} kg x ${r.prije.reps}` : ', prvi put'}
+                  {r.prije ? t.prije(brojTekst(r.prije.kg), r.prije.reps) : t.prviPutMalo}
                 </span>
               </li>
             ))}
@@ -804,7 +814,7 @@ function Sažetak({ log, datum, kljuc, vrijeme }: { log: Log; datum: string; klj
 
       {vjezbe.length ? (
         <>
-          <p className="mt-4 text-[0.8125rem] font-semibold text-muted">Po vježbama</p>
+          <p className="mt-4 text-[0.8125rem] font-semibold text-muted">{t.poVjezbama}</p>
           <ul className="mt-1 space-y-1 text-[0.9375rem]">
             {vjezbe.map((x) => (
               <li key={x.ime} className="flex justify-between gap-4">

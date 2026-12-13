@@ -39,7 +39,7 @@ export function sljedeciDan(log: LogSesije, programId: string, dani: string[], d
   return dani[0];
 }
 
-export type Prijedlog = { kg: number | null; reps: number; razlog: string; akcija: NextTarget['action'] };
+export type Prijedlog = { kg: number | null; reps: number; razlog: string; razlogEn: string; akcija: NextTarget['action'] };
 
 /** Prijedlog za danas iz zadnjeg treninga te vjezbe: dvostruka progresija. */
 export function prijedlog(
@@ -52,7 +52,7 @@ export function prijedlog(
     .filter((s) => s.reps > 0);
   if (!setovi.length) return null;
   const t = nextTarget(setovi, plan);
-  return { kg: t.weightKg, reps: t.repsTarget, razlog: t.reason, akcija: t.action };
+  return { kg: t.weightKg, reps: t.repsTarget, razlog: t.reason, razlogEn: t.reasonEn, akcija: t.action };
 }
 
 /** Odmor izmedju serija: teze serije s manje ponavljanja trebaju duzi odmor. */

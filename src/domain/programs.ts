@@ -367,4 +367,36 @@ export const MISICI: Record<Muscle, string> = {
   abs: 'trbuh',
 };
 
-export const nazivMisica = (m: string) => MISICI[m as Muscle] ?? m;
+export const MISICI_EN: Record<Muscle, string> = {
+  chest: 'chest',
+  back: 'back',
+  shoulders: 'shoulders',
+  biceps: 'biceps',
+  triceps: 'triceps',
+  quads: 'quads',
+  hamstrings: 'hamstrings',
+  glutes: 'glutes',
+  calves: 'calves',
+  abs: 'abs',
+};
+
+export const nazivMisica = (m: string, j: 'hr' | 'en' = 'hr') => (j === 'en' ? MISICI_EN : MISICI)[m as Muscle] ?? m;
+
+/** Engleski nazivi i opisi programa; dani koji su vec na engleskom ostaju. */
+export const PROGRAMI_EN: Record<SplitId, { name?: string; summary: string; days?: Record<string, string> }> = {
+  ppl: { summary: 'Six days in rotation: each muscle group twice a week if you train 6 days, once if you train 3.' },
+  upper_lower: { summary: 'Four days, two upper and two lower sessions. The best return on time for most people.' },
+  full_body: { summary: 'Three days, the whole body every time. For starting out and for people with little time.' },
+  bro_split: { summary: 'Five days, one group per day. Classic gym split, many sets for one muscle group, each group once a week.' },
+  arnold: { summary: "Six days: chest and back together, shoulders and arms together, legs. Arnold's golden split, high volume." },
+  mentzer_hd: {
+    summary: 'Few sets, all to failure, long rest. One working set per exercise, two to three rounds a week, each group every 4 to 7 days.',
+  },
+  doma: {
+    name: 'Home, no equipment',
+    summary:
+      'One full body workout that needs only a floor and a chair. Two to three times a week, with a rest day in between. When you hit the top of the rep range in every set, make it harder: slower lowering, a pause at the bottom or a harder variation.',
+    days: { doma_cijelo: 'Full body' },
+  },
+  custom: { name: 'Custom', summary: 'You build the days and exercises. Effort and progression are tracked the same way as in the templates.' },
+};

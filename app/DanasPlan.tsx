@@ -10,8 +10,10 @@ import { daysBetween, prikaziDatum } from '@/src/domain/dates';
 import type { Targets } from '@/src/domain/tdee';
 import { oblikSerija } from '@/src/domain/izvjestaj';
 import { Brojka, GumbVeza, Kartica, Prsten, Traka } from '@/lib/ui';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
+import { lokalizacija } from '@/src/domain/jezik';
 
-const broj = new Intl.NumberFormat('hr-HR');
 
 type Stanje = {
   dan: string;
@@ -66,6 +68,9 @@ export function DanasPlan({
   sanMin?: number | null;
   ciljKoraka: number;
 }) {
+  const j = useJezik();
+  const t = poruke(j).plan;
+  const broj = new Intl.NumberFormat(lokalizacija(j));
   const [s, setS] = useState<Stanje | null>(null);
 
   const ucitaj = useCallback(() => setS(izracunaj(lokalniDan())), []);
@@ -97,60 +102,60 @@ export function DanasPlan({
     ciljKoraka,
     sanMin: sanMin ?? null,
     ciljSnaMin: SAN_NAVIKA_MIN,
-  });
+  }, j);
   const zbroj = zbrojNavika(navike);
 
   return (
     <section aria-labelledby="plan-naslov">
       <h2 id="plan-naslov" className="sr-only">
-        Plan za danas
+        {t.planZaDanas}
       </h2>
 
       <div className="grid gap-x-4 sm:grid-cols-2">
-        <Kartica id="plan-hrana" naslov="Hrana" kategorija="hrana" ikona={Utensils} desno={`cilj za dan ${trening ? 'treninga' : 'odmora'}`}>
+        <Kartica id="plan-hrana" naslov={t.hrana} kategorija="hrana" ikona={Utensils} desno={t.ciljZaDan(trening)}>
           <div className="flex items-center gap-4">
-            <Prsten udio={udioKcal} oznaka="Kalorije prema cilju" kategorija="hrana" velicina={76} debljina={9}>
+            <Prsten udio={udioKcal} oznaka={t.kalorijePremaCilju} kategorija="hrana" velicina={76} debljina={9}>
               <span aria-hidden="true" className="broj text-[0.9375rem]">
                 {Math.round(Math.min(udioKcal, 9.99) * 100)}%
               </span>
             </Prsten>
             <div className="min-w-0">
-              <Brojka vrijednost={broj.format(stanje.kcal)} jedinica={`od ${broj.format(cilj.kcal)} kcal`} />
+              <Brojka vrijednost={broj.format(stanje.kcal)} jedinica={t.odKcal(broj.format(cilj.kcal))} />
               <p className="mt-1 text-[0.9375rem] text-muted">
-                {ostalo >= 0 ? `Još ${broj.format(ostalo)} kcal` : `${broj.format(-ostalo)} kcal preko cilja`}
+                {ostalo >= 0 ? t.jos(broj.format(ostalo)) : t.preko(broj.format(-ostalo))}
               </p>
             </div>
           </div>
           <div className="mt-4">
             <div className="flex items-baseline justify-between text-[0.9375rem]">
-              <span className="text-muted">Proteini</span>
+              <span className="text-muted">{t.proteini}</span>
               <span>
                 <span className="broj font-semibold">{stanje.protein}</span>
-                <span className="text-muted"> od {cilj.proteinG} g</span>
+                <span className="text-muted"> {t.od} {cilj.proteinG} g</span>
               </span>
             </div>
-            <Traka className="mt-1.5" udio={stanje.protein / (cilj.proteinG || 1)} oznaka="Proteini prema cilju" kategorija="hrana" />
+            <Traka className="mt-1.5" udio={stanje.protein / (cilj.proteinG || 1)} oznaka={t.proteiniPremaCilju} kategorija="hrana" />
           </div>
           <GumbVeza href="/hrana" varijanta="sporedni" sirina="puna" className="mt-4">
-            Upiši obrok
+            {t.upisiObrok}
           </GumbVeza>
         </Kartica>
 
-        <Kartica id="plan-trening" naslov="Trening" kategorija="trening" ikona={Dumbbell}>
+        <Kartica id="plan-trening" naslov={t.trening} kategorija="trening" ikona={Dumbbell}>
           {trening ? (
             <>
-              <Brojka vrijednost={stanje.serija} jedinica={`${oblikSerija(stanje.serija)}, ${broj.format(stanje.kg)} kg obujma`} />
-              <p className="mt-1 text-[0.9375rem] text-muted">Odrađeno danas.</p>
+              <Brojka vrijednost={stanje.serija} jedinica={j === 'en' ? t.serijaObujam(stanje.serija, '', broj.format(stanje.kg)) : `${oblikSerija(stanje.serija)}, ${broj.format(stanje.kg)} kg obujma`} />
+              <p className="mt-1 text-[0.9375rem] text-muted">{t.odradeno}</p>
               <GumbVeza href="/treniraj" varijanta="sporedni" sirina="puna" className="mt-4">
-                Otvori trening
+                {t.otvoriTrening}
               </GumbVeza>
             </>
           ) : (
             <>
-              <p className="text-[1.1875rem] font-semibold">Danas još nema treninga.</p>
-              <p className="mt-1 text-[0.9375rem] text-muted">Ako ne treniraš, cilj je za dan odmora.</p>
+              <p className="text-[1.1875rem] font-semibold">{t.nemaTreninga}</p>
+              <p className="mt-1 text-[0.9375rem] text-muted">{t.akoNe}</p>
               <GumbVeza href="/treniraj" sirina="puna" className="mt-4">
-                Počni trening
+                {t.pocniTrening}
               </GumbVeza>
             </>
           )}
@@ -159,10 +164,10 @@ export function DanasPlan({
 
       <Kartica
         id="plan-navike"
-        naslov="Navike"
+        naslov={t.navike}
         kategorija="radnja"
         ikona={ListChecks}
-        desno={zbroj.od ? `${zbroj.ispunjeno} od ${zbroj.od}` : undefined}
+        desno={zbroj.od ? t.odN(zbroj.ispunjeno, zbroj.od) : undefined}
       >
         <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {navike.map((n) => (
@@ -180,7 +185,7 @@ export function DanasPlan({
               <span className="min-w-0">
                 <span className="block font-medium">
                   {n.naziv}
-                  <span className="sr-only">{n.ispunjeno === null ? ', nema podatka' : n.ispunjeno ? ', ispunjeno' : ', nije još'}</span>
+                  <span className="sr-only">{n.ispunjeno === null ? t.nemaPodatka : n.ispunjeno ? t.ispunjeno : t.nijeJos}</span>
                 </span>
                 <span className="block text-[0.8125rem] text-muted">{n.opis}</span>
               </span>
@@ -189,13 +194,13 @@ export function DanasPlan({
         </ul>
         <div className="mt-4 flex items-center gap-3 border-t border-line pt-3">
           <GlassWater aria-hidden="true" className="size-5 shrink-0 text-acc" strokeWidth={2.2} />
-          <p className="min-w-0 flex-1 text-[0.9375rem]">Čaša vode</p>
+          <p className="min-w-0 flex-1 text-[0.9375rem]">{t.casaVode}</p>
           <button
             type="button"
             onClick={() => vodaPlus(-VODA_KORAK_ML)}
             disabled={stanje.voda <= 0}
             className="grid size-11 place-items-center rounded-full bg-fill text-acc disabled:text-edge"
-            aria-label={`Makni ${VODA_KORAK_ML} ml vode`}
+            aria-label={t.makniVodu(VODA_KORAK_ML)}
           >
             <Minus aria-hidden="true" className="size-5" strokeWidth={2.4} />
           </button>
@@ -203,7 +208,7 @@ export function DanasPlan({
             type="button"
             onClick={() => vodaPlus(VODA_KORAK_ML)}
             className="gumb-glavni h-11 gap-1.5 px-4"
-            aria-label={`Dodaj ${VODA_KORAK_ML} ml vode`}
+            aria-label={t.dodajVodu(VODA_KORAK_ML)}
           >
             <Plus aria-hidden="true" className="size-5" strokeWidth={2.4} />
             {VODA_KORAK_ML} ml
@@ -212,14 +217,14 @@ export function DanasPlan({
       </Kartica>
 
       {danaOdCheckina === null || danaOdCheckina >= 7 ? (
-        <Kartica id="plan-checkin" naslov="Check-in" kategorija="tijelo" ikona={PersonStanding}>
+        <Kartica id="plan-checkin" naslov={t.checkin} kategorija="tijelo" ikona={PersonStanding}>
           <p className="text-[0.9375rem]">
             {stanje.zadnjiCheckin
-              ? `Zadnji check-in ${prikaziDatum(stanje.zadnjiCheckin.datum)}, prije ${danaOdCheckina} dana.`
-              : 'Još nema check-ina. Težina i mjere jednom tjedno pokazuju napredak.'}
+              ? t.zadnjiCheckin(prikaziDatum(stanje.zadnjiCheckin.datum), danaOdCheckina ?? 0)
+              : t.nemaCheckina}
           </p>
           <GumbVeza href="/checkin" varijanta="tekst" className="-mb-2">
-            Napravi check-in
+            {t.napraviCheckin}
           </GumbVeza>
         </Kartica>
       ) : null}

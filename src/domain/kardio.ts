@@ -3,10 +3,10 @@
 export type ZoneSekundi = { lako: number; umereno: number; jako: number; vrh: number };
 
 export const ZONE = [
-  { kljuc: 'lako', naziv: 'Ispod zone', opis: 'Zagrijavanje i hodanje' },
-  { kljuc: 'umereno', naziv: 'Sagorijevanje', opis: 'Moze se razgovarati' },
-  { kljuc: 'jako', naziv: 'Kardio', opis: 'Kratke recenice' },
-  { kljuc: 'vrh', naziv: 'Vrh', opis: 'Jedva se govori' },
+  { kljuc: 'lako', naziv: 'Ispod zone', opis: 'Zagrijavanje i hodanje', en: 'Below zones', enOpis: 'Warm up and walking' },
+  { kljuc: 'umereno', naziv: 'Sagorijevanje', opis: 'Moze se razgovarati', en: 'Fat burn', enOpis: 'You can talk' },
+  { kljuc: 'jako', naziv: 'Kardio', opis: 'Kratke recenice', en: 'Cardio', enOpis: 'Short sentences' },
+  { kljuc: 'vrh', naziv: 'Vrh', opis: 'Jedva se govori', en: 'Peak', enOpis: 'Hard to speak' },
 ] as const;
 
 export type KljucZone = (typeof ZONE)[number]['kljuc'];

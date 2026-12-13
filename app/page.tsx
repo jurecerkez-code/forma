@@ -24,31 +24,39 @@ import {
 } from '@/src/domain/spremnost';
 import { formatTrajanje, udjeli, usporedi } from '@/src/domain/kardio';
 import { ciljOpterecenja, preporukaOpterecenja } from '@/src/domain/opterecenje';
+import { prijevod } from '@/lib/i18n/server';
+import { poruke } from '@/lib/i18n/poruke';
+import { lokalizacija, type Jezik } from '@/src/domain/jezik';
 
-export const metadata: Metadata = { title: 'Danas · Forma' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await prijevod()).t.danas.naslovStranice };
+}
 export const dynamic = 'force-dynamic';
-
-const broj = new Intl.NumberFormat('hr-HR');
-const decimalno = (n: number, mjesta = 1) =>
-  new Intl.NumberFormat('hr-HR', { minimumFractionDigits: mjesta, maximumFractionDigits: mjesta }).format(n);
 
 const hhmm = (min: number) => {
   const h = Math.floor(min / 60);
   const m = Math.round(min % 60);
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 };
-
-const vrijeme = new Intl.DateTimeFormat('hr-HR', { hour: '2-digit', minute: '2-digit' });
-const datumDan = new Intl.DateTimeFormat('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' });
-const datumNaslov = new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' });
 const velikoSlovo = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const datumKratki = new Intl.DateTimeFormat('hr-HR', { day: 'numeric', month: 'short' });
+
+function formati(j: Jezik) {
+  const l = lokalizacija(j);
+  return {
+    broj: new Intl.NumberFormat(l),
+    decimalno: (n: number, mjesta = 1) => new Intl.NumberFormat(l, { minimumFractionDigits: mjesta, maximumFractionDigits: mjesta }).format(n),
+    vrijeme: new Intl.DateTimeFormat(l, { hour: '2-digit', minute: '2-digit' }),
+    datumDan: new Intl.DateTimeFormat(l, { day: 'numeric', month: 'long', year: 'numeric' }),
+    datumNaslov: new Intl.DateTimeFormat(l, { weekday: 'long', day: 'numeric', month: 'long' }),
+    datumKratki: new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short' }),
+  };
+}
 
 /** Najmanja i najveca vrijednost zadnjih dana, za tekst ispod krivulje i za citac ekrana. */
-function raspon(vrijednosti: (number | null)[], format: (n: number) => string): string | null {
+function raspon(vrijednosti: (number | null)[], format: (n: number) => string, j: Jezik = 'hr'): string | null {
   const ima = vrijednosti.filter((v): v is number => typeof v === 'number');
   if (ima.length < 2) return null;
-  return `od ${format(Math.min(...ima))} do ${format(Math.max(...ima))}`;
+  return poruke(j).danas.raspon(format(Math.min(...ima)), format(Math.max(...ima)));
 }
 
 /** Krivulja zadnjih 7 dana s kratkim rasponom ispod. */
@@ -57,19 +65,22 @@ function Tjedan({
   vrijednosti,
   format,
   kategorija,
+  j,
 }: {
   naziv: string;
   vrijednosti: (number | null)[];
   format: (n: number) => string;
   kategorija: 'trening' | 'san' | 'srce';
+  j: Jezik;
 }) {
-  const r = raspon(vrijednosti, format);
+  const t = poruke(j).danas;
+  const r = raspon(vrijednosti, format, j);
   if (!r) return null;
   return (
     <div className="mt-3">
-      <Krivulja vrijednosti={vrijednosti} kategorija={kategorija} oznaka={`${naziv} zadnjih 7 dana: ${r}`} />
+      <Krivulja vrijednosti={vrijednosti} kategorija={kategorija} oznaka={t.zadnjih7(naziv, r)} />
       <p aria-hidden="true" className="mt-1 text-[0.8125rem] text-muted">
-        7 dana: {r}
+        {t.sedamDana} {r}
       </p>
     </div>
   );
@@ -77,7 +88,7 @@ function Tjedan({
 
 type ZoneSekundi = { lako: number; umereno: number; jako: number; vrh: number };
 
-function ZonskaTraka({ zone, className }: { zone: ZoneSekundi; className?: string }) {
+function ZonskaTraka({ zone, className, j }: { zone: ZoneSekundi; className?: string; j: Jezik }) {
   return (
     <Dijelovi
       className={className}
@@ -85,35 +96,23 @@ function ZonskaTraka({ zone, className }: { zone: ZoneSekundi; className?: strin
         kljuc: z.kljuc,
         udio: z.udio,
         klasa: BOJA_ZONE[z.kljuc],
-        naslov: `${z.naziv} ${formatTrajanje(z.sekunde)}`,
+        naslov: `${j === 'en' ? z.en : z.naziv} ${formatTrajanje(z.sekunde)}`,
       }))}
     />
   );
 }
 
-function Legenda({ zone, samoPopunjeno = false }: { zone: ZoneSekundi; samoPopunjeno?: boolean }) {
+function Legenda({ zone, samoPopunjeno = false, j }: { zone: ZoneSekundi; samoPopunjeno?: boolean; j: Jezik }) {
   return (
     <Podaci className="mt-4 sm:grid-cols-4">
       {udjeli(zone)
         .filter((z) => !samoPopunjeno || z.sekunde > 0)
         .map((z) => (
-          <Podatak key={z.kljuc} naziv={z.naziv} vrijednost={formatTrajanje(z.sekunde)} tocka={BOJA_ZONE[z.kljuc]} />
+          <Podatak key={z.kljuc} naziv={j === 'en' ? z.en : z.naziv} vrijednost={formatTrajanje(z.sekunde)} tocka={BOJA_ZONE[z.kljuc]} />
         ))}
     </Podaci>
   );
 }
-
-const RAZINA_KRATKO: Record<string, string> = {
-  spremno: 'spremno',
-  umjereno: 'umjereno',
-  odmori: 'odmor',
-};
-
-const RAZINA: Record<string, string> = {
-  spremno: 'Spremno za trening',
-  umjereno: 'Umjereno spremno',
-  odmori: 'Dan za odmor',
-};
 
 type StanjeVeze = {
   povezano?: boolean;
@@ -126,26 +125,27 @@ const SAT = 3_600_000;
 const TRI_DANA = 3 * 86_400_000;
 
 /** Kratko upozorenje kad podaci mogu biti zastarjeli ili veza istjece. */
-function upozorenjeVeze(veza: StanjeVeze | null): string | null {
+function upozorenjeVeze(veza: StanjeVeze | null, j: Jezik): string | null {
   if (!veza?.povezano) return null;
+  const t = poruke(j).danas;
   const sada = Date.now();
 
-  if (veza.zadnja_greska === VEZA_ISTEKLA) return 'Veza s Googleom je istekla i podaci s Fitbita ne dolaze';
+  if (veza.zadnja_greska === VEZA_ISTEKLA) return t.vezaIstekla;
 
   if (veza.zadnja_greska) {
     const greska = veza.zadnja_greska.replace(/[.\s]+$/, '');
-    return `Zadnje povlačenje nije uspjelo: ${greska}`;
+    return t.povlacenjePalo(greska);
   }
 
   if (veza.zadnji_sync && sada - Date.parse(veza.zadnji_sync) > 36 * SAT) {
-    return 'Podaci nisu povučeni više od 36 sati, prikaz može biti zastario';
+    return t.zastarjelo;
   }
 
   if (veza.osvjezi_istjece) {
     const doIsteka = Date.parse(veza.osvjezi_istjece) - sada;
     if (doIsteka < TRI_DANA) {
       const dana = Math.max(0, Math.ceil(doIsteka / 86_400_000));
-      return dana > 0 ? `Veza s Googleom istječe za ${dana} dana` : 'Veza s Googleom je istekla';
+      return dana > 0 ? t.istjeceZa(dana) : t.isteklaKratko;
     }
   }
 
@@ -173,6 +173,11 @@ type UredajTrening = {
 export default async function Danas() {
   const user = await currentUser();
   if (!user) return null;
+  const { j, t: sve } = await prijevod();
+  const t = sve.danas;
+  const { broj, decimalno, vrijeme, datumDan, datumNaslov, datumKratki } = formati(j);
+  const RAZINA = t.razina;
+  const RAZINA_KRATKO = t.razinaKratko;
 
   const supabase = await supabaseServer();
   const [{ data: profil, error: greskaProfila }, { data: stanje }] = await Promise.all([
@@ -289,14 +294,14 @@ export default async function Danas() {
 
   const veza = (stanje ?? null) as StanjeVeze | null;
   const povezano = veza?.povezano === true;
-  const upozorenje = upozorenjeVeze(veza);
+  const upozorenje = upozorenjeVeze(veza, j);
 
   return (
     <main className="stranica">
       <Nav />
 
       <Zaglavlje
-        naslov={ime ? `Bok, ${ime}` : 'Danas'}
+        naslov={ime ? t.bok(ime) : t.naslov}
         opis={velikoSlovo(datumNaslov.format(new Date(`${danas}T12:00:00`)))}
       />
       {povezano ? <OsvjeziFitbit /> : null}
@@ -307,31 +312,31 @@ export default async function Danas() {
         <Pregled
           stavke={[
             {
-              naziv: 'Spremnost',
+              naziv: t.spremnost,
               kategorija: 'srce',
               udio: imaSpremnost ? ocjena.ocjena / 100 : 0,
               broj: imaSpremnost ? `${ocjena.ocjena}` : null,
-              ispod: imaSpremnost ? RAZINA_KRATKO[ocjena.razina] : 'nema podataka',
-              oznaka: imaSpremnost ? `Spremnost ${ocjena.ocjena} od 100, ${RAZINA[ocjena.razina]}` : 'Spremnost: nema podataka',
+              ispod: imaSpremnost ? RAZINA_KRATKO[ocjena.razina] : t.nemaPodataka,
+              oznaka: imaSpremnost ? t.oznakaSpremnost(ocjena.ocjena, RAZINA[ocjena.razina]) : t.oznakaSpremnostNema,
             },
             {
-              naziv: 'San',
+              naziv: t.san,
               kategorija: 'san',
               udio: (ocjenaSnaDanas ?? 0) / 100,
               broj: ocjenaSnaDanas !== null ? `${ocjenaSnaDanas}` : null,
-              ispod: san ? hhmm(san) : 'nema podataka',
-              oznaka: ocjenaSnaDanas !== null ? `San ${ocjenaSnaDanas} od 100, ${hhmm(san ?? 0)}` : 'San: nema podataka',
+              ispod: san ? hhmm(san) : t.nemaPodataka,
+              oznaka: ocjenaSnaDanas !== null ? t.oznakaSan(ocjenaSnaDanas, hhmm(san ?? 0)) : t.oznakaSanNema,
             },
             {
-              naziv: 'Opterećenje',
+              naziv: t.opterecenje,
               kategorija: 'trening',
               udio: cilj.do > 0 ? azmDanas / cilj.do : 0,
               broj: `${azmDanas}`,
-              ispod: razinaDana === 'odmori' ? `najviše ${cilj.do} min` : `cilj ${cilj.od} do ${cilj.do} min`,
-              oznaka: `Opterećenje ${azmDanas} minuta u aktivnim zonama, cilj ${cilj.od} do ${cilj.do}`,
+              ispod: razinaDana === 'odmori' ? t.najvise(cilj.do) : t.ciljRaspon(cilj.od, cilj.do),
+              oznaka: t.oznakaOpterecenje(azmDanas, cilj.od, cilj.do),
             },
           ]}
-          recenica={preporukaOpterecenja(razinaDana, azmDanas, cilj)}
+          recenica={preporukaOpterecenja(razinaDana, azmDanas, cilj, j)}
         />
       ) : null}
 
@@ -346,7 +351,7 @@ export default async function Danas() {
         />
       ) : (
         <p role="alert" className="kartica text-[0.9375rem]">
-          Profil se trenutno ne može učitati, pa ciljeve ne prikazujem. Osvježi stranicu za minutu.
+          {t.profilGreska}
         </p>
       )}
 
@@ -356,76 +361,75 @@ export default async function Danas() {
           <span>
             {upozorenje}.{' '}
             <a href="/profil" className="font-medium text-acc">
-              Otvori Profil
+              {t.otvoriProfil}
             </a>
           </span>
         </p>
       ) : null}
 
       {!povezano ? (
-        <Kartica id="fitbit-naslov" naslov="Spremnost, san i koraci" kategorija="srce" ikona={Watch}>
+        <Kartica id="fitbit-naslov" naslov={t.fitbitNaslov} kategorija="srce" ikona={Watch}>
           <p className="text-[0.9375rem] text-muted">
-            Poveži Fitbit i ovdje dobivaš ocjenu spremnosti iz sna, HRV-a i pulsa, plus kardio zone. Povlači se samo,
-            jednom dnevno.
+            {t.fitbitPozivnica}
           </p>
           <GumbVeza href="/api/zdravlje/povezi" varijanta="sporedni" className="mt-4">
-            Poveži Fitbit
+            {t.poveziFitbit}
           </GumbVeza>
         </Kartica>
       ) : !dani.length ? (
-        <Kartica id="fitbit-naslov" naslov="Fitbit je povezan, podaci još nisu povučeni" kategorija="srce" ikona={Watch}>
+        <Kartica id="fitbit-naslov" naslov={t.fitbitPrazanNaslov} kategorija="srce" ikona={Watch}>
           <p className="text-[0.9375rem] text-muted">
-            Otvori Profil i klikni Povuci sad. Prvi izračun dolazi odmah nakon povlačenja.
+            {t.fitbitPrazan}
           </p>
           <GumbVeza href="/profil" varijanta="sporedni" className="mt-4">
-            Otvori Profil
+            {t.otvoriProfil}
           </GumbVeza>
         </Kartica>
       ) : (
         <>
           {dan && dan.datum !== danas ? (
             <p className="kartica text-[0.9375rem] text-muted">
-              Fitbit još nije poslao današnji dan. Prikazujem {datumDan.format(new Date(`${dan.datum}T12:00:00`))}.
+              {t.nijeDanasnji(datumDan.format(new Date(`${dan.datum}T12:00:00`)))}
             </p>
           ) : null}
 
-          <Kartica id="spremnost-naslov" naslov="Spremnost" kategorija="srce" ikona={HeartPulse} desno={RAZINA[ocjena.razina]}>
+          <Kartica id="spremnost-naslov" naslov={t.spremnost} kategorija="srce" ikona={HeartPulse} desno={RAZINA[ocjena.razina]}>
             {imaSpremnost ? (
-              <Brojka vrijednost={ocjena.ocjena} jedinica="od 100" />
+              <Brojka vrijednost={ocjena.ocjena} jedinica={t.od100} />
             ) : (
-              <Brojka vrijednost="nema" jedinica="podataka za ovaj dan" />
+              <Brojka vrijednost={t.nema} jedinica={t.podatakaZaDan} />
             )}
-            <Tjedan naziv="Spremnost" vrijednosti={spremnost7} format={(n) => `${n}`} kategorija="srce" />
-            <p className="mt-3 text-[0.9375rem]">{preporuka(ocjena)}</p>
+            <Tjedan j={j} naziv={t.spremnost} vrijednosti={spremnost7} format={(n) => `${n}`} kategorija="srce" />
+            <p className="mt-3 text-[0.9375rem]">{preporuka(ocjena, j)}</p>
             <Podaci className="mt-4 border-t border-line pt-3">
               <Podatak
                 naziv="HRV"
-                vrijednost={ocjena.hrv !== null ? `${Math.round(ocjena.hrv)} ms` : 'nema'}
-                napomena={ocjena.hrvOsnova ? `osnova ${Math.round(ocjena.hrvOsnova)}` : undefined}
-                ispod={<Krivulja vrijednosti={hrv7} kategorija="srce" visina={28} oznaka={`HRV zadnjih 7 dana: ${raspon(hrv7, (n) => `${Math.round(n)} ms`) ?? 'premalo podataka'}`} />}
+                vrijednost={ocjena.hrv !== null ? `${Math.round(ocjena.hrv)} ms` : t.nema}
+                napomena={ocjena.hrvOsnova ? t.osnova(Math.round(ocjena.hrvOsnova)) : undefined}
+                ispod={<Krivulja vrijednosti={hrv7} kategorija="srce" visina={28} oznaka={t.zadnjih7('HRV', raspon(hrv7, (n) => `${Math.round(n)} ms`, j) ?? t.premaloPodataka)} />}
               />
               <Podatak
-                naziv="Puls u miru"
-                vrijednost={ocjena.puls !== null ? `${ocjena.puls}` : 'nema'}
-                napomena={ocjena.pulsOsnova ? `osnova ${Math.round(ocjena.pulsOsnova)}` : undefined}
-                ispod={<Krivulja vrijednosti={puls7} kategorija="srce" visina={28} oznaka={`Puls u miru zadnjih 7 dana: ${raspon(puls7, (n) => `${n}`) ?? 'premalo podataka'}`} />}
+                naziv={t.pulsUMiru}
+                vrijednost={ocjena.puls !== null ? `${ocjena.puls}` : t.nema}
+                napomena={ocjena.pulsOsnova ? t.osnova(Math.round(ocjena.pulsOsnova)) : undefined}
+                ispod={<Krivulja vrijednosti={puls7} kategorija="srce" visina={28} oznaka={t.zadnjih7(t.pulsUMiru, raspon(puls7, (n) => `${n}`, j) ?? t.premaloPodataka)} />}
               />
             </Podaci>
           </Kartica>
 
-          <Kartica id="kardio-naslov" naslov="Kardio danas" kategorija="srce" ikona={Activity}>
+          <Kartica id="kardio-naslov" naslov={t.kardioDanas} kategorija="srce" ikona={Activity}>
             <Brojka
               vrijednost={azmDanas}
-              jedinica={razinaDana === 'odmori' ? `aktivnih zona minuta, najviše ${cilj.do}` : `aktivnih zona minuta, cilj ${cilj.od} do ${cilj.do}`}
+              jedinica={razinaDana === 'odmori' ? t.azmNajvise(cilj.do) : t.azmCilj(cilj.od, cilj.do)}
             />
-            <ZonskaTraka zone={zoneDanas} className="mt-3" />
-            <Legenda zone={zoneDanas} samoPopunjeno />
+            <ZonskaTraka j={j} zone={zoneDanas} className="mt-3" />
+            <Legenda j={j} zone={zoneDanas} samoPopunjeno />
 
             {azmTjedan.length ? (
               <div className="mt-5 border-t border-line pt-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-[0.9375rem] font-semibold">Zadnjih sedam dana</h3>
-                  <p className="text-[0.8125rem] text-muted">min u aktivnim zonama</p>
+                  <h3 className="text-[0.9375rem] font-semibold">{t.zadnjihSedam}</h3>
+                  <p className="text-[0.8125rem] text-muted">{t.minUZonama}</p>
                 </div>
                 <TrakaTjedna dani={azmTjedan} />
               </div>
@@ -435,28 +439,27 @@ export default async function Danas() {
           {zadnji ? (
             <Kartica
               id="zadnji-naslov"
-              naslov="Zadnji trening"
+              naslov={t.zadnjiTrening}
               kategorija="trening"
               ikona={Activity}
               href="/kardio"
-              hrefOznaka="Svi treninzi"
+              hrefOznaka={t.sviTreninzi}
             >
-              <p className="text-[1.3125rem] font-semibold">{zadnji.naziv ?? zadnji.tip ?? 'Trening'}</p>
+              <p className="text-[1.3125rem] font-semibold">{zadnji.naziv ?? zadnji.tip ?? t.trening}</p>
               <p className="mt-0.5 text-[0.9375rem] text-muted">
-                {datumKratki.format(new Date(zadnji.pocetak))} u {vrijeme.format(new Date(zadnji.pocetak))}, trajanje{' '}
-                {formatTrajanje(zadnji.trajanje_s ?? 0)}
+                {t.kadaITrajanje(datumKratki.format(new Date(zadnji.pocetak)), vrijeme.format(new Date(zadnji.pocetak)), formatTrajanje(zadnji.trajanje_s ?? 0))}
               </p>
 
               <div className="mt-4">
-                <ZonskaTraka zone={zoneZadnjeg} />
-                <Legenda zone={zoneZadnjeg} />
+                <ZonskaTraka j={j} zone={zoneZadnjeg} />
+                <Legenda j={j} zone={zoneZadnjeg} />
               </div>
 
               <Podaci className="mt-4 border-t border-line pt-3 sm:grid-cols-4">
-                <Podatak naziv="Puls prosječno" vrijednost={zadnji.puls_prosj ? `${zadnji.puls_prosj}` : 'nema'} />
-                <Podatak naziv="Kalorije" vrijednost={zadnji.kcal ? broj.format(zadnji.kcal) : 'nema'} />
-                <Podatak naziv="Udaljenost" vrijednost={zadnji.dist_m ? `${decimalno(zadnji.dist_m / 1000, 2)} km` : 'nema'} />
-                <Podatak naziv="Koraci" vrijednost={zadnji.koraci ? broj.format(zadnji.koraci) : 'nema'} />
+                <Podatak naziv={t.pulsProsjecno} vrijednost={zadnji.puls_prosj ? `${zadnji.puls_prosj}` : t.nema} />
+                <Podatak naziv={t.kalorije} vrijednost={zadnji.kcal ? broj.format(zadnji.kcal) : t.nema} />
+                <Podatak naziv={t.udaljenost} vrijednost={zadnji.dist_m ? `${decimalno(zadnji.dist_m / 1000, 2)} km` : t.nema} />
+                <Podatak naziv={t.koraci} vrijednost={zadnji.koraci ? broj.format(zadnji.koraci) : t.nema} />
               </Podaci>
 
               {(() => {
@@ -464,12 +467,12 @@ export default async function Danas() {
                 const kcal = usporedi(zadnji.kcal ?? 0, prosjek((t) => t.kcal));
                 if (!trajanje && !kcal) return null;
                 const recenica = (u: ReturnType<typeof usporedi>, rijec: string) =>
-                  u && u.smjer !== 'isto' ? `${rijec} ${u.smjer === 'gore' ? 'više' : 'manje'} ${Math.abs(u.deltaPct)}%` : null;
-                const dijelovi = [recenica(trajanje, 'trajanje'), recenica(kcal, 'kalorija')].filter(Boolean);
+                  u && u.smjer !== 'isto' ? `${rijec} ${u.smjer === 'gore' ? t.vise : t.manje} ${Math.abs(u.deltaPct)}%` : null;
+                const dijelovi = [recenica(trajanje, t.trajanje), recenica(kcal, t.kalorija)].filter(Boolean);
                 if (!dijelovi.length) return null;
                 return (
                   <p className="mt-3 text-[0.9375rem] text-muted">
-                    Prema tvom prosjeku za {zadnji.naziv ?? zadnji.tip}: {dijelovi.join(', ')}.
+                    {t.premaProsjeku(zadnji.naziv ?? zadnji.tip ?? t.trening, dijelovi.join(', '))}
                   </p>
                 );
               })()}
@@ -478,78 +481,76 @@ export default async function Danas() {
 
           <Kartica
             id="san-naslov"
-            naslov="San"
+            naslov={t.san}
             kategorija="san"
             ikona={Moon}
-            desno={ocjenaSnaDanas !== null ? `ocjena ${ocjenaSnaDanas}` : undefined}
+            desno={ocjenaSnaDanas !== null ? t.ocjena(ocjenaSnaDanas) : undefined}
           >
             {san ? (
               <>
-                <Brojka vrijednost={hhmm(san)} jedinica={`od cilja ${SAN_CILJ_MIN / 60} h`} />
-                <Tjedan naziv="San" vrijednosti={san7} format={hhmm} kategorija="san" />
+                <Brojka vrijednost={hhmm(san)} jedinica={t.odCiljaSna(SAN_CILJ_MIN / 60)} />
+                <Tjedan j={j} naziv={t.san} vrijednosti={san7} format={hhmm} kategorija="san" />
 
                 <Dijelovi
                   className="mt-4"
                   dijelovi={[
-                    { kljuc: 'duboki', udio: udio(duboki) / 100, klasa: 'bg-san-tekst', naslov: `Duboki ${hhmm(duboki)}` },
+                    { kljuc: 'duboki', udio: udio(duboki) / 100, klasa: 'bg-san-tekst', naslov: `${t.duboki} ${hhmm(duboki)}` },
                     { kljuc: 'rem', udio: udio(rem) / 100, klasa: 'bg-san', naslov: `REM ${hhmm(rem)}` },
-                    { kljuc: 'lagani', udio: udio(lagani) / 100, klasa: 'bg-san/40', naslov: `Lagani ${hhmm(lagani)}` },
+                    { kljuc: 'lagani', udio: udio(lagani) / 100, klasa: 'bg-san/40', naslov: `${t.lagani} ${hhmm(lagani)}` },
                   ]}
                 />
 
                 <Podaci className="mt-4 sm:grid-cols-4">
-                  <Podatak naziv="Duboki" vrijednost={hhmm(duboki)} tocka="bg-san-tekst" />
+                  <Podatak naziv={t.duboki} vrijednost={hhmm(duboki)} tocka="bg-san-tekst" />
                   <Podatak naziv="REM" vrijednost={hhmm(rem)} tocka="bg-san" />
-                  <Podatak naziv="Lagani" vrijednost={hhmm(lagani)} tocka="bg-san/40" />
-                  <Podatak naziv="Budan" vrijednost={hhmm(budan)} tocka="bg-fill" />
+                  <Podatak naziv={t.lagani} vrijednost={hhmm(lagani)} tocka="bg-san/40" />
+                  <Podatak naziv={t.budan} vrijednost={hhmm(budan)} tocka="bg-fill" />
                 </Podaci>
 
                 {ocjena.efikasnostSna !== null || sirovi?.spo2_pct || sirovi?.disanje_bpm ? (
                   <p className="mt-4 border-t border-line pt-3 text-[0.9375rem] text-muted">
-                    {ocjena.efikasnostSna !== null ? `Efikasnost ${Math.round(ocjena.efikasnostSna * 100)} %` : ''}
+                    {ocjena.efikasnostSna !== null ? t.efikasnost(Math.round(ocjena.efikasnostSna * 100)) : ''}
                     {ocjena.efikasnostSna !== null && (sirovi?.spo2_pct || sirovi?.disanje_bpm) ? ', ' : ''}
-                    {sirovi?.spo2_pct ? `${ocjena.efikasnostSna !== null ? 'kisik' : 'Kisik'} u krvi ${decimalno(Number(sirovi.spo2_pct))} %` : ''}
+                    {sirovi?.spo2_pct ? t.kisik(ocjena.efikasnostSna === null, decimalno(Number(sirovi.spo2_pct))) : ''}
                     {sirovi?.spo2_pct && sirovi?.disanje_bpm ? ', ' : ''}
-                    {sirovi?.disanje_bpm ? `disanje ${decimalno(Number(sirovi.disanje_bpm))} udisaja u minuti` : ''}
+                    {sirovi?.disanje_bpm ? t.disanje(decimalno(Number(sirovi.disanje_bpm))) : ''}
                   </p>
                 ) : null}
               </>
             ) : (
-              <p className="text-[0.9375rem] text-muted">Fitbit nije poslao san za ovaj dan.</p>
+              <p className="text-[0.9375rem] text-muted">{t.nemaSna}</p>
             )}
           </Kartica>
 
-          <Kartica id="kretanje-naslov" naslov="Kretanje" kategorija="trening" ikona={Footprints}>
+          <Kartica id="kretanje-naslov" naslov={t.kretanje} kategorija="trening" ikona={Footprints}>
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <Brojka
                   vrijednost={sirovi?.koraci ? broj.format(sirovi.koraci) : '0'}
-                  jedinica={`/ ${broj.format(KORACI_CILJ)} koraka`}
+                  jedinica={t.korakaCilj(broj.format(KORACI_CILJ))}
                 />
-                <Traka className="mt-3" udio={uCiljuKoraci} oznaka="Koraci prema cilju" kategorija="trening" />
-                {sirovi?.dist_m ? <p className="mt-2 text-[0.9375rem] text-muted">{decimalno(sirovi.dist_m / 1000)} km pređeno</p> : null}
-                <Tjedan naziv="Koraci" vrijednosti={koraci7} format={(n) => broj.format(n)} kategorija="trening" />
+                <Traka className="mt-3" udio={uCiljuKoraci} oznaka={t.koraciPremaCilju} kategorija="trening" />
+                {sirovi?.dist_m ? <p className="mt-2 text-[0.9375rem] text-muted">{t.predeno(decimalno(sirovi.dist_m / 1000))}</p> : null}
+                <Tjedan j={j} naziv={t.koraci} vrijednosti={koraci7} format={(n) => broj.format(n)} kategorija="trening" />
               </div>
 
               <div className="border-t border-line pt-4 sm:border-t-0 sm:pt-0">
                 <Brojka
                   vrijednost={sirovi?.aktivne_kcal ? broj.format(sirovi.aktivne_kcal) : '0'}
-                  jedinica={`/ ${broj.format(ciljKcal)} aktivnih kcal`}
+                  jedinica={t.aktivnihKcal(broj.format(ciljKcal))}
                 />
-                <Traka className="mt-3" udio={uCiljuKcal} oznaka="Aktivne kalorije prema cilju" kategorija="srce" />
-                <Tjedan naziv="Aktivne kalorije" vrijednosti={kcal7} format={(n) => `${broj.format(n)} kcal`} kategorija="srce" />
+                <Traka className="mt-3" udio={uCiljuKcal} oznaka={t.kcalPremaCilju} kategorija="srce" />
+                <Tjedan j={j} naziv={t.aktivneKalorije} vrijednosti={kcal7} format={(n) => `${broj.format(n)} kcal`} kategorija="srce" />
                 <p className="mt-3 text-[0.9375rem] text-muted">
-                  Bazalni metabolizam {broj.format(bmr)} kcal, potrošnja na tvojoj aktivnosti {broj.format(tdee)} kcal.
-                  {sirovi?.ukupno_kcal ? ` Ukupno danas ${broj.format(sirovi.ukupno_kcal)} kcal.` : ''}
+                  {t.metabolizam(broj.format(bmr), broj.format(tdee))}
+                  {sirovi?.ukupno_kcal ? t.ukupnoDanas(broj.format(sirovi.ukupno_kcal)) : ''}
                 </p>
               </div>
             </div>
           </Kartica>
 
           <footer className="mt-6 px-1 text-[0.8125rem] text-muted">
-            Sve brojke dolaze iz Fitbit Aira preko Google Healtha. Spremnost je izračun iz sna, HRV-a, pulsa u miru i
-            tereta zadnjih dana, ne Fitbitova ocjena. Cilj opterećenja raste i pada sa spremnošću, oko tvog uobičajenog dana
-            u aktivnim zonama. Zone su Fitbitove zone sagorijevanja, kardio i vrh.
+            {t.podnozje}
           </footer>
         </>
       )}

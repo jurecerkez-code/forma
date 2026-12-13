@@ -146,10 +146,15 @@ export function spremnost(dani: DanOporavka[], datum: string): Spremnost {
 }
 
 /** Jedna recenica koja kaze sto je odnijelo ocjenu, s brojem iz podataka. */
-export function preporuka(s: Spremnost): string {
+export function preporuka(s: Spremnost, j: 'hr' | 'en' = 'hr'): string {
+  const en = j === 'en';
   const najslabiji = [...s.dijelovi].sort((a, b) => a.vrijednost - b.vrijednost)[0];
-  if (!najslabiji) return 'Nema podataka s uređaja za ovaj dan.';
+  if (!najslabiji) return en ? 'No device data for this day.' : 'Nema podataka s uređaja za ovaj dan.';
   if (najslabiji.vrijednost > 0.85) {
+    if (en)
+      return s.razina === 'spremno'
+        ? 'Sleep, HRV and pulse are at your baseline, you can train hard.'
+        : 'The data looks good, but there is too little of it for a higher score.';
     return s.razina === 'spremno'
       ? 'San, HRV i puls su na razini osnove, možeš ići na težak trening.'
       : 'Podaci su dobri, ali ih je premalo za jaču ocjenu.';
@@ -158,19 +163,23 @@ export function preporuka(s: Spremnost): string {
   if (najslabiji.kljuc === 'san' && s.sanMin !== null) {
     const h = Math.floor(s.sanMin / 60);
     const m = Math.round(s.sanMin % 60);
+    if (en) return m === 0 ? `You slept ${h} h, the goal is 8 h.` : `You slept ${h} h ${m} min, the goal is 8 h.`;
     return m === 0 ? `Spavao si ${h} h, cilj je 8 h.` : `Spavao si ${h} h ${m} min, cilj je 8 h.`;
   }
   if (najslabiji.kljuc === 'hrv' && s.hrv !== null && s.hrvOsnova !== null) {
     const postotak = Math.round((s.hrv / s.hrvOsnova - 1) * 100);
+    if (en) return `HRV is ${Math.abs(postotak)}% ${postotak < 0 ? 'below' : 'above'} your baseline of ${Math.round(s.hrvOsnova)} ms.`;
     return `HRV je ${Math.abs(postotak)}% ${postotak < 0 ? 'ispod' : 'iznad'} osnove od ${Math.round(s.hrvOsnova)} ms.`;
   }
   if (najslabiji.kljuc === 'puls' && s.puls !== null && s.pulsOsnova !== null) {
+    if (en) return `Resting pulse is ${s.puls} against a baseline of ${Math.round(s.pulsOsnova)}.`;
     return `Puls u miru je ${s.puls} prema osnovi od ${Math.round(s.pulsOsnova)}.`;
   }
   if (najslabiji.kljuc === 'opterecenje' && s.opterecenje !== null) {
+    if (en) return `Your load over the last 7 days is ${Math.round(s.opterecenje * 100)}% of the monthly average, more than you are used to.`;
     return `Zadnjih 7 dana teret je ${Math.round(s.opterecenje * 100)}% prosjeka mjeseca, više nego što si navikao.`;
   }
-  return 'Ocjena je izvedena iz dostupnih podataka.';
+  return en ? 'The score is based on the data available.' : 'Ocjena je izvedena iz dostupnih podataka.';
 }
 
 /** Aktivne kalorije koje dan trazi da bi potrosnja dosla do odrzavanja. */

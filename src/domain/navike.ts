@@ -38,10 +38,9 @@ export type Navika = {
   opis: string;
 };
 
-const broj = new Intl.NumberFormat('hr-HR');
-const litre = (ml: number) => `${broj.format(Math.round(ml / 100) / 10)} l`;
 
-export function navikeDana(u: {
+export function navikeDana(
+  u: {
   vodaMl: number;
   ciljVodeMl: number;
   proteinG: number;
@@ -50,33 +49,40 @@ export function navikeDana(u: {
   ciljKoraka: number;
   sanMin: number | null;
   ciljSnaMin: number;
-}): Navika[] {
+  },
+  j: 'hr' | 'en' = 'hr',
+): Navika[] {
+  const en = j === 'en';
+  const broj = new Intl.NumberFormat(en ? 'en-GB' : 'hr-HR');
+  const litre = (ml: number) => `${broj.format(Math.round(ml / 100) / 10)} l`;
+  const od = en ? 'of' : 'od';
+  const nemaFitbita = en ? 'no Fitbit data' : 'nema podatka s Fitbita';
   const h = Math.floor(u.ciljSnaMin / 60);
   return [
     {
       kljuc: 'voda',
-      naziv: 'Voda',
+      naziv: en ? 'Water' : 'Voda',
       ispunjeno: u.vodaMl >= u.ciljVodeMl,
-      opis: `${litre(u.vodaMl)} od ${litre(u.ciljVodeMl)}`,
+      opis: `${litre(u.vodaMl)} ${od} ${litre(u.ciljVodeMl)}`,
     },
     {
       kljuc: 'proteini',
-      naziv: 'Proteini',
+      naziv: en ? 'Protein' : 'Proteini',
       // Devet desetina cilja je dovoljno; tocan broj grama nije poanta navike.
       ispunjeno: u.ciljProteinaG > 0 ? u.proteinG >= u.ciljProteinaG * 0.9 : null,
-      opis: `${broj.format(Math.round(u.proteinG))} od ${broj.format(u.ciljProteinaG)} g`,
+      opis: `${broj.format(Math.round(u.proteinG))} ${od} ${broj.format(u.ciljProteinaG)} g`,
     },
     {
       kljuc: 'koraci',
-      naziv: 'Koraci',
+      naziv: en ? 'Steps' : 'Koraci',
       ispunjeno: u.koraci === null ? null : u.koraci >= u.ciljKoraka,
-      opis: u.koraci === null ? 'nema podatka s Fitbita' : `${broj.format(u.koraci)} od ${broj.format(u.ciljKoraka)}`,
+      opis: u.koraci === null ? nemaFitbita : `${broj.format(u.koraci)} ${od} ${broj.format(u.ciljKoraka)}`,
     },
     {
       kljuc: 'san',
-      naziv: `San ${h} h`,
+      naziv: en ? `Sleep ${h} h` : `San ${h} h`,
       ispunjeno: u.sanMin === null ? null : u.sanMin >= u.ciljSnaMin,
-      opis: u.sanMin === null ? 'nema podatka s Fitbita' : `${Math.floor(u.sanMin / 60)} h ${u.sanMin % 60} min`,
+      opis: u.sanMin === null ? nemaFitbita : `${Math.floor(u.sanMin / 60)} h ${u.sanMin % 60} min`,
     },
   ];
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { osvjeziAkoTreba } from '@/lib/zdravlje-akcije';
+import { useT } from '@/lib/i18n/Jezik';
 
 /**
  * Povuce svjeze podatke s Fitbita kad se Danas otvori i kad se aplikacija
@@ -10,6 +11,7 @@ import { osvjeziAkoTreba } from '@/lib/zdravlje-akcije';
  */
 export function OsvjeziFitbit() {
   const router = useRouter();
+  const t = useT().danas;
   const [vuce, setVuce] = useState(false);
   const radi = useRef(false);
 
@@ -35,7 +37,7 @@ export function OsvjeziFitbit() {
 
   return (
     <p role="status" className="min-h-5 text-[0.8125rem] text-muted">
-      {vuce ? 'Povlačim svježe podatke s Fitbita.' : ''}
+      {vuce ? t.povlacim : ''}
     </p>
   );
 }

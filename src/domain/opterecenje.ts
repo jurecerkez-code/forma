@@ -32,7 +32,18 @@ export function ciljOpterecenja(razina: Spremnost['razina'], prethodni: number[]
 }
 
 /** Jedna recenica: koliko jako danas, s brojem iz cilja. */
-export function preporukaOpterecenja(razina: Spremnost['razina'], azm: number, cilj: CiljOpterecenja): string {
+export function preporukaOpterecenja(razina: Spremnost['razina'], azm: number, cilj: CiljOpterecenja, j: 'hr' | 'en' = 'hr'): string {
+  if (j === 'en') {
+    if (azm >= cilj.do)
+      return razina === 'odmori'
+        ? `That is enough for a recovery day: ${azm} zone minutes, and the upper limit is ${cilj.do}.`
+        : `Today's target is done: ${azm} zone minutes. Keep the rest easy.`;
+    if (razina === 'odmori') return `Recovery day: at most ${cilj.do} active zone minutes, a walk is enough.`;
+    if (azm >= cilj.od) return `You are in range. ${cilj.do - azm} min left to the upper limit of ${cilj.do} min.`;
+    return razina === 'spremno'
+      ? `Day for a harder session: aim for ${cilj.od} to ${cilj.do} active zone minutes.`
+      : `Moderate day: aim for ${cilj.od} to ${cilj.do} active zone minutes.`;
+  }
   if (azm >= cilj.do) {
     return razina === 'odmori'
       ? `Za dan oporavka je dosta: ${azm} min u zonama, a gornja granica je ${cilj.do}.`

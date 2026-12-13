@@ -1,14 +1,14 @@
 // Pretraga namirnica. Trazi po pocetku rijeci, ne po bilo kojem dijelu teksta, pa
-// "sir" nalazi sireve, a ne "sirova" ni "sirloin". Hrvatske rijeci se uz to
-// prevode u engleske, jer vecina CIQUAL-a ima samo engleski naziv.
+// "sir" nalazi sireve, a ne "sirova" ni "sirloin". Trazi na oba jezika, a naziv
+// na jeziku aplikacije nosi vise bodova.
 
 export type Namirnica = {
   id: string;
-  /** Naziv za prikaz: hrvatski kad postoji, inace engleski iz CIQUAL-a. */
+  /** Hrvatski naziv. */
   i: string;
-  /** Engleski naziv, kad je prikazani hrvatski. */
+  /** Engleski naziv (CIQUAL, ili ime i opis za domace jelo). */
   en?: string;
-  /** 1 kad ima hrvatski naziv ili je domace jelo. */
+  /** 1 za rucno odabrane cesce namirnice i domaca jela; idu prve u pretrazi. */
   hr?: number;
   /** Nutrijenti na 100 g, kodovi iz nutrients.ts. */
   n: Record<string, number>;
@@ -55,6 +55,11 @@ const RJECNIK: Record<string, string[]> = {
   sirov: ['raw'], kuhan: ['cooked', 'boiled'], pecen: ['roasted', 'baked', 'grilled'], przen: ['fried'],
 };
 
+/** Naziv namirnice na jeziku aplikacije. */
+export function nazivNamirnice(n: Pick<Namirnica, 'i' | 'en'>, j: 'hr' | 'en' = 'hr'): string {
+  return j === 'en' ? (n.en ?? n.i) : n.i;
+}
+
 function rijeci(t: string): string[] {
   return bezKvakica(t).split(/[^a-z0-9]+/).filter(Boolean);
 }
@@ -78,7 +83,7 @@ const indeksi = new WeakMap<Namirnica[], Indeks[]>();
 function indeks(baza: Namirnica[]): Indeks[] {
   let i = indeksi.get(baza);
   if (!i) {
-    i = baza.map((n) => ({ n, hr: n.hr ? rijeci(n.i) : [], en: rijeci(n.en ?? (n.hr ? '' : n.i)) }));
+    i = baza.map((n) => ({ n, hr: rijeci(n.i), en: rijeci(n.en ?? '') }));
     indeksi.set(baza, i);
   }
   return i;
@@ -93,23 +98,25 @@ const tocno = (popis: string[], dio: string) => popis.includes(dio);
 
 /**
  * Svaka rijec upita mora pogoditi pocetak neke rijeci u nazivu, hrvatskom ili
- * engleskom (izravno ili preko rjecnika). Hrvatski nazivi i kraci nazivi idu prvi.
+ * engleskom (izravno ili preko rjecnika). Naziv na jeziku aplikacije, cesce
+ * namirnice i kraci nazivi idu prvi.
  */
-export function traziNamirnice(baza: Namirnica[], upit: string, koliko = 8): Namirnica[] {
+export function traziNamirnice(baza: Namirnica[], upit: string, koliko = 8, j: 'hr' | 'en' = 'hr'): Namirnica[] {
   const dijelovi = rijeci(upit).filter((w) => w.length >= 2);
   if (!dijelovi.length) return [];
 
   const pogoci: { n: Namirnica; bodovi: number }[] = [];
   for (const x of indeks(baza)) {
+    const [prvi, drugi] = j === 'en' ? [x.en, x.hr] : [x.hr, x.en];
     let bodovi = 0;
     let sve = true;
     for (const d of dijelovi) {
-      if (pocinje(x.hr, d)) {
-        bodovi += (x.hr[0]?.startsWith(d) ? 6 : 4) + (tocno(x.hr, d) ? 2 : 0);
+      if (pocinje(prvi, d)) {
+        bodovi += (prvi[0]?.startsWith(d) ? 6 : 4) + (tocno(prvi, d) ? 2 : 0);
         continue;
       }
-      if (pocinje(x.en, d)) {
-        bodovi += (x.en[0]?.startsWith(d) ? 3 : 2) + (tocno(x.en, d) ? 2 : 0);
+      if (pocinje(drugi, d)) {
+        bodovi += (drugi[0]?.startsWith(d) ? 3 : 2) + (tocno(drugi, d) ? 2 : 0);
         continue;
       }
       const en = prijevodi(d);
@@ -125,12 +132,14 @@ export function traziNamirnice(baza: Namirnica[], upit: string, koliko = 8): Nam
       break;
     }
     if (!sve) continue;
-    if (x.n.hr) bodovi += 3;
+    // Cesce namirnice prve; domaca jela malo manje, da "piletina" ne nadje prvo rizoto.
+    if (x.n.hr) bodovi += x.n.id.startsWith('h') ? 1 : 3;
     pogoci.push({ n: x.n, bodovi });
   }
 
+  const ime = (n: Namirnica) => nazivNamirnice(n, j);
   return pogoci
-    .sort((a, b) => b.bodovi - a.bodovi || a.n.i.length - b.n.i.length || a.n.i.localeCompare(b.n.i))
+    .sort((a, b) => b.bodovi - a.bodovi || ime(a.n).length - ime(b.n).length || ime(a.n).localeCompare(ime(b.n)))
     .slice(0, koliko)
     .map((p) => p.n);
 }

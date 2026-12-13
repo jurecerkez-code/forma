@@ -7,7 +7,7 @@ import { dnevniCiljevi } from '@/lib/profil';
 import { Skener } from '@/lib/Skener';
 import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
 import { spremiMojProizvod } from '@/lib/actions';
-import { traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
+import { nazivNamirnice, traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
 import { addDays } from '@/src/domain/dates';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
 import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
@@ -105,7 +105,13 @@ export function HranaKlijent() {
   const zbroj = useMemo(() => zbrojiHranu(obroci), [obroci]);
   const mikro = useMemo(() => nutrijentiDana(obroci), [obroci]);
   const zadnje = useMemo(() => nedavno(sve, 6), [sve]);
-  const rezultati = useMemo(() => (baza ? traziNamirnice(baza, trazi, 8) : []), [baza, trazi]);
+  const rezultati = useMemo(() => (baza ? traziNamirnice(baza, trazi, 8, j) : []), [baza, trazi, j]);
+  // Namirnica iz baze se pokaze na jeziku aplikacije, kako god je upisana; ostalo kako je upisano.
+  const poId = useMemo(() => new Map((baza ?? []).map((n) => [n.id, n])), [baza]);
+  const prikazIme = (ime: string, izvor?: string | null) => {
+    const n = izvor?.startsWith('baza:') ? poId.get(izvor.slice(5)) : undefined;
+    return n ? nazivNamirnice(n, j) : ime;
+  };
 
   function spremiDan(lista: Obrok[]) {
     const sljedece = { ...sve, [datum]: lista };
@@ -345,7 +351,8 @@ export function HranaKlijent() {
               </thead>
               <tbody>
                 {obroci.map((o, i) => {
-                  const { ime, g } = imeIGrami(o);
+                  const { ime: upisano, g } = imeIGrami(o);
+                  const ime = prikazIme(upisano, o.izvor);
                   const mjereStavke = mjereZa(ime, o.izvor, null, j);
                   return (
                     <Fragment key={i}>
@@ -488,12 +495,12 @@ export function HranaKlijent() {
                   <button
                     type="button"
                     onClick={() => {
-                      izaberi({ ime: s.i, na100: s.n, izvor: `baza:${s.id}`, opis: t.na100 });
-                      setTrazi(s.i);
+                      izaberi({ ime: nazivNamirnice(s, j), na100: s.n, izvor: `baza:${s.id}`, opis: t.na100 });
+                      setTrazi(nazivNamirnice(s, j));
                     }}
                     className={redNamirnice}
                   >
-                    <span className="min-w-0">{s.i}</span>
+                    <span className="min-w-0">{nazivNamirnice(s, j)}</span>
                     <span className="text-[0.8125rem] text-muted">
                       {makro(s.n.kcal ?? 0, s.n.protein_g ?? 0, s.n.carbs_g ?? 0, s.n.fat_g ?? 0)}
                     </span>
@@ -511,15 +518,15 @@ export function HranaKlijent() {
             <h3 className="text-[0.8125rem] font-semibold text-muted">{t.nedavno}</h3>
             <ul className="mt-2 flex flex-wrap gap-2" aria-label={t.nedavno}>
               {zadnje.map((z) => (
-                <li key={z.ime}>
+                <li key={z.izvor ?? z.ime}>
                   <button
                     type="button"
-                    onClick={() => izaberi({ ime: z.ime, na100: z.na100, izvor: z.izvor }, z.g)}
+                    onClick={() => izaberi({ ime: prikazIme(z.ime, z.izvor), na100: z.na100, izvor: z.izvor }, z.g)}
                     className="cip max-w-[16rem] gap-1.5"
-                    title={t.zadnje(prikazKolicine(z.g, z.ime, z.izvor, j))}
+                    title={t.zadnje(prikazKolicine(z.g, prikazIme(z.ime, z.izvor), z.izvor, j))}
                   >
                     <History aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={2.2} />
-                    <span className="truncate">{z.ime}</span>
+                    <span className="truncate">{prikazIme(z.ime, z.izvor)}</span>
                   </button>
                 </li>
               ))}

@@ -4,7 +4,7 @@
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
 // Nova verzija brise stare spremljene stranice pri aktivaciji.
-const VERZIJA = 'forma-v4';
+const VERZIJA = 'forma-v5';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 

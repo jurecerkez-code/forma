@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { porcija, traziNamirnice, zaokruzi, type Namirnica } from '../src/domain/pretraga';
+import { nazivNamirnice, porcija, traziNamirnice, zaokruzi, type Namirnica } from '../src/domain/pretraga';
 import { nazivIzOff, nutrijentiIzOff, prikazNaziva, valjanBarkod } from '../src/domain/off';
 import { imeIGrami, na100IzObroka, nedavno, nutrijentiDana, obrokIzNamirnice, ocistiNutrijente, promijeniKolicinu } from '../src/domain/obrok';
 import { ocistiPaket } from '../src/domain/paket';
@@ -184,5 +184,25 @@ describe('obrok', () => {
     expect(ocistiPaket('hrana', [{ ime: 'X', kcal: 1, p: 0, u: 0, m: 0, g: -3, n: 'ne', izvor: 5 }])).toEqual([
       { ime: 'X', kcal: 1, p: 0, u: 0, m: 0 },
     ]);
+  });
+});
+
+describe('nazivi na dva jezika', () => {
+  it('svaka namirnica ima hrvatski i engleski naziv', () => {
+    for (const n of baza) {
+      expect(n.i, n.id).toBeTruthy();
+      expect(n.en, n.id).toBeTruthy();
+    }
+    // Hrvatski naziv nije samo prepisani engleski (osim imena koja su ista na oba jezika).
+    const isti = baza.filter((n) => n.i === n.en).length;
+    expect(isti / baza.length).toBeLessThan(0.05);
+  });
+
+  it('pretraga radi na oba jezika, a prikazuje jezik aplikacije', () => {
+    const en = traziNamirnice(baza, 'piletina', 3, 'en').map((n) => nazivNamirnice(n, 'en'));
+    expect(en.join(' ')).toMatch(/Chicken/);
+    const hr = traziNamirnice(baza, 'chicken', 3, 'hr').map((n) => nazivNamirnice(n, 'hr'));
+    expect(hr.join(' ')).toMatch(/Pile/);
+    expect(nazivNamirnice(baza.find((n) => n.i === 'Sarma')!, 'en')).toBe('Sarma (stuffed cabbage rolls)');
   });
 });

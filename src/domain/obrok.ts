@@ -101,7 +101,8 @@ export function nedavno(hrana: Record<string, Obrok[]>, koliko = 8): Nedavno[] {
       const o = obroci[i];
       const { ime, g } = imeIGrami(o);
       if (!g) continue;
-      const kljuc = ime.toLowerCase();
+      // Namirnica iz baze se prepoznaje po broju, pa ista hrana upisana na dva jezika nije dvaput.
+      const kljuc = o.izvor?.startsWith('baza:') ? o.izvor : ime.toLowerCase();
       if (vidjeno.has(kljuc)) continue;
       const na100 = na100IzObroka({ ...o, g });
       if (!na100) continue;

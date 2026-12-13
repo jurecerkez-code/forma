@@ -255,6 +255,31 @@ HRVATSKI = [
 ]
 
 # Domaca jela i proizvodi kojih nema u CIQUAL-u. Samo makronutrijenti, s deklaracija i receptura.
+# Engleski nazivi domacih jela: ime ostaje, opis kaze sto je.
+DOMACE_EN = {
+    'Ćevapi, pečeni': 'Ćevapi (grilled minced meat rolls)',
+    'Pljeskavica': 'Pljeskavica (grilled meat patty)',
+    'Skyr': 'Skyr',
+    'Sir, topljeni, trokuti': 'Processed cheese triangles',
+    'Whey protein': 'Whey protein',
+    'Kukuruzni griz': 'Cornmeal (polenta)',
+    'Blitva': 'Swiss chard (blitva)',
+    'Humus': 'Hummus',
+    'Ajvar': 'Ajvar (roasted pepper relish)',
+    'Burek s mesom': 'Burek with meat (filo pie)',
+    'Burek sa sirom': 'Burek with cheese (filo pie)',
+    'Sarma': 'Sarma (stuffed cabbage rolls)',
+    'Punjene paprike': 'Stuffed peppers',
+    'Gulaš': 'Goulash',
+    'Rižoto s piletinom': 'Chicken risotto',
+    'Proteinska pločica': 'Protein bar',
+    'Kakao, nezaslađeni': 'Cocoa powder, unsweetened',
+    'Fritule': 'Fritule (small fried doughnuts)',
+    'Štrukli, kuhani': 'Štrukli (cheese dumplings), boiled',
+    'Pašticada': 'Pašticada (braised beef in sweet wine sauce)',
+    'Čevapčići u lepinji': 'Ćevapi in flatbread (lepinja)',
+}
+
 DOMACE = [
     ('Ćevapi, pečeni', 245, 17, 3, 18), ('Pljeskavica', 250, 18, 4, 18), ('Skyr', 63, 11, 4, 0.2),
 ('Sir, topljeni, trokuti', 280, 11, 5, 24), ('Whey protein', 380, 78, 8, 5),
@@ -350,15 +375,30 @@ def main():
         else:
             promasaji.append(hr)
 
+    # Hrvatski nazivi ostalih namirnica, strojni prijevod s ljudskom provjerom uzorka.
+    prijevodi = {}
+    for red in (Path(__file__).resolve().parent / 'nazivi_hr.tsv').read_text(encoding='utf-8').splitlines():
+        if red.strip():
+            kod, naziv = red.split('\t')
+            prijevodi[kod] = naziv.strip()
+
     izlaz = []
+    bez_prijevoda = []
     for x in redovi:
-        stavka = {'id': x['id'], 'i': hr_po_id.get(x['id'], x['en']), 'n': x['n']}
+        ime = hr_po_id.get(x['id']) or prijevodi.get(x['id'])
+        if not ime:
+            bez_prijevoda.append(x['en'])
+            ime = x['en']
+        stavka = {'id': x['id'], 'i': ime, 'en': x['en'], 'n': x['n']}
+        # hr: 1 su rucno odabrane cesce namirnice i domaca jela; idu prve u pretrazi.
         if x['id'] in hr_po_id:
-            stavka['en'] = x['en']
             stavka['hr'] = 1
         izlaz.append(stavka)
     for i, (ime, kcal, p, u, m) in enumerate(DOMACE):
-        izlaz.append({'id': f'h{i}', 'i': ime, 'hr': 1, 'n': {'kcal': kcal, 'protein_g': p, 'carbs_g': u, 'fat_g': m}})
+        izlaz.append({'id': f'h{i}', 'i': ime, 'en': DOMACE_EN[ime], 'hr': 1,
+                      'n': {'kcal': kcal, 'protein_g': p, 'carbs_g': u, 'fat_g': m}})
+    if bez_prijevoda:
+        print(f'Bez hrvatskog naziva ({len(bez_prijevoda)}):', ', '.join(bez_prijevoda[:20]))
 
     # Hrvatski nazivi prvi, pa abecedno; tako je i rangiranje u pretrazi stabilno.
     izlaz.sort(key=lambda s: (0 if s.get('hr') else 1, s['i'].lower()))

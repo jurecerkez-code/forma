@@ -1,0 +1,2878 @@
+c1000	Pastis (aperitiv s anisom)
+c10000	Ogrc (morski puž), kuhani
+c10002	Pohane lignje (kolutići)
+c10003	Jakobova kapica s koraljem, sirova
+c10004	Jakobova kapica s koraljem, kuhana
+c10005	Meso rakovice, konzerva, ocijeđeno
+c10007	Kozice, kuhane
+c10008	Puževi, sirovi
+c10009	Jastog, kuhani u vodi
+c1001	Voćna rakija
+c10010	Jastog, sirovi
+c10011	Kamenica, sirova
+c10012	Škampi, pohani, prženi
+c10014	Dagnje, sirove
+c10015	Jastog (hlap), sirovi
+c10016	Sipa, sirova
+c10017	Kućica (školjka), sirova
+c10018	Hobotnica, sirova
+c10019	Volak (morski puž), sirovi
+c1002	Džin
+c10020	Volak (morski puž), kuhani
+c10021	Kozice, sirove
+c10022	Jastog (hlap), kuhani u vodi
+c10023	Pohane kozice
+c10024	Škampi, sirovi
+c10025	Rakovica, kuhana u vodi
+c10026	Dagnje, sirove
+c10027	Kućica (školjka), kuhana u vodi
+c10028	Dagnje, konzerva, ocijeđene
+c1003	Liker
+c10030	Riječni rak, sirovi
+c10031	Riječni rak, kuhani
+c10033	Kozice, kuhane
+c10035	Pacifička kamenica, sirova
+c10036	Kamenica, sirova
+c10037	Lignje, kuhane u vodi
+c10038	Kozice, smrznute, sirove
+c10039	Rakovica, sirova
+c1004	Rum
+c10041	Petrovo uho (morsko uho), sirovo
+c10042	Puževi u maslacu s peršinom, pakirani, pečeni
+c10043	Rakovi i školjke (prosjek)
+c10044	Škampi, kuhani u vodi
+c10045	Jakobova kapica bez koralja, sirova
+c10048	Kapica (Jakobova), bez koralja, sirova
+c10049	Peruanska kapica, bez koralja, sirova
+c1005	Viski
+c10057	Rakovica (grancigula), kuhana
+c10059	Dubokomorska ružičasta kozica, sirova
+c1006	Vino, bijelo, slatko
+c10061	Bijela kozica (vannamei), kuhana
+c10062	Tigrasta kozica, kuhana
+c10064	Ružičasta kozica, kuhana
+c1007	Aperitiv na bazi vina
+c10079	Hobotnica, kuhana
+c1008	Votka
+c10080	Plodovi mora, kuhani, smrznuti
+c10081	Dagnje u umaku od rajčice, konzerva, ocijeđene
+c10082	Dagnje na buzaru s ljutikom i bijelim vinom
+c10083	Punjene dagnje (maslac, peršin, češnjak), pakirane
+c10084	Lignje, pržene
+c10099	Puževi, kuhani bez masti
+c1010	Anisovac, razrijeđen (1+5)
+c1011	Aperitiv od vina ili desertnog vina
+c1012	Koktel na bazi ruma
+c1013	Koktel na bazi viskija
+c1014	Čisti alkohol
+c1015	Vino Marsala
+c1016	Marsala s jajima
+c1017	Sangria
+c1018	Kir (bijelo vino s likerom od crvenog voća)
+c1019	Kir royal (šampanjac s likerom od crvenog voća)
+c1021	Liker od crnog ribiza
+c1022	Punč, 16 % alkohola
+c1023	Vinjak (armagnac ili konjak)
+c1024	Calvados (rakija od jabuke)
+c1026	Sake (rižino vino)
+c1027	Biljni sirni namaz sa sojom, pakirani
+c1028	Biljni sir od indijskog oraha, pakirani
+c1029	Biljni sir bez soje, pakirani
+c1030	Biljna šunka, pakirana
+c1031	Biljna pašteta, pakirana
+c11001	Goveđi temeljac, kocka ili prah
+c11002	Krasuljica, svježa
+c11003	Vlasac ili mladi luk, svježi
+c11004	Kiseli krastavci, u octu
+c11005	Curry, u prahu
+c11006	Đumbir, mljeveni
+c11007	Želatina, suha
+c11009	Prehrambeni kvasac (pahuljice)
+c11010	Pekarski kvasac, svježi
+c11013	Senf
+c11014	Peršin, svježi
+c11015	Crni papar, mljeveni
+c11016	Hren, svježi
+c11017	Sol, bijela, bez dodataka
+c11018	Ocat
+c11019	Bijeli papar, mljeveni
+c11021	Senf sa zrnima
+c11023	Češnjak u prahu
+c11024	Peršin, sušeni
+c11025	Cimet, mljeveni
+c11026	Korijander, sjemenke
+c11027	Metvica, svježa
+c11029	Metvica, sušena
+c11032	Bosiljak, sušeni
+c11033	Bosiljak, svježi
+c11034	Mažuran, sušeni
+c11035	Origano, sušeni
+c11036	Ružmarin, sušeni
+c11037	Kadulja, sušena
+c11038	Majčina dušica, sušena
+c11039	Šafran
+c11040	Kapari u octu
+c11042	Kumin, sjemenke
+c11043	Tapenada (pasta od maslina, kapara i inćuna)
+c11044	Sol s celerom
+c11045	Pekarski kvasac, suhi
+c11046	Prašak za pecivo
+c11048	Muškatni oraščić
+c11049	Mljevena paprika
+c11051	Tartar umak, pakirani
+c11052	Klinčići
+c11053	Lovorov list
+c11055	Luk, kiseli, u octu
+c11056	Mješavina četiri začina
+c11058	Sol, bijela, jodirana
+c11060	Provansalsko bilje, sušeno
+c11061	Mak, sjemenke
+c11062	Čubar, sušeni
+c11064	Kim, sjemenke
+c11065	Ekstrakt vanilije, alkoholni
+c11066	Komorač, sjemenke
+c11068	Ružmarin, svježi
+c11069	Kadulja, svježa
+c11070	Majčina dušica, svježa
+c11073	Kečap, s manje šećera, pakirani
+c11074	Đumbir, svježi
+c11075	Kardamom, mljeveni
+c11077	Piskavica, sjemenke
+c11079	Majoneza, light, pakirana
+c11080	Začinsko bilje, svježe (prosjek)
+c11081	Začin (prosjek)
+c11082	Morska sol, nejodirana
+c11083	Morska sol, siva, bez dodataka
+c11084	Agar, sirovi
+c11085	Agar, sušeni
+c11086	Spirulina, sušena
+c11088	Kajenski papar
+c11089	Kurkuma, mljevena
+c11090	Jabučni ocat
+c11091	Aceto balsamico
+c11092	Estragon, svježi
+c11093	Kopar, svježi
+c11094	Korijander, svježi
+c11096	Sol, bijela, jodirana, s fluorom
+c11097	Kiseli krastavci, slatko-kiseli
+c11098	Ekstrakt vanilije, vodeni
+c11100	Umak za roštilj, pakirani
+c11101	Bešamel umak, pakirani
+c11102	Bearnaise umak, pakirani
+c11104	Sojin umak, pakirani
+c11105	Holandski umak, pakirani
+c11108	Preljev za salatu, maslinovo ulje i ocat (50 do 75 % masti), pakirani
+c11109	Preljev za salatu, s manje masti (25 do 50 % ulja), pakirani
+c11110	Preljev za salatu (50 do 75 % ulja), pakirani
+c11111	Armorikanski umak, pakirani
+c11112	Harissa (ljuti umak), pakirani
+c11114	Umak od rajčice s mesom (bolonjez), pakirani
+c11115	Umak od zelenog papra, pakirani
+c11120	Burgundski umak, pakirani
+c11121	Umak od madeire, pakirani
+c11122	Umak od vrhnja s ljutikom, pakirani
+c11128	Umak carbonara (vrhnje i slanina), pakirani
+c11129	Lovački umak (gljive, ljutika i rajčica u bijelom vinu), pakirani
+c11132	Curry umak, pakirani
+c11140	Bijeli umak od maslaca (beurre blanc), pakirani
+c11143	Bešamel umak, domaći
+c11158	Umak od maslaca, pakirani
+c11159	Umak od vrhnja
+c11160	Umak od gljiva, pakirani
+c11161	Umak od vrhnja sa začinima
+c11162	Umak od vrhnja sa začinskim biljem
+c11163	Slatko-kiseli umak, pakirani
+c11164	Umak od crnog vina
+c11166	Umak od jogurta
+c11167	Američki umak, pakirani
+c11168	Aioli umak (češnjak i maslinovo ulje), pakirani
+c11169	Teleći temeljac za umake, u prahu
+c11170	Baskijski umak od rajčice i paprike, pakirani
+c11171	Temeljac od peradi za umake, u prahu
+c11172	Kocka za temeljac, riblja, sušena
+c11174	Pileći temeljac, kocka ili prah
+c11175	Aspik s madeirom, u prahu
+c11176	Aspik s madeirom
+c11177	Umak od rajčice s gljivama, pakirani
+c11178	Umak od rajčice s maslinama, pakirani
+c11182	Umak od papra, topli, pakirani
+c11184	Umak (prosjek)
+c11187	Preljev za salatu, pakirani
+c11189	Sirni umak za rižoto ili tjesteninu, pakirani
+c11191	Umak od roqueforta, pakirani
+c11192	Umak od vrhnja s gljivama, pakirani
+c11194	Riblji umak (nuoc mam), pakirani
+c11196	Umak za burger, pakirani
+c11198	Preljev za salatu, s manje masti, pakirani
+c11199	Umak grand veneur (crno vino i ribizl), pakirani
+c11202	Indijski umak (tandoori ili garam masala), pakirani
+c11203	Umak za kebab, pakirani
+c11205	Rouille (majoneza s češnjakom, čilijem i ribljim temeljcem), pakirana
+c11207	Umak od rajčice s povrćem, pakirani
+c11208	Umak od rajčice sa sirom, pakirani
+c11210	Pesto rosso, pakirani
+c11212	Ljuti umak za umakanje, pakirani
+c11213	Hladni umak (prosjek)
+c11214	Sojino vrhnje za kuhanje
+c11215	Začinjeni pire od rajčice
+c11216	Sojin umak, sa šećerom, pakirani
+c11217	Umak za proljetne rolice, na bazi ribljeg umaka
+c11218	Topli umak (prosjek)
+c11219	Vegetarijanski umak bolonjez
+c11220	Ocat od crnog vina
+c11300	Čokoladni preljev, pakirani
+c11301	Teriyaki umak, pakirani
+c11302	Umak od kiselice, pakirani
+c11304	Teleći temeljac, pakirani
+c11306	Češnjak, pečeni
+c11307	Češnjak, pirjani bez masti
+c11506	Sladilo aspartam, tablete
+c11507	Soda bikarbona
+c11509	Aspartam, u prahu
+c11510	Šarene mrvice za ukrašavanje
+c12001	Sir Camembert, kravlji
+c12003	Meki sir s plijesnivom korom, tipa Camembert
+c12006	Sir Camembert, kravlji, od sirovog mlijeka
+c12008	Meki sir s plijesnivom korom, dvostruko vrhnje, oko 30 % masti
+c12009	Meki sir s plijesnivom korom, 5 do 11 % masti, tipa Camembert, light
+c12010	Sir Coulommiers, kravlji
+c12012	Meki sir s plijesnivom korom, oko 11 % masti, tipa Coulommiers, light
+c12013	Meki sir s plijesnivom korom, oko 5 % masti, tipa Camembert, light
+c12020	Sir Brie, kravlji
+c12021	Sir Brie de Meaux, kravlji
+c12022	Sir Brie de Melun, kravlji
+c12025	Sir Carré de l'Est, kravlji
+c12028	Sir Chaource, kravlji
+c12029	Sir Maroilles, mljekarski
+c12030	Sir Maroilles, seoski
+c12031	Sir Neufchâtel, kravlji
+c12033	Meki sir, trostruko vrhnje, oko 40 % masti
+c12034	Meki sir s ispranom korom (prosjek)
+c12035	Meki sir s ispranom korom, s manje masti, oko 13 % masti
+c12036	Sir Maroilles, kravlji
+c12037	Sir Livarot, kravlji
+c12038	Sir Époisses, kravlji
+c12039	Sir Munster, kravlji
+c12040	Sir Langres, kravlji
+c12042	Sir Pont-l'Évêque, kravlji
+c12045	Sir Reblochon, kravlji
+c12047	Meki sir s ispranom korom, od pasteriziranog mlijeka
+c12049	Sir Saint-Marcellin, kravlji
+c12050	Meki zreli sir s obojenom ili plijesnivom korom
+c12051	Sir Vacherin ili Mont d'Or, kravlji
+c12052	Sir Saint-Félicien, kravlji
+c12061	Sir Feta, 100 % ovčji
+c12063	Sir tipa Feta, kravlji, u ulju sa začinima
+c12064	Sir Boulette d'Avesnes
+c12066	Sir Feta, ZOI
+c12100	Tvrdi sir (prosjek)
+c12105	Sir Beaufort, kravlji
+c12110	Sir Comté, kravlji
+c12112	Sir Abondance, kravlji
+c12113	Sir Gruyère, francuski, ZOZP, kravlji
+c12114	Sir Gruyère, kravlji
+c12116	Tvrdi sir tipa ementaler, s manje masti
+c12118	Sir Ementaler, ribani, kravlji
+c12119	Sir Ossau-Iraty, ovčji
+c12121	Sir Fontina, kravlji
+c12122	Sir Pecorino, ovčji
+c12123	Sir Grana Padano, kravlji
+c12300	Topljeni sir, listići
+c12305	Topljeni sir, oko 8 % masti, trokuti ili kockice
+c12310	Topljeni sir, oko 20 % masti, trokuti ili kockice
+c12315	Svježi sirni namaz, oko 25 % masti, u čašici
+c12320	Topljeni sir, dvostruko vrhnje, oko 31 % masti
+c12325	Cancoillotte (topljeni sir), kravlji
+c12340	Svježi sirni namaz, oko 20 % masti, u čašici
+c12355	Topljeni sir sa svježim sirom i orasima
+c12356	Topljeni sir sa štapićima, za djecu
+c12500	Sir Roquefort, ovčji
+c12519	Sir Fourme de Montbrison
+c12520	Plavi sir, kravlji
+c12521	Plavi sir iz Auvergnea, kravlji
+c12522	Sir Fourme d'Ambert, kravlji
+c12523	Plavi sir iz Caussesa, kravlji
+c12524	Sir Gorgonzola, kravlji
+c12526	Plavi sir iz Gexa ili Jure, kravlji
+c12527	Plavi sir iz Bressea, kravlji
+c12528	Plavi sir iz Bressea, kravlji, s manje masti (oko 15 %)
+c12705	Polutvrdi sir tipa Maasdam, oko 14 % masti
+c12716	Sir Provolone, kravlji
+c12720	Polutvrdi sir u vosku
+c12722	Sir Cantal, polu zreli, kravlji
+c12723	Sir Cantal, Salers ili Laguiole, kravlji
+c12725	Sir Salers, kravlji
+c12726	Sir Cheddar, kravlji
+c12735	Sir Mimolette, mladi, kravlji
+c12737	Sir Mimolette, polu zreli, kravlji
+c12738	Sir Mimolette, zreli, kravlji
+c12740	Sir Mimolette, kravlji
+c12741	Polutvrdi sir tipa Maasdam, oko 27 % masti
+c12742	Sir Mimolette, ekstra zreli, kravlji
+c12743	Sir Morbier, kravlji
+c12747	Sir iz Pireneja, ovčji
+c12748	Sir Saint-Nectaire, kravlji, s više farmi
+c12749	Sir Raclette, kravlji
+c12751	Sir Saint-Nectaire, kravlji, s jedne farme
+c12752	Sir Saint-Nectaire, kravlji
+c12755	Sir Saint-Paulin, kravlji, polutvrdi
+c12758	Sir Tomme, kravlji
+c12759	Sir Tomme, planinski ili savojski
+c12760	Sir Tomme, s manje masti, oko 13 % masti
+c12761	Sir Asiago, kravlji
+c12762	Korzikanski meki sir, ovčji
+c12763	Sir Tomme des Bauges (ZOI)
+c12800	Kozji sir, svježi, od pasteriziranog mlijeka
+c12801	Kozji sir, od sirovog mlijeka
+c12802	Kozji sir, od pasteriziranog mlijeka
+c12803	Kozji sir
+c12804	Kozji sir, svježi, od sirovog mlijeka
+c12805	Kozji sir, svježi
+c12807	Kozji sir od sirovog mlijeka
+c12810	Kozji sir, polusuhi
+c12812	Kozji sir, rolada (bûche)
+c12813	Kozji sir, rolada (bûche), light
+c12814	Meki kozji sir, od pasteriziranog mlijeka
+c12815	Kozji sir, suhi
+c12819	Kozji sir, namaz, obični
+c12820	Meki kozji sir s plijesnivom korom, tipa Camembert
+c12824	Meki ovčji sir s plijesnivom korom, tipa Camembert
+c12827	Polutvrdi ovčji sir
+c12828	Sir od ovčje sirutke (urda)
+c12830	Sir Chabichou, kozji
+c12831	Sir Pélardon, kozji
+c12832	Sir Crottin, kozji, od sirovog mlijeka
+c12833	Sir Crottin, kozji
+c12834	Sir Crottin de Chavignol, kozji
+c12836	Sir Picodon, kozji
+c12839	Sir Pouligny-Saint-Pierre, kozji
+c12842	Sir Sainte-Maure, kozji
+c12845	Sir Selles-sur-Cher, kozji
+c12846	Sir Chevrot, kozji
+c12847	Sir Rocamadour, kozji
+c12848	Sir Valençay, kozji
+c12999	Sir (prosjek)
+c13001	Marelice, sušene, bez koštice
+c13007	Crni ribiz, sirovi
+c13010	Dunja, sirova
+c13016	Marakuja, sirova
+c13018	Nar, sirovi
+c13019	Crveni ribiz, sirovi
+c13020	Ogrozd, sirovi
+c13023	Liči, sirovi
+c13027	Mirabela (žuta šljiva), sirova
+c13029	Kupine, sirove
+c13030	Nektarina s korom, sirova
+c13035	Papaja, sirova
+c13038	Kompot od jabuka
+c13040	Grejp, sirovi
+c13041	Šljiva ringlo, sirova
+c13042	Suha šljiva
+c13044	Grožđe, bijelo, svježe
+c13045	Grožđe, crno, svježe
+c13047	Rabarbara, sirova
+c13048	Rabarbara, kuhana sa šećerom
+c13050	Jabuka, bez kore, sirova
+c13051	Mješavina tropskog voća, zaslađena, sušena
+c13054	Karambola, sirova
+c13056	Čerimoja, sirova
+c13061	Feijoa, sirova
+c13063	Opuncija (indijska smokva), sirova
+c13066	Kaki (jabuka japanka), sirovi
+c13067	Limeta, sirova
+c13071	Crni dud, sirovi
+c13077	Rambutan, sirovi
+c13080	Tamarind, zreli, sirovi
+c13083	Guava, sirova
+c13085	Jabuka, Canada, bez kore, sirova
+c13086	Jabuka, sorta Golden, bez kore, sirova
+c13089	Banana, sušena
+c13101	Grožđe, Chasselas, svježe
+c13107	Kruška, oguljena, sirova
+c13108	Kompot od miješanog voća
+c13109	Kompot od miješanog voća, s manje šećera
+c13110	Višnje, sirove
+c13111	Jabuka, sušena
+c13113	Brusnice, sirove
+c13118	Breskve, sušene
+c13121	Jabuka, sorta Granny Smith, bez kore, sirova
+c13122	Jabuka, sorta Granny Smith, s korom, sirova
+c13125	Limunova korica, svježa
+c13126	Bazga, bobice, sirove
+c13128	Čajota
+c13129	Kompot od miješanog voća, s manje šećera, iz hladnjaka
+c13131	Masline, crne, u ulju (grčke)
+c13132	Borovnice, smrznute
+c13134	Voćna salata, svježa
+c13136	Maline, smrznute
+c13147	Masline, zelene, punjene
+c13148	Nektarina, žuta, s korom, sirova
+c13149	Nektarina, bijela, s korom, sirova
+c13150	Kupine, smrznute
+c13151	Kompot od jabuka, sa smanjenim šećerom
+c13152	Voćni desert, sve vrste
+c13153	Voćni pire, bez dodanog šećera
+c13154	Pirjano voće, zaslađeno
+c13175	Jabuka, pečena
+c13176	Jabuke, bez kore, kuhane u vodi
+c13177	Čajota, kuhana u vodi
+c13178	Brusnice, sušene, zaslađene
+c13179	Grejp, žuti, sirovi
+c13180	Grejp, crveni ili ružičasti, sirovi
+c13184	Masline (prosjek)
+c13185	Voćni kompot
+c13186	Masline, crne (prosjek)
+c13187	Voćni pire od jabuke, bez dodanog šećera
+c13188	Kruška, sorta Conférence, sirova
+c13189	Kruška, sorta Williams, sirova
+c13190	Jabuka, sorta Chanteclerc, bez kore, sirova
+c13191	Jabuka, sorta Gala, bez kore, sirova
+c13192	Jabuka, sorta Pink Lady, bez kore, sirova
+c13193	Breskva, bijela, s korom, sirova
+c13194	Breskva, bijela, bez kore, sirova
+c13195	Breskva, žuta, bez kore, sirova
+c13200	Mango, sirovi
+c13201	Ananas Queen Victoria, sirovi
+c13202	Papaja, zrela, oguljena, sirova
+c13529	Durian, sirovi
+c13549	Kumkvat, bez koštica, sirovi
+c13552	Longan, sirovi
+c13614	Pomelo, sirovi
+c13620	Jabuka, sorta Golden, s korom, sirova
+c13621	Grožđe, crveni muškat, svježe
+c13623	Marelice, sušene, namočene
+c13704	Marelice, konzervirane u sirupu, ocijeđene
+c13705	Voćni koktel, u sirupu, ocijeđeni
+c13706	Voćni koktel, u sirupu, ocijeđeni (konzerva)
+c13707	Voćni koktel, u sirupu, s tekućinom
+c13708	Voćni koktel, u laganom sirupu, ocijeđeni
+c13709	Voćni koktel, u laganom sirupu, s tekućinom
+c13712	Marelice, konzervirane u laganom sirupu, ocijeđene
+c13713	Marelice, konzervirane u laganom sirupu, s tekućinom
+c13714	Marelice, u sirupu, konzerva, ocijeđene
+c13715	Marelice, u sirupu, konzerva, s tekućinom
+c13716	Ananas u vlastitom soku, konzerva, ocijeđen
+c13717	Ananas u vlastitom soku, konzerva, s tekućinom
+c13718	Ananas u laganom sirupu, konzerva, ocijeđen
+c13719	Ananas u laganom sirupu, konzerva, s tekućinom
+c13730	Breskve u laganom sirupu, ocijeđene
+c13731	Breskve u laganom sirupu, s tekućinom
+c13734	Kruške u laganom sirupu, ocijeđene
+c13735	Kruške u laganom sirupu, s tekućinom
+c13742	Dinja medna, sirova
+c13997	Bobičasto voće (maline, jagode, ribiz), sirovo
+c13998	Voćni preljev
+c13999	Voće (prosjek)
+c14000	Srna, meso, pečeno
+c14002	Divlja svinja, meso, sirovo
+c14003	Divlja svinja, meso, pečeno
+c14004	Zec, meso, sirovo
+c14005	Srna, meso, sirovo
+c14006	Jelen, meso, sirovo
+c14007	Jelen, meso, pečeno
+c14008	Divljač, kuhana (prosjek)
+c15001	Kikiriki
+c15002	Kikiriki, prženi, slani
+c15006	Kokos, zreli, svježi
+c15007	Kokos, sušeni (kokosovo brašno)
+c15008	Brazilski orah
+c15009	Pistacije, pržene, slane
+c15010	Sezam
+c15013	Krema od kestena
+c15014	Kokos, mladi, svježi
+c15016	Krema od kestena s vanilijom, konzerva
+c15018	Studentska mješavina, slana (orašasti plodovi i grožđice)
+c15020	Kesteni, kuhani u vodi
+c15021	Kesteni, pečeni
+c15023	Orasi, svježi
+c15024	Kesteni, sirovi
+c15025	Pinjoli
+c15026	Pekan orah
+c15027	Makadamija orah
+c15028	Sjemenke tikve
+c15029	Klice lucerne, sirove
+c15032	Sjemenke lucerne, sirove
+c15033	Lješnjaci, prženi
+c15035	Sezam, oljušteni
+c15037	Kikiriki, suho prženi, slani
+c15038	Sezam, oljušteni, prženi
+c15039	Kesteni, konzerva
+c15041	Bademi, oguljeni, neoguljeni ili blanširani
+c15042	Bademi, prženi, slani
+c15043	Makadamija orah, prženi, slani
+c15044	Pistacije, pržene
+c15045	Suncokretove sjemenke, pržene, slane
+c15046	Pekan orah, slani
+c15048	Mješavina neslanih orašastih plodova i sušenog voća
+c15049	Studentska mješavina, neslana (orašasti plodovi i grožđice)
+c15050	Lješnjaci, prženi, slani
+c15052	Laneno sjeme, smeđe
+c15054	Indijski orah, prženi, neslani
+c15055	Indijski orah, suho prženi, neslani
+c15201	Bademova pasta ili marcipan, pakirani
+c15203	Tahini (sezamova pasta)
+c16030	Kakao maslac
+c16060	Kokosova mast ili ulje, rafinirano
+c16080	Biljna mast za prženje (tvrda)
+c16110	Shea maslac
+c16128	Ulje za prženje
+c16129	Palmino ulje
+c16150	Palmino ulje, rafinirano
+c16200	Mast palmine koštice
+c16401	Pročišćeni maslac (ghee)
+c16402	Maslac, 80 % masti, lagano slani
+c16403	Maslac, 80 % masti, slani
+c16404	Maslac, 82 % masti, neslani, mazivi
+c16410	Maslac, 60 do 62 % masti, light, neslani
+c16411	Maslac, 60 do 62 % masti, light, lagano slani
+c16412	Namaz od maslaca, s manje masti (prosjek)
+c16413	Maslac, polusoljeni (prosjek)
+c16414	Maslac, neslani (prosjek)
+c16415	Maslac, light, 39 do 41 % masti, neslani
+c16520	Svinjska mast
+c16530	Svinjska slanina (salo), sirova
+c16540	Pileća mast
+c16550	Pačja mast
+c16560	Guščja mast
+c16570	Pureća mast
+c16614	Margarin, 80 % masti, slani
+c16615	Margarin, 80 % masti, neslani
+c16616	Margarin, 70 % masti, neslani
+c16654	Margarin, 60 % masti, neslani, suncokretov
+c16712	Mliječni namaz, 25 % masti, light, neslani
+c16713	Mliječni namaz, 20 % masti, light, neslani
+c16719	Margarin, mazivi, light, neslani
+c16725	Mazivi namaz od masti, neslani (prosjek)
+c16733	Margarin, mazivi, 30 do 40 % masti, light, neslani
+c16734	Margarin, mazivi, 30 do 40 % masti, light, lagano slani
+c16736	Margarin, mazivi, 30 do 40 % masti, light, neslani, s omega 3
+c16737	Margarin, mazivi, 50 do 63 % masti, light, neslani, s omega 3
+c16738	Margarin, 50 do 63 % masti, light, lagano slani
+c16739	Margarin, mazivi, 50 do 63 % masti, light, neslani, s biljnim sterolima
+c16740	Margarin, mazivi, 50 do 63 % masti, light, lagano slani, s omega 3
+c16741	Margarin, mazivi, 50 do 63 % masti, light, neslani
+c16742	Margarin, mazivi, 30 do 40 % masti, light, lagano slani, s biljnim sterolima
+c16743	Miješana mast (biljna i životinjska), 50 do 63 % masti
+c16744	Miješana mast (biljna i životinjska), 50 do 63 % masti, lagano slana
+c16745	Miješana mast (biljna i životinjska), maziva, 30 do 40 % masti
+c16746	Miješana mast (biljna i životinjska), maziva, 30 do 40 % masti, lagano slana
+c17001	Biljno ulje (prosjek)
+c17020	Ulje od koštica marelice
+c17030	Bademovo ulje
+c17040	Ulje od kikirikija
+c17100	Ulje od avokada
+c17110	Ulje pšeničnih klica
+c17126	Ulje šafranike
+c17170	Ulje od pamukova sjemena
+c17180	Laneno ulje
+c17190	Kukuruzno ulje
+c17210	Ulje od lješnjaka
+c17220	Orahovo ulje
+c17325	Ulje od maka
+c17350	Ulje od sjemenki grožđa
+c17390	Ulje od rižinih mekinja
+c17400	Sezamovo ulje
+c17420	Sojino ulje
+c17630	Ulje jetre bakalara
+c17640	Ulje od srdela
+c17645	Ulje od lososa
+c17650	Ulje od haringe
+c17700	Miješano biljno ulje
+c17701	Miješano ulje (maslinovo i od sjemenki)
+c17900	Arganovo ulje
+c17999	Parafinsko ulje
+c18001	Gazirani sok bez voćnog soka, bez šećera, sa sladilima
+c18003	Kava, mljevena
+c18004	Kava, bez šećera, pripremljena
+c18005	Kava, instant
+c18008	Voda, flaširana (prosjek)
+c18009	Voda, flaširana, slabo mineralizirana (prosjek)
+c18010	Limunada, sa šećerom
+c18011	Kokosova voda
+c18012	Voda s okusom, zaslađena
+c18013	Tonik, bez šećera, sa sladilima
+c18014	Tonik, sa šećerom i sladilima
+c18015	Ledeni čaj, sa šećerom i sladilima
+c18016	Limunada, sa šećerom i sladilima
+c18017	Sirup sa šećerom (za razrjeđivanje)
+c18019	Gazirani voćni sok (10 do 50 % soka), sa šećerom
+c18021	Negazirani voćni sok (manje od 10 % soka), bez šećera, sa sladilima
+c18022	Biljni čaj, bez šećera
+c18023	Negazirani voćni sok (manje od 10 % soka), sa šećerom
+c18024	Negazirani voćni napitak (10 do 50 % soka), sa šećerom i sladilima
+c18025	Kombucha, pakirana
+c18026	Gazirani sok bez voćnog soka, sa šećerom
+c18028	Voda s okusom, bez šećera i sladila
+c18029	Bezalkoholno piće (prosjek)
+c18030	Voda s okusom, bez šećera, sa sladilima
+c18033	Gazirani voćni sok (manje od 10 % soka), sa šećerom i sladilima
+c18034	Gazirano voćno piće (10 do 50 % soka), sa šećerom i sladilima
+c18035	Limunada, bez šećera, sa sladilima
+c18037	Cola, sa šećerom i sladilima
+c18039	Limunada sa sirupom
+c18041	Kokosovo mlijeko ili vrhnje
+c18044	Mineralna voda, flaširana (prosjek)
+c18045	Mineralna voda, negazirana, flaširana (prosjek)
+c18046	Mineralna voda, gazirana, flaširana (prosjek)
+c18048	Gazirani voćni sok, sa šećerom
+c18049	Gazirani voćni sok (manje od 10 % soka), sa šećerom
+c18051	Gazirani voćni sok (10 do 50 % soka), bez šećera, sa sladilima
+c18057	Sirup bez šećera, sa sladilima (0 %), razrijeđen
+c18058	Sirup (menta, jagoda i sl.) sa šećerom, razrijeđen
+c18059	Sirup bez šećera, sa sladilima (za razrjeđivanje)
+c18060	Cola, bez šećera, sa sladilima
+c18062	Ledeni čaj (prosjek)
+c18063	Cola (prosjek)
+c18064	Ledeni čaj, s manje šećera
+c18065	Ledeni čaj, bez šećera, sa sladilima
+c18066	Voda iz slavine
+c18067	Cola, sa šećerom, bez kofeina
+c18068	Cola, bez šećera, sa sladilima i kofeinom
+c18069	Kava bez kofeina, instant
+c18070	Kava bez kofeina, bez šećera, pripremljena
+c18071	Espresso, bez šećera, pripremljeni
+c18072	Kava bez kofeina, instant, bez šećera, pripremljena
+c18073	Instant kava, bez šećera, pripremljena
+c18075	Ledeni čaj, sa šećerom
+c18076	Čaj, listovi
+c18078	Gazirani sok bez voćnog soka, sa šećerom i sladilima
+c18100	Kakao u prahu, bez šećera, instant
+c18101	Kakao ili čokoladni napitak u prahu, sa šećerom
+c18102	Kakao napitak u prahu sa sladom, sa šećerom
+c18104	Instant kakao sa šećerom, pripremljen s polumasnim mlijekom
+c18106	Instant kakao sa šećerom, obogaćen, pripremljen s polumasnim mlijekom
+c18107	Bademovo mlijeko, nezaslađeno, neobogaćeno, pakirano
+c18110	Bademovo mlijeko, zaslađeno, s kalcijem, pakirano
+c18150	Cikorija s kavom, instant prah
+c18152	Cikorija, instant prah
+c18153	Cikorija s kavom, instant, bez šećera, s polumasnim mlijekom
+c18154	Crni čaj, bez šećera
+c18155	Zeleni čaj, bez šećera
+c18156	Oolong čaj, bez šećera
+c18160	Kava s mlijekom ili cappuccino, instant
+c18161	Instant cikorija s polumasnim mlijekom, bez šećera, pripremljena
+c18162	Cikorija s kavom, instant, bez šećera, s vodom
+c18163	Kava s mlijekom ili cappuccino s čokoladom, instant
+c18167	Kakao napitak u prahu, sa šećerom, s vitaminima i mineralima
+c18168	Kakao napitak u prahu, sa šećerom, s vitaminima
+c18220	Sirup od limuna ili limete, bez šećera (za razrjeđivanje)
+c18304	Negazirani voćni sok (10 do 50 % soka), s manje šećera
+c18305	Negazirani voćni sok (10 do 50 % soka), bez šećera, sa sladilima
+c18309	Negazirani voćni sok, sa šećerom
+c18339	Negazirani voćni sok (10 do 50 % soka), sa šećerom
+c18340	Gazirani voćni sok (manje od 10 % soka), bez šećera, sa sladilima
+c18341	Gazirani sok od jabuke (50 do 99 % soka), bez dodanog šećera
+c18343	Voćni sok s mlijekom
+c18344	Tonik, sa šećerom
+c18345	Gazirani voćni sok (manje od 10 % soka), bez šećera i sladila
+c18350	Sportski napitak
+c18352	Energetsko piće, sa šećerom
+c18353	Energetsko piće, bez šećera, sa sladilima
+c18430	Voda, flaširana
+c18901	Sojino mlijeko, obično, s kalcijem, pakirano
+c18902	Sojino mlijeko s okusom, sa šećerom, pakirano
+c18903	Sojino mlijeko s okusom, zaslađeno, s kalcijem, pakirano
+c18904	Rižin napitak, obični, pakirani
+c18906	Napitak od kestena, obični, pakirani
+c18907	Kokosov napitak, obični, pakirani
+c19021	Mlijeko u prahu, punomasno
+c19024	Mlijeko, punomasno, pasterizirano
+c19026	Kondenzirano mlijeko, nezaslađeno, punomasno
+c19027	Kondenzirano mlijeko, zaslađeno, punomasno
+c19037	Mlijeko, 1,2 % masti, s vitaminom D, UHT
+c19038	Mlijeko, 1,2 % masti, s vitaminima, UHT
+c19039	Mlijeko, UHT (prosjek)
+c19042	Mlijeko, polumasno, pasterizirano
+c19044	Mlijeko u prahu, polumasno
+c19051	Mlijeko, obrano, pasterizirano
+c19054	Mlijeko u prahu, obrano
+c19120	Mlijeko s okusom, zaslađeno, djelomično obrano, obogaćeno
+c19122	Čokoladno mlijeko, zaslađeno, djelomično obrano, obogaćeno
+c19127	Mlijeko s okusom jagode, zaslađeno, djelomično obrano, s vitaminom D
+c19200	Kozje mlijeko, punomasno, UHT
+c19201	Kozje mlijeko, polumasno, UHT
+c19202	Kozje mlijeko, punomasno, sirovo
+c19225	Kobilje mlijeko, punomasno
+c19250	Ovčje mlijeko, punomasno
+c19402	Vrhnje (prosjek)
+c19410	Gusto vrhnje, 30 % masti, iz hladnjaka
+c19411	Vrhnje Isigny
+c19415	Vrhnje za kuhanje, 30 % masti, UHT
+c19420	Šlag u spreju, UHT
+c19430	Vrhnje za kuhanje, light, 15 do 20 % masti, UHT
+c19431	Gusto vrhnje, light, 15 do 20 % masti, iz hladnjaka
+c19437	Kozji sir, pohani, za roštilj, pakirani
+c19500	Jogurt za piće s okusom, s manje šećera, 0 % masti, s L. casei
+c19508	Jogurt za piće s okusom, zaslađeni
+c19516	Jogurt za piće s okusom, s L. casei
+c19530	Svježi sirni namaz, 30 do 40 % masti, s okusom (češnjak i bilje)
+c19534	Jogurt za piće s okusom, s vitaminom D
+c19535	Jogurt za piće s voćem, zaslađeni
+c19536	Jogurt za piće s voćem, s vitaminom D
+c19538	Jogurt za piće, obični, zaslađeni, s L. casei
+c19539	Fermentirani mliječni proizvod, jogurt s okusom, zaslađeni, s bifidusom
+c19541	Jogurt s voćem, sa sladilom, 0 % masti, s bifidusom
+c19542	Fermentirani mliječni proizvod, jogurt s voćem, zaslađeni, s bifidusom
+c19543	Jogurt s voćem, zaslađeni, sa sterolima, 0 % masti
+c19544	Jogurt, obični, 0 % masti, s bifidusom
+c19546	Fermentirani mliječni proizvod, jogurt, obični, s bifidusom
+c19548	Jogurt na voćnoj podlozi, zaslađeni, s bifidusom
+c19550	Grčki jogurt, ovčji
+c19552	Grčki jogurt na voćnoj podlozi
+c19553	Ovčji jogurt s okusom, zaslađeni
+c19554	Ovčji jogurt, obični, 3 % masti
+c19556	Kozji jogurt, obični, oko 5 % masti
+c19557	Jogurt na voćnoj podlozi, zaslađeni
+c19558	Jogurt sa žitaricama, bez masti
+c19559	Jogurt s okusom, sa sladilom, bez masti
+c19572	Petit-suisse s okusom, od polumasnog mlijeka
+c19575	Jogurt s okusom, zaslađeni
+c19577	Jogurt s okusom, zaslađeni, s vrhnjem
+c19578	Jogurt s okusom, zaslađeni, s vitaminom D
+c19579	Jogurt sa žitaricama
+c19580	Jogurt s komadićima čokolade, s vrhnjem, zaslađeni
+c19581	Voćni jogurt, sa sladilom, bez masti
+c19582	Voćni jogurt, sa sladilom, bez masti, s vitaminom D
+c19584	Sir Mascarpone, kravlji
+c19585	Ricotta
+c19587	Voćni jogurt, zaslađeni
+c19589	Voćni jogurt, zaslađeni, s vrhnjem
+c19591	Mozzarella od bivoljeg mlijeka
+c19592	Voćni jogurt, zaslađeni, s vitaminom D
+c19596	Jogurt, obični, 0 % masti, s vitaminom D
+c19597	Jogurt, obični, 0 % masti, zaslađeni, s vitaminom D
+c19598	Jogurt, obični, s vrhnjem
+c19599	Jogurt, obični, zaslađeni
+c19600	Jogurt, obični (prosjek)
+c19624	Jogurt, obični ili voćni (prosjek)
+c19628	Voćni jogurt (prosjek)
+c19638	Svježi sir, cijeđeni, s voćnim preljevom
+c19643	Svježi sir sa šlagom na voćnoj podlozi, zaslađeni
+c19644	Svježi krem sir, obični, bez masti
+c19645	Svježi krem sir, 0 % masti, obični, s vitaminom D
+c19646	Svježi krem sir, obični, oko 3 % masti
+c19647	Svježi krem sir, 3 % masti, obični, s bifidusom
+c19648	Svježi krem sir, 3 % masti, obični, s vitaminom D
+c19649	Svježi krem sir, obični, kremasti, oko 8 % masti
+c19650	Svježi krem sir sa šlagom, 10 % masti
+c19651	Svježi krem sir s okusom, zaslađeni, 0 % masti
+c19652	Svježi krem sir s okusom, zaslađeni, 3 % masti
+c19653	Svježi krem sir s okusom, zaslađeni, 3 % masti, s bifidusom
+c19654	Svježi krem sir s komadićima čokolade, zaslađeni, 7 % masti
+c19655	Svježi krem sir s voćem, s manje šećera, 0 % masti
+c19656	Svježi krem sir s voćem, zaslađeni, 0 % masti
+c19657	Svježi krem sir s voćem, zaslađeni, 3 % masti
+c19658	Svježi krem sir s voćem, zaslađeni, 3 % masti, s bifidusom
+c19659	Svježi krem sir s voćem, kremasti, zaslađeni, oko 7 % masti
+c19661	Petit-suisse s voćem, 2 do 3 % masti
+c19662	Petit-suisse s voćem, 2 do 3 % masti, s kalcijem i vitaminom D
+c19663	Petit-suisse, svježi krem sir, obični, bez masti
+c19664	Petit-suisse, svježi krem sir, obični, oko 4 % masti
+c19665	Mousse od svježeg sira na voću, 0 % masti, zaslađeni, s kalcijem i vitaminom D
+c19666	Petit-suisse, svježi krem sir, obični, oko 9 % masti
+c19667	Petit-suisse s okusom ili voćem, 2 do 3 % masti, s kalcijem i vitaminom D
+c19668	Svježi krem sir s voćem, s manje šećera, 3 % masti
+c19669	Jogurt s puno proteina, na voćnoj podlozi
+c19671	Jogurt voćni ili s okusom, 0 % masti (prosjek)
+c19672	Jogurt voćni ili s okusom, punomasni (prosjek)
+c19673	Puding, s manje masti, iz hladnjaka
+c19674	Flan s jajima, iz hladnjaka
+c19675	Jogurt voćni ili s okusom, sa sladilom (prosjek)
+c19676	Jogurt voćni ili s okusom, zaslađeni (prosjek)
+c19677	Jogurt voćni ili s okusom, zaslađeni, punomasni (prosjek)
+c19678	Mliječni desert sa sirištem, s okusom, iz hladnjaka
+c19679	Mliječni žele s okusom, s karamelom, iz hladnjaka
+c19680	Mliječni žele s okusom, iz hladnjaka
+c19681	Puding sa šlagom, iz hladnjaka
+c19682	Jogurt voćni ili s okusom (prosjek)
+c19683	Mliječni žele s okusom, s manje masti i šećera, iz hladnjaka
+c19685	Panna cotta, iz hladnjaka
+c19688	Baba au rhum, pakirana
+c19689	Cheesecake, pakirani
+c19692	Sojin desert s voćem, zaslađeni, s kalcijem, pakirani
+c19693	Sojin desert, obični, pakirani
+c19694	Sojin desert, obični, s kalcijem, pakirani
+c19695	Sojin desert s voćem, zaslađeni, pakirani
+c19696	Sojin desert s bademima, pakirani
+c19698	Tiramisu, pakirani
+c19801	Kefir ili mliječni napitak, obični, od obranog mlijeka
+c19805	Kefir ili mliječni napitak, obični, od punomasnog mlijeka
+c19852	Mousse od kestena, pakirani
+c19862	Grčki jogurt s okusom
+c19863	Tzatziki od jogurta, pakirani
+c19864	Tzatziki od svježeg sira, pakirani
+c19865	Kefir
+c19882	Ovčji jogurt, punomasni, obični
+c2000	Sok od ananasa, iz koncentrata
+c20000	Artičoka, kuhana
+c20001	Šparoge, kuhane u vodi
+c20002	Patlidžan, kuhani
+c20004	Blitva, sirova
+c20005	Blitva, kuhana
+c20007	Mrkva, konzerva, ocijeđena
+c20011	Gljive, sve vrste, konzerva, ocijeđene
+c20012	Endivija, kovrčava, sirova
+c20013	Prokulice, kuhane
+c20014	Crveni kupus, sirovi
+c20015	Zeleni kupus, kuhani
+c20016	Cvjetača, sirova
+c20018	Palmino srce, konzerva, ocijeđeno
+c2002	Miješani voćni sok, 100 % sok, multivitamin
+c20021	Tikvica s korom, kuhana
+c20022	Potočarka, sirova
+c20023	Celer stabljika, sirova
+c20024	Celer stabljika, kuhana
+c20025	Celer korijen, kuhani
+c20026	Radič (cikorija), sirovi
+c20028	Komorač, sirovi
+c20029	Klice mungo graha (sojine klice), konzerva, ocijeđene
+c20033	Repa, kuhana
+c20035	Luk, kuhani
+c20036	Grašak, konzerva, ocijeđeni
+c20038	Maslačak, sirovi
+c2004	Voćni sok (prosjek)
+c20040	Poriluk, kuhani
+c20041	Paprika, zelena, žuta ili crvena, sirova
+c20043	Bundeva, konzerva, ocijeđena
+c20044	Bundeva, sirova
+c20045	Rotkvica, sirova
+c20046	Crni korijen, kuhani
+c20048	Rajčica, oguljena, konzerva, ocijeđena
+c20049	Kukuruz šećerac, klip, kuhani
+c20050	Čičoka, kuhana
+c20051	Miješano povrće na kockice, konzerva, ocijeđeno
+c20052	Artičoka, sirova
+c20054	Kardun, sirovi
+c20055	Celer korijen, sirovi
+c20056	Šampinjoni, sirovi
+c20058	Prokulice, sirove
+c2006	Sok od mrkve, 100 % sok
+c20060	Špinat, konzerva, ocijeđeni
+c20061	Mahune, sirove
+c20062	Mahune, konzerva, ocijeđene
+c20063	Žuti grah mahunar, konzerva, ocijeđeni
+c20064	Repa, oguljena, sirova
+c20065	Korabica, sirova
+c20067	Artičoka, konzerva, ocijeđena
+c20068	Koncentrat rajčice, konzerva
+c20069	Zeleni kupus, sirovi
+c2007	Sok od limuna, domaći
+c20070	Mahune, smrznute, sirove
+c20071	Mahune, smrznute, kuhane
+c20072	Grašak, sirovi
+c20073	Šparoge, oguljene, sirove
+c20074	Artičoka, kuhana na pari
+c20076	Šparoge, konzerva, ocijeđene
+c20077	Prokulice, konzerva, ocijeđene
+c20078	Celer stabljika, konzerva, ocijeđena
+c20079	Šampinjoni, konzerva, ocijeđeni
+c2008	Koktel, bezalkoholni
+c20081	Crni korijen, konzerva, ocijeđeni
+c20082	Cvjetača, smrznuta, sirova
+c20083	Špinat, smrznuti, sirovi
+c20084	Grašak, smrznuti, sirovi
+c20086	Paprika, zelena, kuhana
+c20088	Paprika, crvena, kuhana
+c20089	Crna rotkva, sirova
+c2009	Voćni nektar na bazi jabuke
+c20090	Endivija, eskariol
+c20091	Cikla, sirova
+c20092	Mrkva, sušena
+c20093	Grašak i mrkva, konzerva, ocijeđeni
+c20094	Korabica, kuhana u vodi
+c20095	Crveni kupus, kuhani u vodi
+c20096	Bundeva, kuhana
+c20097	Ljutika, sirova
+c20099	Matovilac, sirovi
+c2010	Voćni nektar na bazi jabuke, s vitaminima
+c20101	Miješano povrće, smrznuto, sirovo
+c20102	Šampinjoni, kuhani u vodi
+c20103	Lisičarka, sirova
+c20105	Smrčak, sirovi
+c20106	Crni tartuf, sirovi
+c20108	Kukuruz šećerac, klip, smrznuti, sirovi
+c2011	Miješani voćni sok na bazi naranče, multivitamin
+c20111	Kiselica, sirova
+c20114	Bukovača, sirova
+c20118	Komorač, kuhani u vodi
+c20119	Rajčica, zelena, sirova
+c2012	Sok od naranče, iz koncentrata
+c20121	Špinat, smrznuti, kuhani
+c20122	Cvjetača, smrznuta, kuhana
+c20123	Salata batavija, sirova
+c20124	Grašak, smrznuti, kuhani
+c20125	Šampinjoni, pirjani na tavi bez masti
+c20126	Lima grah, sirovi
+c20128	Bundeva (muškatna), sirova
+c2013	Sok od naranče, domaći (cijeđeni)
+c20132	Hokaido bundeva, sirova
+c20133	Pastrnjak, kuhani
+c20134	Zelena hokaido bundeva, sirova
+c20135	Pirjani poriluk
+c20136	Tikva iz Vendéea, sirova
+c20138	Bundeva butternut, sirova
+c20139	Tikva, sve vrste, sirova
+c2014	Sok od jabuke, iz koncentrata
+c20141	Bundeva butternut, oguljena, kuhana
+c20143	Špageti tikva, kuhana
+c20145	Špageti tikva, sirova
+c2015	Sok od grejpa, iz koncentrata
+c20151	Ljuta papričica, sirova
+c20155	Srce artičoke, konzerva, ocijeđeno
+c20156	Dno artičoke, konzerva, ocijeđeno
+c20158	Novozelandski špinat, kuhani
+c20159	Blagva, sirova
+c2016	Sok od grožđa, 100 % sok
+c20160	Vrganj, sirovi
+c20161	Livadna pečurka, sirova
+c20162	Radič crveni, sirovi
+c20163	Zelena endivija, sirova
+c20165	Koraba (švedska repa), kuhana
+c20167	Kineski kupus (bok choy), sirovi
+c20168	Paprika, žuta, sirova
+c20169	Pulpa rajčice, konzerva
+c2017	Sok od nara, 100 % sok
+c20170	Pasirana rajčica, konzerva
+c20171	Zelena salata, rimska, sirova
+c20172	Cherry rajčica, sirova
+c20173	Šećerni grašak u mahuni, sirovi
+c2018	Sok od suhih šljiva
+c20180	Luk, sušeni
+c20181	Pastrnjak, sirovi
+c20183	Klice mungo graha (sojine klice), sirove
+c20188	Bambusovi izdanci, konzerva, ocijeđeni
+c20189	Rajčica, sušena
+c2019	Sok od grožđa, iz koncentrata
+c20192	Rajčica, volovsko srce, sirova
+c20194	Grah u umaku od rajčice, konzerva
+c20195	Žuti grah mahunar, sirovi
+c20196	Čičoka, sirova
+c20197	Crni korijen, sirovi
+c20198	Bambusovi izdanci, sirovi
+c20199	Vrtna grbica (kres salata), sirova
+c20200	Ledena salata, sirova
+c20201	Koraba (švedska repa), sirova
+c20202	Kineske crne gljive, sušene
+c20203	Žuti grah mahunar, smrznuti, sirovi
+c20204	Brokula, smrznuta, sirova
+c20205	Brokula, smrznuta, kuhana
+c20206	Prokulice, smrznute, sirove
+c20207	Prokulice, smrznute, kuhane
+c20208	Mrkva, smrznuta, sirova
+c20209	Mrkva, smrznuta, kuhana
+c20210	Krastavac, sirovi
+c20211	Shiitake gljive, sušene
+c20212	Shiitake gljive, kuhane
+c20214	Grašak i mrkva, smrznuti, sirovi
+c20215	Grašak i mrkva, smrznuti, kuhani
+c20216	Šećerni grašak u mahuni, kuhani u vodi
+c20218	Kelj kovrčavi (kale), sirovi
+c20219	Kelj kovrčavi (kale), kuhani
+c20221	Kineski kupus (bok choy), kuhani
+c20228	Šampinjoni, smrznuti, sirovi
+c2023	Sok od manga, svježi
+c20230	Tikvica s korom, smrznuta, sirova
+c20231	Japanska artičoka (čorogi), smrznuta, sirova
+c20232	Dno artičoke, smrznuto, sirovo
+c20233	Kukuruz šećerac, smrznuti, sirovi
+c20234	Repa, smrznuta, sirova
+c20235	Luk, smrznuti, sirovi
+c20236	Poriluk, smrznuti, sirovi
+c20237	Crni korijen, smrznuti, sirovi
+c20238	Crveni luk, sirovi
+c20239	Žuti luk, sirovi
+c2024	Sok od marakuje, svježi
+c20240	Piperade (paprika i rajčica s lukom i češnjakom), pakirana
+c20241	Kardun, kuhani
+c20242	Rajčica s korom, kuhana u vodi
+c20243	Šećerni grašak u mahuni, kuhani
+c2025	Sok od grejpa, domaći
+c20255	Ljutika, kuhana
+c20256	Rajčica, sušena, u ulju
+c20257	Mahune, pire
+c20258	Pire od povrća (3 do 4 vrste)
+c20259	Brokula, pire
+c2026	Sok od rajčice, 100 % sok, 3 g soli/L
+c20261	Mrkva, pire
+c20262	Povrće za tavu bez gljiva, smrznuto, sirovo
+c20263	Povrće za juhu, smrznuto, sirovo
+c20264	Tikvice, pire
+c20265	Povrće na rezance ili kockice, smrznuto, sirovo
+c20266	Povrće za ratatouille, smrznuto
+c20267	Proljetno povrće, smrznuto, sirovo (mahune, mrkva, krumpir, grašak, luk)
+c20268	Dvostruki koncentrat rajčice, konzerva
+c20269	Plosnata mahuna, sirova
+c2027	Sok od grejpa, 100 % sok
+c20270	Špinat, mladi listovi, sirovi
+c20271	Miješano povrće na kockice, smrznuto, sirovo
+c20272	Mješavina mladih listova salate (mesclun)
+c20273	Azijsko povrće za wok, smrznuto, sirovo
+c20274	Mediteransko povrće za roštilj, smrznuto, sirovo
+c20275	Paprika, crvena, konzerva, ocijeđena
+c20276	Rajčica, okrugla, sirova
+c20277	Šparoge, bijele, kuhane u vodi
+c20278	Celer korijen, pire
+c20279	Šparoge, zelene, sirove
+c2028	Sok od limuna, 100 % sok
+c20280	Romanesco cvjetača, sirova
+c20282	Šparoge, bijele ili ljubičaste, oguljene, sirove
+c20283	Caklenjača (salikornija), svježa
+c20284	Grašak, pire
+c20285	Špinat, pire
+c20288	Salata sucrine, sirova
+c20289	Rajčica s korom, pečena
+c20290	Romanesco cvjetača, kuhana
+c20291	Hokaido bundeva, pirjana
+c20292	Bundeva (muškatna), kuhana
+c20293	Grah cocos, kuhani u vodi
+c20295	Salata hrastov list, sirova
+c20296	Kineski kupus (bok choy), stabljike i listovi, na pari
+c20297	Čajota, oguljena, kuhana na pari
+c20298	Mrkva, pire s vrhnjem
+c20299	Šparoge, zelene, kuhane u vodi
+c2030	Sok od limete, domaći
+c20300	Patlidžan s korom, pečeni
+c20301	Blitva, list i stabljika, kuhana u vodi
+c20302	Brokula, kuhana u vodi, hrskava
+c20303	Brokula, kuhana u vodi, mekana
+c20304	Brokula, kuhana na pari
+c20305	Mrkva, kuhana u vodi, hrskava
+c20306	Mrkva, kuhana u vodi, mekana
+c20307	Mrkva, kuhana na pari
+c20308	Bijeli kupus, kuhani u vodi
+c20309	Prokulice, kuhane u vodi
+c2031	Sok od limete, 100 % sok
+c20310	Crveni kupus, pirjani
+c20311	Zeleni kupus, kuhani u vodi
+c20312	Cvjetača, kuhana na pari
+c20313	Tikvica s korom, pečena
+c20314	Celer stabljika, pirjana
+c20315	Celer korijen, kuhani u vodi
+c20316	Radič (cikorija), pečeni
+c20317	Komorač, pirjani
+c20318	Žuti grah mahunar, kuhani u vodi
+c2032	Sok od rajčice, 100 % sok, 6 g soli/L
+c20320	Mahune, kuhane u vodi
+c20321	Repa, kuhana u vodi
+c20322	Bijeli ili žuti luk, pirjani bez masti
+c20323	Mladi luk, pirjani bez masti
+c20324	Crveni luk, pirjani bez masti
+c20325	Pastrnjak, pirjani
+c20326	Grašak, kuhani u vodi
+c20327	Poriluk, kuhani u vodi
+c20328	Paprika, žuta, pirjana bez masti
+c20329	Paprika, crvena, pirjana bez masti
+c2033	Miješani voćni sok s pireom
+c20330	Paprika, zelena, pirjana bez masti
+c20331	Hokaido bundeva, kuhana u vodi
+c20333	Crni korijen, kuhani u vodi
+c20334	Rajčica, pečena
+c20335	Ljutika, pečena bez masti
+c20336	Špinat, kuhani u vodi
+c20337	Biljna kobasica s tofuom (veganska)
+c20338	Biljna kobasica s tofuom (nije veganska)
+c2034	Sok od mandarine ili klementine, 100 % sok
+c2035	Miješani voćni sok, 100 % sok
+c2036	Miješani voćni sok na bazi grožđa
+c2038	Miješani voćni sok na bazi naranče
+c2039	Sok od nara, svježi
+c2043	Nektar od marelice
+c2045	Nektar od papaje
+c2048	Miješani voćni sok na bazi jabuke
+c20496	Povrće za kus-kus, smrznuto, sirovo
+c20497	Povrće za kus-kus, kuhano
+c20498	Povrće s gljivama za tavu (seljačko), smrznuto
+c20499	Povrće, kuhano (prosjek)
+c2050	Miješani voćni sok na bazi jabuke, s vitaminima
+c20500	Bob, kuhani u vodi
+c20501	Bijeli grah, suhi
+c20504	Leća, suha
+c20506	Grašak lomljeni, kuhani u vodi
+c20508	Grah flageolet, konzerva, ocijeđeni
+c20510	Leća, začinjena, konzerva, ocijeđena
+c20511	Bijeli grah, konzerva, ocijeđeni
+c20513	Grah flageolet, kuhani u vodi
+c20515	Grašak lomljeni, suhi
+c20516	Slanutak, suhi
+c20517	Bob u mahuni, svježi
+c20518	Bob, suhi
+c2052	Sok od voća i povrća, 100 % sok
+c20521	Leća, proklijala
+c20524	Crveni grah, konzerva, ocijeđeni
+c20525	Crveni grah, suhi
+c2053	Sok od rajčice, 100 % sok (prosjek)
+c20530	Mungo grah, zrno, suho
+c20531	Mungo grah, kuhani u vodi
+c20532	Slanutak, konzerva, ocijeđeni
+c20534	Lupina, zrno, sirovo
+c20535	Leća, crvena, suha
+c20536	Bob, svježi, smrznuti
+c20537	Grah flageolet, smrznuti
+c20539	Grah flageolet, zeleni, suhi
+c2054	Nektar od kruške
+c20540	Grah flageolet, zeleni, kuhani u vodi
+c20541	Bob, oljušteni, smrznuti, sirovi
+c20542	Bob, oljušteni, smrznuti, kuhani u vodi
+c20543	Bob, smrznuti, kuhani u vodi
+c20581	Kikiriki, kuhani u slanoj vodi
+c20584	Rajčica na grani, sirova
+c20585	Leća, zelena, suha
+c20586	Leća, žuta, suha
+c20587	Leća, zelena, kuhana u vodi
+c20588	Leća, žuta, kuhana u vodi
+c20589	Leća, crvena, kuhana u vodi
+c20590	Japanska artičoka (čorogi), kuhana
+c20591	Teksturirani sojin protein, namočeni
+c2060	Nektar od miješanog voća, multivitamin
+c2061	Nektar od miješanog voća
+c2062	Voćni nektar na bazi naranče, s vitaminima
+c2063	Voćni nektar na bazi naranče
+c2064	Voćni nektar, zaslađeni, s manje šećera
+c2069	Miješani voćni sok iz koncentrata
+c20700	Mahunarke, kuhane (prosjek)
+c2071	Miješani voćni sok iz koncentrata, multivitamin
+c2072	Voćni sok, 100 % sok (prosjek)
+c2073	Sok od ananasa, 100 % sok
+c2074	Sok od jabuke, 100 % sok
+c2075	Sok od povrća (prosjek)
+c2076	Nektar od jabuke
+c2077	Voćni sok iz koncentrata (prosjek)
+c20827	Kamanioc, kuhani na pari
+c20828	Massissi, sirovi
+c20830	Papaja, kuhana na pari
+c20831	Batat, blanširani, smrznuti
+c20832	Batat, kuhani na pari
+c20833	Golubji grašak, cijelo zrno, na pari
+c20834	Ti nain (zelena banana), kuhana na pari
+c20835	Rajčica, cijela, sirova
+c20900	Sojino brašno
+c20901	Soja, cijelo zrno
+c20906	Tofu, svileni
+c20911	Sojin desert s okusom, zaslađeni, s kalcijem, pakirani
+c20912	Tofu, dimljeni
+c20914	Sojin burger ili biljni odrezak
+c20916	Miso
+c20917	Tempeh
+c20918	Sirup iz voćnog kompota
+c20919	Lagani sirup iz kompota
+c20920	Sok iz konzerve ananasa
+c20921	Sojin desert s okusom, zaslađeni, pakirani
+c20922	Biljni desert (badem, zob, konoplja, kokos, riža), s okusom, zaslađeni, pakirani
+c20923	Biljni desert bez soje (kokos, riža), s voćem, zaslađeni, s kalcijem, pakirani
+c20924	Lagani sirup iz kompota od krušaka
+c20984	Alga wakame (Undaria), sušena
+c20985	Morska salata (Ulva), sušena
+c20986	Alga šećerna laminarija, sušena
+c20987	Alga nori (Porphyra), sušena
+c20988	Alga dulse (Palmaria palmata), sušena
+c20990	Alga kombu, sušena
+c20991	Alga laminarija (Laminaria digitata), sušena
+c20992	Alga morska vrpca (Himanthalia), sušena
+c20993	Alga gracilaria, sušena
+c20994	Alga bračić (Fucus), sušena
+c20995	Morska salata (Enteromorpha), sušena
+c20996	Irska mahovina (Chondrus crispus), sušena
+c20998	Alga ascophyllum, sušena
+c20999	Alga wakame, atlantska, sušena
+c21001	Ovčetina, meso, sirovo
+c21003	Ovčetina, plećka, sirova
+c21004	Ovčje nogice, sirove
+c21005	Ovčja glava, sirova
+c21006	Ovčetina, but, sirovi
+c21500	Janjetina, kotlet, sirovi
+c21501	Janjeći kotlet, pečeni na roštilju
+c21502	Janjetina, but, sirovi
+c21504	Janjetina, plećka, sirova
+c21505	Janjetina, plećka, posna, sirova
+c21506	Janjetina, plećka, pečena
+c21507	Janjetina, plećka, posna, pečena
+c21508	Janjetina, vrat, pirjani ili kuhani
+c21509	Janjetina, file kotleta, pečeni na roštilju ili tavi
+c21512	Janjetina, rebrasti kotlet, pečeni na roštilju ili tavi
+c21513	Janjetina, hrbat, posni, pečeni u pećnici
+c21514	Janjetina, vrat, sirovi
+c21515	Janjetina, hrbat, sirovi
+c21516	Janjetina, file kotleta, sirovi
+c21517	Janjetina, rebrasti kotlet, sirovi
+c21518	Janjetina, but, pečeni na roštilju ili tavi
+c21519	Janjetina, but, pirjani
+c21520	Janjetina, hrbat, pečeni na roštilju ili tavi
+c21521	Janjetina, kotlet, sirovi (prosjek)
+c21522	Janjetina, kotlet, pečeni (prosjek)
+c21523	Janjetina, meso, pečeno (prosjek)
+c21524	Janjetina, kotlet, s roštilja (prosjek)
+c21525	Janjetina, kotlet, sirovi
+c21800	Jaretina, sirova
+c21801	Jaretina, kuhana
+c22001	Bjelanjak, sirovi
+c22002	Žumanjak, sirovi
+c22003	Žumanjak, u prahu
+c22004	Bjelanjak, u prahu
+c22011	Jaje, poširano
+c22013	Jaje, u prahu
+c22050	Prepeličje jaje, sirovo
+c22060	Pačje jaje, sirovo
+c22070	Guščje jaje, sirovo
+c22080	Pureće jaje, sirovo
+c22501	Jaje, prženo, slano
+c22506	Omlet sa sirom
+c22507	Omlet sa slaninom
+c22508	Omlet s gljivama
+c22509	Omlet sa začinskim biljem
+c22510	Španjolska tortilja (omlet s krumpirom i lukom), pakirana
+c22511	Omlet s povrćem, sirom i mesom
+c23000	Kolač (prosjek)
+c23005	Princes krafna s pralineom
+c23006	Biskvit s čokoladom, s višnjama ili bez (Schwarzwald)
+c23007	Biskvit s voćnim mousseom
+c23008	Torta Opera
+c23009	Biskvitna torta s jagodama ili malinama
+c23021	Baba au rhum (savarin s rumom)
+c23022	Kolač canelé
+c23024	Makaron punjen džemom ili kremom
+c23027	Kokosov kolačić (makronica)
+c23030	Božićna rolada (bûche)
+c23032	Brownie
+c23033	Kokosove kuglice (rocher)
+c23050	Savojski biskvit
+c23080	Funtni kolač
+c23081	Kolač s maslacem (funtni kolač), pakirani
+c23082	Funtni kolač, pakirani
+c23103	Kolač od limuna, sve vrste
+c23121	Bretonski kolač sa suhim šljivama (far breton)
+c23122	Karamelizirani kolač od mliječnog tijesta s maslacem
+c23200	Medenjaci (licitarski kolač)
+c23220	Punjeni medenjaci
+c23300	Baklava
+c23301	Gazelin rog (orijentalni kolač s bademima)
+c23402	Tanka podloga za pizzu, sirova
+c23410	Prhko tijesto, sirovo
+c23412	Prhko tijesto, pečeno
+c23414	Prhko tijesto s maslacem, sirovo
+c23415	Prhko tijesto s maslacem, smrznuto, sirovo
+c23416	Prhko tijesto s maslacem, pečeno
+c23420	Lisnato tijesto, sirovo
+c23421	Lisnato tijesto, smrznuto, sirovo
+c23422	Lisnato tijesto, pečeno
+c23424	Lisnato tijesto s maslacem, sirovo
+c23425	Lisnato tijesto s maslacem, smrznuto, sirovo
+c23426	Lisnato tijesto s maslacem, pečeno
+c23430	Kore za pitu (filo), pečene, bez masti
+c23440	Pješčano tijesto, sirovo
+c23442	Pješčano tijesto, pečeno
+c23444	Pješčano tijesto s maslacem, sirovo
+c23445	Filo tijesto (kore za pitu), sirovo
+c23446	Pješčano tijesto s maslacem, smrznuto, sirovo
+c23448	Pješčano tijesto s maslacem, pečeno
+c23455	Princes krafna s kremom
+c23456	Princes krafna sa šlagom
+c23457	Princes krafna s kremom
+c23467	Princes krafna sa šećerom
+c23472	Profiterole sa sladoledom od vanilije i čokoladnim umakom
+c23474	Profiterole s kremom i čokoladnim umakom, pakirane
+c23477	Ekler
+c23479	Voćna pita s kremom
+c23480	Lisnato s jabukama
+c23481	Pita od jabuka s kremom
+c23485	Tart od limuna
+c23490	Tart od jabuka
+c23491	Tart od jagoda
+c23493	Crumble od jabuka
+c23494	Tart od marelica
+c23495	Tart od bobičastog voća
+c23496	Tarte Tatin (obrnuti tart od karameliziranih jabuka)
+c23497	Čokoladni tart, iz pekare
+c23499	Voćni tart
+c23525	Tart s kremom od jaja (flan)
+c23531	Voćna šarlota
+c23534	Puding od griza s grožđicama i karamelom, iz hladnjaka
+c23535	Puding od griza, konzerva
+c23536	Puding od riže s karamelom, iz hladnjaka
+c23585	Čokoladni kolač
+c23586	Mekani čokoladni kolač, pakirani
+c23588	Kolač od jogurta
+c23589	Kolač od svježeg sira
+c23594	Biskvit, obični
+c2365	Nektar od marakuje
+c2366	Nektar od banane
+c2367	Nektar od guave
+c23680	Kraljevski kolač (galette des rois)
+c23684	Kraljevski kolač od lisnatog tijesta s bademovom kremom
+c2370	Nektar od manga
+c2371	Nektar od breskve
+c2374	Nektar od ananasa
+c2375	Nektar od naranče
+c2377	Sok od crvene naranče, 100 % sok
+c23799	Palačinka, obična, pakirana, iz hladnjaka
+c23800	Palačinka, obična, pakirana, sobne temperature
+c23801	Palačinka od heljde, obična, pakirana
+c23802	Baskijski kolač s kremom
+c23803	Baskijski kolač s višnjama
+c23805	Blini
+c23815	Palačinka sa šećerom, pakirana
+c23820	Palačinka s pekmezom, domaća
+c23821	Palačinka s čokoladom ili nutelom, domaća
+c23829	Palačinka s čokoladom, pakirana
+c23830	Palačinka s jagodama, pakirana
+c23849	Tanki vafl punjen medom, pakirani
+c23850	Vafl, iz pekare
+c23851	Mekani vafl (briselski), obični ili sa šećerom, pakirani
+c23852	Mekani vafl (briselski), s čokoladom, pakirani
+c23853	Hrskavi tanki vafl, obični ili sa šećerom, pakirani
+c23854	Hrskavi tanki vafl s čokoladom, pakirani
+c23880	Krafna, obična
+c23881	Krafna s pekmezom
+c23884	Krafna punjena voćem, pakirana
+c23885	Krafna punjena čokoladom, pakirana
+c23900	Slastica (prosjek)
+c23909	Voćni kolač, pakirani
+c23925	Mramorni kolač, pakirani
+c23930	Prhki voćni kolač, pakirani
+c23937	Mekani voćni kolač, pakirani
+c23938	Mekani kolač s orasima, pakirani
+c23939	Mekani kolač punjen čokoladom ili mlijekom, pakirani
+c23940	Biskvit punjen i preliven čokoladom, pakirani
+c23941	Mini biskvitna rolada s voćem, pakirana
+c23950	Muffin s borovnicama ili čokoladom
+c24000	Keks
+c24001	Keks, obični
+c24002	Keks, obogaćen vitaminima
+c24003	Keks, obogaćen vitaminima i mineralima
+c24004	Keks s voćem, s manje soli
+c24005	Voćni keks, s malo natrija, nezaslađeni
+c24007	Hrskavi keks s čokoladom, s manje masti
+c24008	Keks punjen voćem, s manje masti
+c24009	Spekulas keks
+c24010	Keks s biljnom masti
+c24011	Keksi, miješani sitni slatkiši i keksi
+c24015	Keks s maslacem
+c24016	Keks s čokoladnom pločicom
+c24017	Keks s maslacem i čokoladom
+c24030	Keks s mlijekom
+c24031	Hrskavi keks bez čokolade, s manje masti
+c24034	Keks za doručak
+c24035	Keks za doručak, sa smanjenim šećerom
+c24036	Keks s čokoladom, pakirani
+c24037	Keks punjen voćnom pastom ili pireom
+c24038	Keks, preliven čokoladom
+c24039	Pločica od keksa punjena voćem, s manje masti
+c24040	Keks za doručak, s čokoladom
+c24041	Keks za doručak sa žitaricama, obogaćen vitaminima i mineralima
+c24049	Prhki keks s maslacem
+c24050	Prhki keks s maslacem i čokoladom
+c24051	Biskvit s čokoladom, pakirani
+c24052	Mali tartlet s čokoladom, pakirani
+c24053	Prhki keks s čokoladom, pakirani
+c24054	Prhki keks s voćem
+c24055	Keks s orašastim plodovima
+c24056	Florentinac (keks s bademima i čokoladom)
+c24060	Keks s puslicom
+c24070	Prhki keks s kokosom
+c24071	Prhki keks
+c24072	Prhki keks s voćem
+c24080	Prhki keks s kakaom, čokoladom ili pralineom
+c24225	Keks, punjen mliječnom ili kremom od vanilije
+c24231	Keks, punjen čokoladom
+c24240	Keks, punjen voćem
+c24300	Oblatna bez punjenja
+c24311	Napolitanke s čokoladom, pakirane
+c24312	Napolitanke s lješnjacima ili bademima, pakirane
+c24313	Napolitanke, obične ili s vanilijom, pakirane
+c24320	Napolitanke s voćem
+c24360	Keks smotuljak
+c24370	Keks crêpe dentelle
+c24371	Vafl keks s čokoladom, pakirani
+c24430	Piškote
+c24441	Keks, mačji jezici
+c24520	Puslice (beze)
+c24615	Keks, tanki, s bademima
+c24616	Keks, tanki, s voćem
+c24630	Madlena s maslacem, pakirana
+c24631	Madlena s čokoladom, pakirana
+c24632	Madlena (kolačić)
+c24659	Keks od lisnatog tijesta
+c24660	Palmier keks od lisnatog tijesta, iz pekare
+c24663	Tart od krušaka s bademima
+c24664	Kolač od badema, financier
+c24665	Kolač od badema, pakirani
+c24666	Kremšnita (mille-feuille)
+c24678	Biskvit s voćnim preljevom, pakirani
+c24679	Mali tartlet s voćnim preljevom
+c24680	Mekani kolač s voćnim punjenjem i šećernom glazurom
+c24684	Keks s komadićima čokolade
+c24685	Kornet za sladoled
+c24686	Biskvit punjen voćem, preliven čokoladom
+c24690	Keks, sa smanjenim šećerom
+c24999	Desert (prosjek)
+c2500	Smoothie
+c25001	Teleći ragu u bijelom umaku (blanquette)
+c25002	Varivo od bijelog graha, konzerva
+c25003	Kiseli kupus s mesom (choucroute), pakirani
+c25009	Pastirska pita s mesom (musaka s pireom), pakirana
+c25010	Soljena svinjska potrbušina s lećom, pakirana
+c25013	Kuhano meso s povrćem, pakirano
+c25018	Ratatouille, kuhani, pakirani
+c25019	Raviolji s mesom u umaku od rajčice, konzerva
+c25020	Sufle od sira
+c25026	Špinat s vrhnjem, pakirani
+c25029	Kus-kus s ovčetinom
+c25031	Paella
+c25033	Goveđi gulaš na burgundski način
+c25035	Janjetina u curryju, pakirana
+c25037	Zapečena riba ili plodovi mora, za pečenje, pakirano
+c25038	Zapečena riba i kozice, smrznuto, pakirano
+c25043	Kus-kus s mesom ili piletinom, light, pakirani
+c25052	Zapečeni patlidžan, pakirani
+c25056	Zapečeni krumpir s vrhnjem (gratin dauphinois)
+c25057	Predprženi krumpir sa slaninom ili piletinom, pakirano jelo
+c25058	Patka u umaku (zeleni papar, lovački umak), pakirana
+c25063	Zec u umaku od senfa, pakirani
+c25065	Goveđi gulaš s mrkvom
+c25071	Svinjske kobasice s kupusom, mrkvom i krumpirom (varivo)
+c25073	Radič sa šunkom
+c25077	Losos s kiselicom, pakirani
+c25085	Tjestenina bolonjez
+c25086	Riba u bordoškom umaku, pakirana
+c25088	Kantonska riža
+c25089	Teleći cordon bleu, pakirani
+c25098	Varivo od bijelog graha sa svinjetinom, konzerva
+c25099	Varivo od bijelog graha s patkom ili guskom (cassoulet), konzerva
+c25101	Zapečena cvjetača, pakirana
+c25103	Punjene rajčice
+c25106	Punjeni kupus, pakirani
+c25107	Kus-kus s ribom
+c25108	Samose, pakirane
+c25110	Knedlice na pari s kozicama
+c25111	Chili con carne, pakirani
+c25121	Pijetao u crnom vinu (coq au vin)
+c25122	Zapečena tjestenina
+c25123	Musaka
+c25124	Janjeći gulaš s krumpirom i povrćem
+c25125	Teleći smotuljak (paupiette)
+c25126	Punjeni smotuljak od peradi (paupiette)
+c25127	Kus-kus s više vrsta mesa, pakirani
+c25128	Bijela riba u umaku od rajčice, pakirana
+c25131	Lazanje ili kaneloni s povrćem, pakirani
+c25135	Tjestenina carbonara
+c25137	Tartiflette (krumpir sa sirom Reblochon), pakirani
+c25138	Kus-kus s piletinom
+c25139	Lazanje ili kaneloni s ribom, pakirani
+c25140	Bijela riba u umaku od špinata, pakirana
+c25141	Bijela riba s ljutikom, dagnjama i bijelim vinom, pakirana
+c25142	Bijela riba u umaku od senfa, pakirana
+c25143	Bijela riba u umaku od gljiva, pakirana
+c25145	Bijela riba u umaku od estragona, pakirana
+c25146	Bijela riba u umaku od kiselice, pakirana
+c25149	Svježi raviolji sa sirom, kuhani
+c25150	Kus-kus s povrćem, pakirani
+c25151	Riba ili plodovi mora u lisnatom tijestu
+c25152	Kus-kus s mesom, pakirani
+c25154	Riblja brandada ili riblja musaka, pakirana
+c25155	Svježi raviolji sa sirom i povrćem, kuhani, pakirani
+c25157	Svježi raviolji s mesom, pakirani, sirovi
+c25158	Svježi raviolji s mesom, pakirani, kuhani
+c25159	Tagine od ovčetine
+c25162	Zapečeno povrće
+c25163	Goveđe mesne okruglice, pečene
+c25164	Osso buco
+c25169	Kineski specijaliteti ili knedle, pakirani
+c25172	Meso u umaku (prosjek)
+c25173	Teleći odrezak, pohani, pečeni
+c25174	Piletina u umaku od curryja i kokosovog mlijeka
+c25175	Mulukhija s govedinom, domaća
+c25181	Svježi raviolji sa sirom, pakirani, sirovi
+c25182	Svježi raviolji sa sirom i povrćem, pakirani, sirovi
+c25183	Rezanci s kozicama, prženi na tavi
+c25184	Bijela riža s piletinom, pakirana, kuhana
+c25185	Bijela riža s povrćem i mesom, pakirana
+c25186	Mesne okruglice od svinjetine i govedine (švedske), pakirane
+c25187	Rižoto s povrćem, pakirani
+c25188	Rižoto s plodovima mora, pakirani
+c25189	Rižoto sa sirevima, pakirani
+c25190	Piletina na baskijski način, pakirana
+c25192	Raviolji s povrćem u umaku od rajčice, konzerva
+c25193	Svježi raviolji s povrćem, pakirani, kuhani
+c25194	Mesne okruglice od govedine i janjetine (kefta), pakirane, sirove
+c25195	Pastirska pita s patkom, pakirana
+c25196	Rista (patlidžan, rajčica, luk), pakirana
+c25198	Tjestenina u umaku od sira, pakirana
+c25199	Rösti od povrća, predprženi, smrznuti
+c25200	Svinjska plećka u umaku od senfa, pakirana
+c25201	Goveđi jezik u umaku od madeire, pakirani
+c25203	Svježi raviolji s povrćem, pakirani, sirovi
+c25204	Pileći tagine, pakirani
+c25205	Chop suey (svinjetina ili piletina), pakirani
+c25207	Svinjetina u umaku od karamele, pakirana
+c25208	Rösti od povrća, predprženi, smrznuti, pečeni
+c25210	Punjeni losos, pakirani
+c25211	Goveđe mesne okruglice u umaku od rajčice, pakirane
+c25213	Teleći smotuljak (paupiette), pakirani, pečeni u pećnici
+c25216	Punjena tjestenina (npr. raviolji), kuhana
+c25217	Sarma od vinove loze s rižom (dolma), ocijeđena, pakirana
+c25218	Lazanje ili kaneloni s povrćem, pakirani, pečeni
+c25219	Lazanje ili kaneloni s povrćem i kozjim sirom, pakirani, pečeni
+c25223	Burger ili zalogaji od soje i pšenice (veganski)
+c25224	Burger ili zalogaji od soje i pšenice (nije veganski)
+c25225	Pšenični nuggetsi (bez soje)
+c25226	Nuggetsi od soje i pšenice (nisu veganski)
+c25227	Nuggetsi od soje i pšenice (veganski)
+c25228	Odrezak od soje i pšenice, pohani (nije veganski)
+c25229	Odrezak od soje i pšenice, pohani (veganski)
+c25230	Odrezak od soje, pšenice i sira, cordon bleu
+c25231	Raviolji s tofuom u umaku od rajčice
+c25232	Biljna kobasica od seitana
+c25233	Burger od žitarica sa sirom (bez soje)
+c25234	Burger od žitarica s povrćem (bez soje)
+c25399	Puževi u lisnatom tijestu, pakirani
+c25400	Croque-monsieur (topli sendvič sa šunkom i sirom), domaći
+c25401	Sir u lisnatom tijestu
+c25402	Meso u lisnatom tijestu, pakirano
+c25403	Hot dog, pakirani
+c25405	Quiche Lorraine (s jajima i slaninom), pakirani
+c25409	Palačinka sa šunkom, pakirana
+c25410	Palačinka sa sirom, šunkom i bešamelom, pakirana
+c25411	Palačinka s gljivama i bešamelom, pakirana
+c25412	Vol-au-vent s mesom ili peradi
+c25414	Cheeseburger, brza hrana
+c25415	Dupli cheeseburger, brza hrana
+c25416	Riblji burger, brza hrana
+c25417	Pita s povrćem, pakirana
+c25418	Kroasan sa šunkom
+c25419	Proljetna rolica, svježa
+c25420	Proljetna rolica
+c25428	Sendvič u pita kruhu s kebabom i povrćem
+c25429	Sendvič u baguetteu s kebabom i povrćem
+c25431	Sendvič u baguetteu s tunom, salatom, rajčicom i majonezom
+c25433	Karipske riblje krokete (acras)
+c25434	Sendvič u panini kruhu s pršutom, mozzarellom i rajčicom
+c25435	Pizza sa šunkom i sirom, pakirana
+c25437	Mala princes krafna sa sirom (gougère)
+c25438	Punjeni brik od filo tijesta (kozice, povrće, meso), domaći
+c25444	Pita od sira, pakirana
+c25454	Provansalski tart, pakirani
+c25456	Sushi ili maki s plodovima mora
+c25457	Pizza bolonjez s mesom, pakirana
+c25459	Burrito
+c25460	Fajitas
+c25462	Pizza s chorizom ili salamom, pakirana
+c25463	Pizza s plodovima mora, pakirana
+c25464	Pizza s lososom, pakirana
+c25468	Pizza s kozjim sirom i slaninom, pakirana
+c25472	Pizza s povrćem ili četiri godišnja doba, pakirana
+c25475	Sendvič u baguetteu s tvrdo kuhanim jajem, salatom, rajčicom i maslacem
+c25476	Sendvič u baguetteu s piletinom, salatom, rajčicom i majonezom
+c25477	Pizza sa sirom i gljivama, pakirana
+c25478	Pizza četiri sira, pakirana
+c25479	Njoki od griza, kuhani
+c25485	Sendvič u baguetteu sa šunkom i ementalerom, pakirani
+c25488	Sendvič u baguetteu s dimljenim lososom i maslacem
+c25490	Sendvič u baguetteu s tunom, kukuruzom i povrćem, pakirani
+c25502	Pileći burger, brza hrana
+c25503	Vol-au-vent s ribom i plodovima mora
+c25504	Ražnjić od peradi
+c25505	Goveđi ražnjić
+c25506	Miješani mesni ražnjić
+c25508	Šunka i sir u lisnatom tijestu
+c25509	Savojski fondue od sira, pakirani
+c25510	Njoki od krumpira, kuhani
+c25511	Punjeno povrće (bez rajčice)
+c25512	Nuggetsi od peradi
+c25513	Pan bagnat (sendvič sa salatom, tunom, inćunima i maslinama)
+c25516	Pizza (prosjek)
+c25517	Sendvič u baguetteu sa šunkom i maslacem
+c25518	Sendvič u baguetteu s camembertom i maslacem
+c25519	Sendvič u baguetteu s paštetom i kiselim krastavcima
+c25520	Sendvič u baguetteu sa suhom kobasicom i maslacem
+c25521	Sendvič u baguetteu sa šunkom, ementalerom i maslacem
+c25522	Sendvič (prosjek)
+c25523	Kanapei, pakirani
+c25524	Provansalske rajčice (punjene češnjakom i peršinom), domaće
+c25525	Preljev za pizzu
+c25528	Pizza s lukom, inćunima i crnim maslinama, pakirana
+c25529	Pita s lukom, pakirana
+c25530	Sendvič u baguetteu s povrćem i majonezom
+c25531	Sendvič u baguetteu s puretinom, salatom, rajčicom i majonezom
+c25532	Sendvič u baguetteu s jajem, salatom, rajčicom i majonezom
+c25533	Sendvič u baguetteu sa svinjetinom, salatom, rajčicom i majonezom
+c25535	Sendvič u baguetteu s merguezom, kečapom i senfom
+c25536	Sendvič u baguetteu sa salamom i maslacem
+c25537	Carpaccio od lososa, s marinadom
+c25538	Goveđi carpaccio, s marinadom
+c25539	Riblji ražnjić
+c25540	Ražnjići s kozicama
+c25541	Janjeći ražnjić
+c25542	Croque-madame (topli sendvič sa šunkom, sirom i jajem)
+c25543	Sendvič u baguetteu (prosjek)
+c25544	Sendvič od tost kruha, razni nadjevi, pakirani
+c25546	Pohani sir sa šunkom
+c25547	Topli sendvič sa šunkom i sirom, pakirani
+c25548	Pizza sa šunkom, sirom i gljivama (capricciosa), pakirana
+c25549	Palačinka sa sirom i bešamelom, pakirana
+c25550	Flammkuchen (tanka pita s lukom, vrhnjem i slaninom), pakirani
+c25551	Pohano meso, perad ili riba, domaće, sirovo
+c25552	Palačinka sa sirom, šunkom, gljivama i bešamelom, pakirana
+c25553	Pita s porilukom, pakirana
+c25555	Pita s lososom, pakirana
+c25556	Pohano povrće (pakore)
+c25557	Brik od filo tijesta s jajem, domaći
+c25558	Brik od filo tijesta s govedinom
+c25559	Brik od filo tijesta s krumpirom, domaći
+c25560	Pita sa svinjetinom i rieslingom, pakirana
+c25561	Pita s rajčicom, pakirana
+c25562	Palačinka s jajem, šunkom i sirom, pakirana
+c25564	Pita s Jakobovim kapicama, pakirana
+c25565	Yakitori (japanski ražnjići s umakom)
+c25566	Svinjski ražnjić, sirovi
+c25568	Pastilla s piletinom (pita), pakirana
+c25570	Pizza sa slaninom, lukom i sirom, pakirana
+c25571	Falafel
+c25572	Palačinka s kapicama, pakirana
+c25573	Slana pita (prosjek)
+c25574	Sendvič od integralnog tosta sa šunkom, povrćem i sirom, pakirani
+c25575	Sendvič od integralnog tosta s tunom, povrćem i majonezom, pakirani
+c25576	Sendvič od integralnog tosta sa šunkom i sirom, pakirani
+c25577	Sendvič od integralnog tosta s piletinom, povrćem i majonezom, pakirani
+c25578	Slano lisnato pecivo (prosjek)
+c25579	Njoki, kuhani (prosjek)
+c25580	Vol-au-vent, punjeni (prosjek)
+c25581	Palačinka s gljivama i bešamelom, pakirana, pečena
+c25582	Proljetna rolica s piletinom, pakirana, pečena
+c25583	Proljetna rolica sa svinjetinom, pakirana, pečena
+c25584	Proljetna rolica s kozicama ili rakovicom, pakirana, pečena
+c25585	Goveđi ražnjić s povrćem, pečeni
+c25586	Ražnjić od peradi s povrćem, pečeni
+c25587	Pastirska pita s patkom, pakirana, pečena
+c25588	Zapečeno povrće s bešamelom
+c25589	Biljne okruglice od pšenice ili soje
+c25590	Falafel, pakirani
+c25591	Biljni burger od leće, soje i povrća
+c25592	Biljni burger od seitana i povrća
+c25593	Biljni burger od pšenice i soje (veganski)
+c25594	Biljni burger od pšenice i soje (nije veganski)
+c25595	Biljni burger od soje i sira
+c25596	Biljni burger od soje i povrća
+c25597	Biljni burger od soje, sira i povrća
+c25598	Seitan
+c25600	Celer u remulad umaku, pakirani
+c25601	Salata od tune i povrća, konzerva
+c25602	Salata od mesa ili ribe, konzerva
+c25604	Zelena salata, sirova, nezačinjena
+c25605	Marinirane gljive na grčki način, pakirane
+c25606	Krumpir salata, domaća
+c25608	Tabule, pakirani
+c25609	Krumpir salata (piemontese), pakirana
+c25610	Salata od goveđe njuške s preljevom
+c25614	Salata od riže, konzerva
+c25615	Salata od tjestenine, vegetarijanska
+c25616	Salata od povrća, bez preljeva (prosjek)
+c25619	Salata od tjestenine s povrćem, mesom ili ribom, pakirana
+c25620	Guacamole, pakirani
+c25621	Humus, pakirani
+c25623	Pita sa sirom Maroilles, pakirana
+c25624	Namaz od patlidžana, pakirani
+c25625	Palačinka s ribom ili plodovima mora, pakirana
+c25626	Francuska salata (povrće na kockice s umakom), pakirana
+c25628	Cezar salata (piletina, krutoni, umak), pakirana
+c25629	Vegetarijanska salata s bulgurom ili kvinojom i povrćem, pakirana
+c25635	Lazanje ili kaneloni s kozjim sirom i špinatom, pakirani
+c25900	Juha od leće, gotova, za podgrijavanje
+c25901	Pileća juha s povrćem, gotova, za podgrijavanje
+c25903	Juha od miješanog povrća, gotova, za podgrijavanje
+c25904	Juha od ribe ili rakova, gotova, za podgrijavanje
+c25905	Juha od miješanog povrća, instant, pripremljena
+c25907	Juha od poriluka i krumpira, gotova, za podgrijavanje
+c25908	Pileća juha s rezancima, gotova, za podgrijavanje
+c25909	Temeljac od mesa i povrća iz kocke, pripremljeni
+c25910	Juha od luka, gotova, za podgrijavanje
+c25912	Juha od gljiva, gotova, za podgrijavanje
+c25913	Juha od mrkve, gotova, za podgrijavanje
+c25914	Juha od rajčice, gotova, za podgrijavanje
+c25915	Čorba s mesom i frikom
+c25916	Minestrone, gotov, za podgrijavanje
+c25917	Juha s pistouom (bosiljak, češnjak, maslinovo ulje), instant, pripremljena
+c25918	Temeljac od mesa i povrća, kocka ili prah
+c25919	Juha od ribe ili rakova, instant, pripremljena
+c25923	Azijska juha s rezancima, instant, pripremljena
+c25924	Marokanska juha (harira), instant, pripremljena
+c25925	Juha od poriluka i krumpira, instant, pripremljena
+c25928	Pileća juha s povrćem, instant, pripremljena
+c25930	Goveđi temeljac iz kocke, pripremljeni
+c25932	Juha od šparoga, instant, pripremljena
+c25933	Juha od rajčice s rezancima, gotova, za podgrijavanje
+c25934	Juha od žitarica i povrća, instant, pripremljena
+c25935	Juha od rajčice, instant, pripremljena
+c25936	Juha od gljiva, instant, pripremljena
+c25942	Juha od luka, instant, pripremljena
+c25945	Juha od bundeve, gotova, za podgrijavanje
+c25947	Pileći temeljac iz kocke, pripremljeni
+c25948	Temeljac od povrća iz kocke, pripremljeni
+c25949	Juha od rajčice s rezancima, instant, pripremljena
+c25950	Pileća juha s rezancima, instant, pripremljena
+c25953	Juha s pistouom (bosiljak, češnjak, maslinovo ulje), gotova, za podgrijavanje
+c25954	Juha od bundeve, instant, pripremljena
+c25955	Azijska juha s rezancima, gotova, za podgrijavanje
+c25956	Minestrone, instant, pripremljeni
+c25957	Juha od potočarke, instant, pripremljena
+c25958	Juha od potočarke, gotova, za podgrijavanje
+c25962	Juha od povrća sa sirom, gotova, za podgrijavanje
+c25963	Juha od zelenog povrća, gotova, za podgrijavanje
+c25964	Juha od zelenog povrća, instant, pripremljena
+c25965	Juha od graška, gotova, za podgrijavanje
+c25967	Gazpacho, hladna juha, pakirana
+c25968	Juha od šparoga, gotova, za podgrijavanje
+c25969	Juha (prosjek)
+c25970	Temeljac od mesa i povrća, s masti, kocka ili prah
+c25971	Temeljac od mesa i povrća, bez masti, kocka ili prah
+c25972	Miso juha, instant, pripremljena
+c25995	Skuša, pečeni file, konzerva, ocijeđena
+c25997	Bakalar, kuhani (prosjek)
+c25998	Haringa, dimljena, file
+c25999	Inćuni, smotani fileti s kaparima, polukonzerva, ocijeđeni
+c26000	Inćuni, fileti u ulju, polukonzerva, ocijeđeni
+c26001	Pastrvski grgeč, sirovi
+c26002	Iverak, pohani, prženi
+c26003	Iverak, kuhani na pari
+c26004	Ikra grbonje (lumpfish), polukonzerva
+c26005	Kavijar, polukonzerva
+c26006	Aljaška kolja, sirova
+c26008	Vahnja (haddock), kuhana na pari
+c26009	Atlantski halibut, sirovi
+c26010	Haringa, marinirana ili rolmops
+c26011	Haringa, sirova
+c26012	Haringa, pržena
+c26013	Haringa, dimljena
+c26014	Haringa, pečena na roštilju ili tavi
+c26015	Saj (crni bakalar), kuhani
+c26016	Limanda, pohana, pržena
+c26017	Limanda, kuhana na pari
+c26018	Grdobina, sirova
+c26020	Skuša, pržena
+c26021	Pišmolj, prženi
+c26022	Pišmolj, kuhani na pari
+c26024	Bakalar, soljeni, kuhani u vodi
+c26025	Bakalar, kuhani na pari
+c26026	Cipal, pečeni
+c26027	Srdela u umaku od rajčice, konzerva, ocijeđena
+c26028	Riblji štapići ili krokete, prženi
+c26029	Riba, pohana, smrznuta, sirova
+c26030	Riba, pohana, pržena
+c26031	Raža, pečena
+c26033	Mačka (morski pas), kuhana
+c26034	Srdele u ulju, konzerva, ocijeđene
+c26035	Srdele u umaku od rajčice, konzerva, ocijeđene
+c26038	Losos, kuhani na pari
+c26041	Tuna, pečena
+c26042	Oblić (romb), divlji, sirovi
+c26044	Oslić, sirovi
+c26046	Surimi štapići, kriške ili ribani, s okusom rakovice
+c26047	Saj (crni bakalar), smrznuti, sirovi
+c26051	Skuša, sirova
+c26052	Raža, sirova
+c26053	Tuna, sirova
+c26054	Riba u umaku, smrznuta
+c26055	Iverak, sirovi
+c26056	Ikra bakalara, dimljena
+c26057	Iverak (limanda), sirovi
+c26058	List, sirovi
+c26059	List, kuhani na pari
+c26060	List, pečeni u pećnici
+c26061	List, kuhani u vodi
+c26062	List, prženi
+c26063	Škrpina, sirova
+c26064	Žutoperajna tuna, sirova
+c26068	Prugasta tuna, sirova
+c26069	Plavoperajna tuna, sirova
+c26072	Lubin, sirovi
+c26073	Raža, kuhana u temeljcu
+c26074	Mačka (morski pas), sirova
+c26075	Lubin, atlantski, sirovi
+c26076	Bijeli tuna, sirova
+c26077	Bijeli tuna, kuhana na pari pod tlakom
+c26079	Inćun, sirovi
+c26080	Orada, sirova, divlja
+c26081	Grdobina, pečena na roštilju
+c26082	Sabljarka, sirova
+c26083	Japanski gavun, sirovi
+c26084	Patarača (megrim), sirova
+c26085	Trlja, sirova
+c26086	Skuša, file u umaku od rajčice, konzerva, ocijeđena
+c26087	Skuša, dimljena
+c26090	Vahnja (haddock), dimljena
+c26091	Cipal, sirovi
+c26092	Morska pastrva, sirova
+c26093	Sabljarka, pečena
+c26094	Oblić (romb), pečeni
+c26095	Pišmolj, sirovi
+c26096	Skuša, file u umaku od senfa, konzerva, ocijeđena
+c26097	Skuša, file u bijelom vinu, konzerva, ocijeđena
+c26098	Bakalar, soljeni, sušeni
+c26099	Kantar, sirovi
+c26100	Bukva, sirova
+c26101	Palamida, sirova
+c26102	Lokarda, sirova
+c26103	Zubatac, sirovi
+c26104	Kovač (Sveti Petar), sirovi
+c26106	Kokot (lastavica), sirovi
+c26107	Kavala, sirova
+c26108	Kapelin, sirovi
+c26109	Rumenac okan, sirovi
+c26110	Trlja, kuhana na pari
+c26111	Salpa, sirova
+c26113	Šnjur, sirovi
+c26119	Losos, konzerva, ocijeđeni
+c26120	Oslić, pirjani
+c26122	Vahnja (haddock), sirova
+c26123	Skuša u salamuri, konzerva, ocijeđena
+c26124	Pišmolj, pohani
+c26126	Vahnja (haddock), pečena na roštilju ili tavi
+c26127	Ugor, sirovi
+c26128	Repaš tupoglavi, sirovi
+c26129	Bakalar ugotica (pollack), sirovi
+c26130	Ling (morska štuka), sirovi
+c26133	Ugotica (pouting), sirova
+c26134	Saj (crni bakalar), sirovi
+c26135	Limanda, sirova
+c26140	Riba, kuhana (prosjek)
+c26141	Jetra bakalara, sirova
+c26142	Jetra bakalara, konzerva, ocijeđena
+c26146	Pagar (snapper), sirovi
+c26147	Pagar (snapper), kuhani
+c26148	Škrpina, kuhana na pari
+c26151	Ikra pastrve, konzerva
+c26152	Aljaška kolja, dimljena
+c26153	Repatica (sabljarka), sirova
+c26154	Grenlandski halibut, sirovi
+c26157	Šarun, golemi (crevalle jack), sirovi
+c26159	Šarun, sirovi
+c26161	Losos, divlji, sirovi
+c26162	Morski pas, sirovi
+c26166	Iglica (riba), sirova
+c26168	Grbonja (lumpfish), sirova
+c26170	Deverika, sirova
+c26171	Arktička zlatovčica, sirova
+c26172	Pjegavi vučjak (riba)
+c26173	Papalina, sirova
+c26174	Oblić (romb), sirovi
+c26175	Ozimica (bijela riba), sirova
+c26177	Inćuni, soljeni (polukonzerva)
+c26178	Kirnja, sirova
+c26179	Bijeli tuna, u maslinovom ulju, konzerva, ocijeđena
+c26181	Žutoperajna tuna u salamuri, konzerva, ocijeđena
+c26186	Skuša, marinirana
+c26187	Inćuni, marinirani, pakirani
+c26192	Kolja (pollock), kuhana
+c26194	Manjić, sirovi
+c26200	Jezik (list), sirovi
+c26201	Oblić (romb), uzgojeni, sirovi
+c26205	Lubin, sirovi, divlji
+c26208	Grdobina (Lophius budegassa), sirova
+c26210	Bodeljka (crveni grgeč), sirova
+c26211	Losos, uzgojeni, iz mikrovalne
+c26213	Repaš (grenadir), sirovi
+c26214	Plavi oslić (hoki), sirovi
+c26217	Losos, uzgojeni, kuhani u vodi
+c26219	Lastavica (riba), sirova
+c26222	Kantar, pečeni
+c26229	Losos, pečeni na roštilju ili tavi
+c26230	Losos, uzgojeni, pečeni
+c26231	Srdele, fileti bez kosti u maslinovom ulju, konzerva, ocijeđene
+c26232	Haringa, dimljena, u ulju
+c26233	Kapski oslić, sirovi
+c26234	Ling (morska štuka), kuhani
+c26235	Šnjur, posni (proljeće, ljeto), sirovi
+c26236	Šnjur, masni (jesen, zima), sirovi
+c26237	Haringa, posna, sirova
+c26238	Haringa, masna, sirova
+c26239	Surimi punjen sirom
+c26240	Gavuni (sitna riba), za prženje, sirovi
+c26241	Modrulj, file bez kože, sirovi
+c26242	Tuna u komadićima, u umaku od rajčice, konzerva, ocijeđena
+c26243	Tuna u umaku od rajčice, konzerva
+c26244	Trlja, file s kožom, smrznuta, sirova
+c26245	Tuna u komadićima, u suncokretovom ulju, konzerva, ocijeđena
+c26247	Grenlandski halibut, kuhani na pari
+c26248	List, pečeni na roštilju
+c26249	Bijela riba bez kože, kuhana
+c26250	Morska bijela riba bez kože, kuhana
+c26256	Palačinka sa šunkom i gljivama u umaku od sira, instant, pripremljena
+c26257	Ribana mrkva s umakom, pakirana
+c26258	Salata od cikle s umakom, pakirana
+c26259	Salata od kupusa (coleslaw), pakirana
+c26261	Salata od leće s dimljenom kobasicom, pakirana
+c26262	Grčka salata s umakom, pakirana
+c26263	Salata od riže (nicoise) s umakom, pakirana
+c26264	Njoki od krumpira, sirovi
+c26265	Njoki od griza, sirovi
+c26266	Kroasan sa šunkom i sirom, pakirani
+c26267	Pita s kozjim sirom i špinatom, pakirana
+c26268	Pita s lignjama i ljutim umakom od rajčice, pakirana
+c26269	Tabule s piletinom, pakirani
+c26270	Pizza s tunom, pakirana
+c26271	Pizza s kebabom, pakirana
+c26272	Pizza s piletinom, pakirana
+c26273	Pizza sa sirom za raclette i slaninom, pakirana
+c26274	Pizza s pršutom, pakirana
+c26275	Ikra lososa, polukonzerva
+c26999	Jegulja, kuhana (prosjek)
+c27000	Jegulja, pečena
+c27001	Jegulja, kuhana u vodi
+c27002	Štuka, pečena
+c27003	Šaran, sirovi, iz uzgoja
+c27004	Šaran, pečeni
+c27005	Grgeč, pečeni
+c27007	Pastrva, kuhana na pari
+c27008	Pastrva, uzgojena, sirova
+c27009	Kalifornijska pastrva, sirova, uzgojena
+c27010	Grgeč, sirovi
+c27011	Štuka, sirova
+c27012	Jesetra, sirova
+c27014	Kalifornijska pastrva, uzgojena, pečena
+c27015	Kalifornijska pastrva, uzgojena, kuhana na pari
+c27016	Jegulja, sirova
+c27017	Američki somić, sirovi
+c27018	Pangasius, fileti, kuhani
+c27019	Tilapija, sirova
+c27021	Morska pastrva (lososova pastrva), sirova
+c27023	Manić, sirovi
+c27024	Smuđ, sirovi
+c27025	Nilski grgeč, sirovi
+c27029	Pastrva, uzgojena, dimljena
+c28001	Svinjska plećka, sirova
+c28002	Svinjska potrbušina, sirova
+c28003	Svinjski kare, sirovi
+c28004	Svinjska koljenica, sirova
+c28007	Svinjski kare, pečeni
+c28009	Svinjska plećka, sirova
+c28010	Svinjska plećka, pečena
+c28100	Svinjski kotlet, sirovi
+c28102	Svinjski odrezak od buta (šnicl), sirovi
+c28103	Svinjski odrezak od buta (šnicl), pečeni
+c28104	Svinjska rebra (kare), sirova
+c28105	Svinjska rebra (kare), pečena
+c28201	Svinjski lungić, posni, sirovi
+c28202	Svinjski lungić, pečeni
+c28203	Svinjski file (filet mignon), pečeni
+c28204	Svinjski file (filet mignon), sirovi
+c28205	Svinjetina, meso, pečeno (prosjek)
+c28300	Svinjsko pečenje, sirovo
+c28301	Svinjsko pečenje, pečeno
+c28400	Svinjska rebarca, sirova
+c28401	Svinjska rebarca, pirjana
+c28460	Svinjski odrezak od buta, sirovi
+c28461	Svinjski odrezak od buta, pečeni
+c28470	Svinjska leđna slanina, bez kože, sirova
+c28471	Svinjski podbradak, bez kože, sirovi
+c28472	Svinjska plećka, donji dio, bez kože, masti i kosti, sirova
+c28473	Svinjski but, bez kože, masti i kosti, sirovi
+c28474	Svinjska koljenica, bez kože, masti i kosti, sirova
+c28475	Svinjski obrezak 90/10, sirovi
+c28476	Svinjski obrezak 80/20, sirovi
+c28477	Svinjska plećka, gornji dio, bez kože, masti i kosti, sirova
+c28479	Svinjska potrbušina, bez slabine, sirova
+c28480	Svinjetina, unutarnji dio slabine, sirova
+c28501	Slanina na kockice, sirova
+c28502	Svinjska potrbušina, dimljena, sirova (slanina)
+c28503	Bresaola
+c28504	Slanina na kockice, pečena
+c28505	Corned beef, konzerva
+c28530	Svinjsko uho, soljeno
+c28540	Svinjske nogice, soljene
+c28550	Svinjska potrbušina, soljena
+c28700	Svinjski but za kuhanje ili pečenje
+c28720	Dimljena slanina na kockice, sirova
+c28725	Dimljena slanina na kockice, pečena
+c28801	Pršut, dimljeni
+c28802	Pršut, sušeni, bez masti i kore
+c28804	Pršut, dimljeni, s manje masti
+c28811	Pršut Bayonne, dimljeni
+c28812	Pršut, sušeni
+c28844	Pršut Parma
+c28845	Pršut Serrano
+c28850	Coppa (sušeni svinjski vrat)
+c28858	Pancetta, sušena
+c28860	Sušena govedina (Bündnerfleisch)
+c28900	Kuhana šunka, prvoklasna
+c28901	Kuhana šunka, prvoklasna, s korom
+c28902	Kuhana šunka, prvoklasna, bez kore
+c28905	Šunka s kosti, pirjana
+c28906	Kuhana šunka, prvoklasna, bez kore i masti
+c28907	Kuhana šunka, prvoklasna, s manje soli
+c28910	Kuhana šunka, izbor
+c28911	Kuhana svinjska plećka, izbor
+c28912	Kuhana šunka, izbor, s korom
+c28913	Kuhana šunka, izbor, bez kore i masti
+c28917	Kuhana šunka, okrugla
+c28922	Šunka, kockice ili mljevena
+c28924	Kuhana svinjska plećka, bez kore i masti
+c28925	Kuhana šunka, pariška, bez kore i masti
+c28927	Mljeveno meso peradi
+c28929	Pureća ili pileća šunka, kockice ili mljevena
+c28960	Kuhana šunka od koljenice
+c28963	Pileća šunka, narezana
+c28964	Pureća šunka, narezana
+c28976	Salamurena pečena perad, kuhana
+c29209	Sojino mlijeko s voćnim sokom, pakirano
+c30005	Kobasica chipolata, pečena
+c30011	Tuluška kobasica, pečena
+c30050	Kobasičarsko meso, sirovo
+c30051	Kobasičarsko meso, čista svinjetina, sirovo
+c30052	Kobasičarsko meso, svinjetina i govedina, sirovo
+c30102	Dimljena kobasica, sirova
+c30104	Kobasica iz Morteaua
+c30105	Kobasica iz Montbéliarda
+c30108	Kobasica iz Morteaua, kuhana u vodi
+c30110	Tuluška kobasica, sirova
+c30115	Kobasica chipolata, tanka, sirova
+c30125	Dimljena alzaška kobasica (Landjäger)
+c30130	Kobasica od peradi, delikatesna
+c30131	Kobasica od peradi
+c30150	Kobasica merguez, sirova
+c30152	Kobasica merguez, čista govedina, sirova
+c30153	Kobasica merguez, svinjetina i govedina, sirova
+c30154	Kobasica merguez, govedina, ovčetina i svinjetina, sirova
+c30155	Kobasica merguez, govedina i ovčetina, pečena
+c30156	Kobasica merguez, govedina i ovčetina, sirova
+c30176	Jetrena kobasica (jetrenica)
+c30177	Kobasica diot (Savoja), sirova
+c30181	Sojino mljeveno meso
+c30300	Suha kobasica
+c30301	Suha kobasica, čista svinjetina
+c30302	Suha kobasica, čista svinjetina, prvoklasna
+c30304	Suha kobasica rosette
+c30309	Kobasica, sušena
+c30311	Suha kobasica s orasima ili lješnjacima
+c30315	Ljuta svinjska kobasica s paprikom (chorizo)
+c30316	Suha ljuta svinjska kobasica s paprikom (chorizo)
+c30317	Ljuta svinjska kobasica s paprikom (chorizo), velike kriške
+c30351	Salama, čista svinjetina
+c30352	Salama, svinjetina i govedina
+c30366	Salama, danska
+c30700	Kobasica s češnjakom
+c30701	Kuhana kobasica, čista svinjetina
+c30705	Pariška kobasica
+c30706	Pariška kobasica, dimljena
+c30707	Kobasica u briošu, pečena
+c30730	Cervelat (hrenovka)
+c30731	Cervelat iz Obernaija (Alzas)
+c30732	Cervelat, čista svinjetina s češnjakom
+c30742	Strasburška kobasica (hrenovka)
+c30746	Koktel kobasice
+c30750	Bečka kobasica (hrenovka), svinjetina i teletina, sirova
+c30764	Kobasica od šunke
+c30766	Pivska kobasica
+c30778	Kobasica od jezika s pistacijama
+c30780	Kobasica (prosjek)
+c30789	Mortadela
+c30790	Mortadela, čista svinjetina
+c30791	Mortadela od svinjetine i govedine
+c30797	Mortadela s pistacijama, čista svinjetina
+c30801	Konjska kobasica, tipa cervelat
+c30900	Suhomesnato i kobasice (prosjek)
+c31000	Čokoladna pločica s keksom
+c31001	Čokoladna pločica bez keksa
+c31002	Kokosova pločica u čokoladi
+c31003	Bomboni, sve vrste
+c31006	Džem ili marmelada (prosjek)
+c31007	Žvakaća guma, sa šećerom
+c31009	Mliječna čokolada s napuhanim žitaricama
+c31010	Bijela čokolada
+c31012	Čokoladni bombon ili pločica, s mliječnim punjenjem
+c31013	Sorbet na štapiću
+c31014	Voćni žele bomboni
+c31017	Smeđi šećer
+c31018	Mliječna čokolada s orašastim plodovima ili grožđicama
+c31020	Mliječna čokolada, bez šećera, sa sladilima
+c31021	Kandirana narančina kora
+c31023	Glazirani kesteni (marrons glacés)
+c31024	Džem od jagode
+c31026	Bijela čokolada s orašastim plodovima ili grožđicama
+c31027	Kandirano voće
+c31030	Tamna čokolada, bez šećera, sa sladilima
+c31033	Nugat
+c31034	Javorov sirup
+c31035	Sladoled u čokoladi
+c31036	Bademi u šećeru (dražeje)
+c31037	Džem od marelice
+c31038	Džem od višnje
+c31039	Marmelada od naranče
+c31040	Dulce de leche (karamel krema od mlijeka)
+c31041	Čokoladni bomboni sa šećernom glazurom
+c31042	Kikiriki u šećeru i čokoladi
+c31044	Vanilin šećer
+c31046	Tekuća karamela
+c31047	Želirni šećer za pekmez
+c31050	Sljezovi kolačići (marshmallow)
+c31053	Džem od šljive (pekmez)
+c31054	Žvakaća guma, bez šećera
+c31059	Tvrdi bomboni i lizalice
+c31060	Gumeni bomboni
+c31062	Džem od maline
+c31063	Čokoladni bomboni s orasima ili pralineom
+c31064	Sladilo saharin
+c31066	Čokoladni bomboni s orasima i pralineom
+c31067	Melasa od šećerne trske
+c31068	Džem od borovnice
+c31069	Tamna čokolada s voćem (naranča, malina, kruška)
+c31070	Tamna čokolada s orašastim plodovima ili grožđicama
+c31071	Čokoladna pločica sa sušenim voćem
+c31072	Tamna čokolada punjena mentom
+c31073	Čokoladna pločica s mliječnim punjenjem
+c31076	Šećer, light, s aspartamom
+c31077	Fruktoza
+c31079	Mliječna čokolada, punjena
+c31080	Tamna čokolada punjena pralineom
+c31081	Mekane karamele
+c31082	Voćni namaz, s manje šećera od klasičnog
+c31084	Mliječna čokolada punjena pralineom
+c31085	Tamna čokolada za kuhanje, više od 40 % kakaa
+c31086	Voćni žele, sve vrste
+c31087	Sladilo stevija
+c31089	Sirup od agave
+c31091	Čokoladni bomboni s vaflom
+c31092	Bomboni od dinje i badema na oblatni
+c31093	Sljezovi kolačići u čokoladi
+c31094	Tvrde karamele
+c31095	Žele od crvenog ribiza
+c31098	Toblerone, mliječna čokolada s nugatom
+c31099	Čokoladna pločica s mliječnim punjenjem i biskvitom
+c31100	Mliječna pločica od žitarica za doručak, obogaćena
+c31101	Pločica od žitarica s voćem, obogaćena
+c31102	Pločica od žitarica s čokoladom, obogaćena
+c31104	Pločica od žitarica, niskokalorična
+c31106	Pločica od žitarica s čokoladom
+c31108	Matična mliječ
+c31109	Pelud, djelomično sušeni
+c31110	Džem, s manje šećera
+c31111	Pelud, svježi
+c31113	Pločica od žitarica s voćem
+c31114	Pločica od žitarica s bademima ili lješnjacima
+c31115	Pločica od žitarica s čokoladom i voćem
+c31120	Čokoladna pločica
+c31121	Žvakaća guma (prosjek)
+c32000	Pahuljice za doručak, napuhana pšenica s medom ili karamelom, obogaćene
+c32001	Pahuljice za doručak, s čokoladom, nepunjene, obogaćene
+c32002	Pahuljice za doručak, bogate vlaknima, s voćem ili bez, obogaćene
+c32003	Pahuljice za doručak, slatke (prosjek)
+c32005	Kukuruzne pahuljice, obične, obogaćene
+c32006	Pahuljice za doručak, napuhana riža, obogaćene
+c32008	Pahuljice za doručak, bogate vlaknima, s čokoladom, obogaćene
+c32009	Pahuljice za doručak, pšenične s čokoladom, obogaćene
+c32011	Pahuljice za doručak, pšenične s čokoladom
+c32012	Pahuljice za doručak, napuhana riža s čokoladom
+c32013	Pahuljice za doručak, s čokoladom, nepunjene
+c32016	Pahuljice za doručak, punjene čokoladom ili čokoladom s lješnjacima, obogaćene
+c32017	Pahuljice za doručak, punjene čokoladom ili čokoladom s lješnjacima
+c32018	Pahuljice za doručak, punjene (ne čokoladom), obogaćene
+c32021	Pahuljice za doručak, dijetne, obične ili s medom, obogaćene
+c32022	Pahuljice za doručak, dijetne, s čokoladom, obogaćene
+c32023	Pahuljice za doručak, dijetne, s voćem, obogaćene
+c32025	Pahuljice za doručak, dijetne, sa sušenim voćem, obogaćene
+c32028	Pahuljice za doručak, dijetne, s čokoladom
+c32029	Pahuljice za doručak, dijetne, s voćem
+c32030	Pahuljice za doručak, dijetne, obične
+c32031	Pahuljice za doručak, slatke, obogaćene (prosjek)
+c32032	Pahuljice za doručak, slatke, neobogaćene (prosjek)
+c32107	Kukuruzne pahuljice, šećerne
+c32108	Hrskavi muesli s voćem, sušenim voćem i sjemenkama
+c32109	Hrskavi muesli s čokoladom
+c32110	Muesli od pahuljica (Bircher), s voćem ili sušenim voćem, obogaćeni
+c32111	Hrskavi muesli s voćem ili sušenim voćem, obogaćeni
+c32112	Hrskavi muesli s čokoladom, s voćem ili bez, obogaćeni
+c32113	Muesli od pahuljica (Bircher), s voćem ili sušenim voćem, bez šećera
+c32115	Pahuljice za doručak, napuhana pšenica s čokoladom, obogaćene
+c32116	Pahuljice za doručak, vrlo bogate vlaknima, obogaćene
+c32121	Kukuruzne pahuljice, šećerne, obogaćene
+c32123	Pšenične pahuljice s orasima, lješnjacima ili bademima, obogaćene
+c32128	Muesli od pahuljica (Bircher)
+c32129	Pahuljice za doručak, napuhani kukuruz s medom
+c32130	Kamut, integralni, napuhani
+c32131	Pahuljice za doručak, napuhana riža s čokoladom, obogaćene
+c32133	Pahuljice za doručak, napuhani kukuruz s medom, obogaćene
+c32134	Pahuljice za doručak, napuhane cjelovite žitarice, obogaćene
+c32135	Pahuljice za doručak, mješavina napuhanih žitarica, obogaćene
+c32136	Hrskavi muesli s kvinojom
+c32138	Muesli od pahuljica (Bircher), s voćem ili sušenim voćem
+c32139	Muesli od pahuljica, obogaćeni (prosjek)
+c32140	Zobene pahuljice, instant, sirove
+c32141	Muesli od pahuljica, neobogaćeni (prosjek)
+c34000	Kunić, meso, pirjano
+c34001	Kunić, meso, sirovo
+c34002	Kunić, meso, kuhano
+c34003	Divlji zec, meso, sirovo
+c34004	Divlji zec, meso, kuhano
+c34500	Žablji kraci, sirovi
+c34501	Žablji kraci, pečeni na tavi
+c36000	Kokoš, meso s kožom, sirovo
+c36001	Kokoš, samo meso, sirovo
+c36003	Piletina, meso, sirova
+c36005	Piletina, meso s kožom, pečena
+c36006	Pileći batak, meso, pečeni
+c36007	Piletina, bijela pasmina, meso s kožom, sirova
+c36008	Piletina, slobodni uzgoj, meso s kožom, sirova
+c36014	Kokoš za juhu, batak, sirovi
+c36016	Piletina, meso s kožom, sirova
+c36019	Pileći zabatak, meso, sirovi
+c36020	Piletina, očišćena, cijela, sirova
+c36022	Pileći donji batak, sirovi
+c36023	Pileća krilca s kožom, sirova
+c36024	Pileći batak, meso, sirovi
+c36027	Pileći nuggetsi, pohani
+c36029	Pileća prsa s kožom, sirova
+c36030	Pileći batak, meso, kuhani u vodi
+c36031	Pileći batak s kožom, kuhani u vodi
+c36032	Pileća prsa s kožom, pečena
+c36033	Pileća krilca s kožom, pečena
+c36035	Pileća krilca, marinirana, pečena
+c36036	Pureći odrezak, pohani
+c36037	Pileći batak s kožom, sirovi, organski
+c36038	Pileći batak s kožom, sirovi, Label Rouge
+c36039	Pileća prsa bez kože, sirova, organska
+c36040	Pileća prsa bez kože, sirova, Label Rouge
+c36041	Pileća prsa bez kože, pečena, organska
+c36050	Kopun, meso s kožom, sirovo
+c36051	Kopun, meso s kožom, pečeno
+c36100	Prepelica, meso s kožom, sirovo
+c36101	Prepelica, meso, sirovo
+c36102	Prepelica, meso s kožom, pečeno
+c36200	Patka, meso s kožom, pečeno
+c36201	Patka, meso, sirovo
+c36202	Patka, meso, pečeno
+c36203	Pačji batak s kožom, sirovi
+c36204	Patka, meso s kožom, sirovo
+c36205	Pačja prsa (magret), pečena na tavi
+c36206	Pačja prsa, file
+c36300	Puretina, meso s kožom, sirova
+c36301	Puretina, meso, sirova
+c36302	Puretina, meso, pečena
+c36305	Pureći batak, meso s kožom, sirovi
+c36307	Pureći batak, samo meso, sirovi
+c36308	Pureći odrezak, pečeni
+c36310	Pureće krilo, sirovo
+c36318	Pohani pureći ili teleći odrezak (milanski)
+c36401	Fazan, meso, sirovo
+c36402	Fazan, meso, pečeno
+c36403	Fazan, meso s kožom, sirovo
+c36500	Guska, meso, sirovo
+c36501	Guska, meso s kožom, sirovo
+c36502	Guska, meso, pečeno
+c36503	Guska, meso s kožom, pečeno
+c36600	Golub, sirovi
+c36602	Golub, meso, pečeno
+c36603	Pernata divljač, meso, kuhano (prosjek)
+c36700	Biserka, sirova
+c36702	Biserka, prsa, sirova
+c36703	Biserka, batak, sirovi
+c36800	Nojevo meso, sirovo
+c36801	Nojevo meso, kuhano
+c36900	Perad, kuhana (prosjek)
+c37000	Umak od vrhnja za pizzu (bijela pizza)
+c37001	Podloga za pizzu, sirova
+c37002	Umak od rajčice za pizzu
+c38104	Čips od kozica (prawn crackers)
+c38105	Kukuruzni čips (tortilla čips)
+c38106	Slani grickalice od krumpira, napuhane
+c38107	Mini perece ili slani štapići
+c38108	Slani grickalice od krumpira i soje, napuhane
+c38399	Slane grickalice
+c38400	Slani kukuruzni flips, bez kikirikija
+c38401	Slani krekeri, punjeni ili posuti sirom
+c38402	Slani krekeri, obični
+c38403	Slani krekeri, s manje masti
+c38404	Slani kukuruzni flips, s kikirikijem
+c38405	Slane grickalice od krumpira
+c38406	Kikiriki u glazuri
+c38407	Slane grickalice od lisnatog tijesta
+c38408	Hrskave slane palačinke sa sirom, pakirane
+c38500	Krutoni s češnjakom, biljem ili lukom, pakirani
+c39001	Milkshake, brza hrana
+c39200	Puding od čokolade, iz hladnjaka
+c39206	Čokoladni mousse, iz hladnjaka
+c39209	Krem karamel, iz hladnjaka
+c39210	Čokoladni mousse, pakirani
+c39211	Krema s jajima (čokolada, vanilija ili drugi okus), iz hladnjaka
+c39212	Riža na mlijeku, iz hladnjaka
+c39213	Krema brulee, iz hladnjaka
+c39214	Puding od vanilije, konzerva
+c39215	Šnenokle (snježne kugle u kremi), iz hladnjaka
+c39216	Voćni puding (clafoutis), pakirani
+c39218	Puding od griza, iz hladnjaka
+c39220	Voćni kup s kremom (liégeois), pakirani
+c39228	Voćni mousse, iz hladnjaka
+c39229	Puding od vanilije, iz hladnjaka
+c39230	Puding, iz hladnjaka (prosjek)
+c39232	Kolač od riže na mlijeku, konzerva
+c39233	Fondant od tamne čokolade s kremom, pakirani
+c39234	Čokoladni kolač s tekućom sredinom, pakirani
+c39235	Mousse sa šlagom (čokolada, kava, karamela ili vanilija), iz hladnjaka
+c39236	Prženi kruh u jajima (francuski tost)
+c39246	Puding od kave, iz hladnjaka
+c39247	Puding od karamele, iz hladnjaka
+c39248	Čokoladni mousse, biljni, pakirani
+c39400	Jaje-liker (eggnog), bezalkoholni
+c39401	Breskva Melba (sa sladoledom od vanilije i umakom od malina)
+c39500	Sladoled, sorbet ili ledena lizalica (prosjek)
+c39502	Sladoledna torta s pusicama (vacherin)
+c39503	Sladoled na štapiću, u čokoladi
+c39505	Puding, konzerva (prosjek)
+c39506	Puding od čokolade, konzerva
+c39509	Sladoled u kornetu
+c39511	Puding, iz hladnjaka ili konzerva (prosjek)
+c39512	Sladoledni kup (sundae)
+c39515	Sladoled u kutiji
+c39516	Sladoledni desert od lisnatog tijesta, za dijeljenje
+c39517	Smrznuti jogurt
+c39518	Pečena Aljaska (sladoled u pečenom bezeu)
+c39519	Kruška Belle Hélène (kruška s čokoladom i sladoledom od vanilije)
+c39520	Sladoled, premium, u kutiji
+c39521	Sladoled, premium, u čašici
+c39522	Sladoled u kornetu, mini
+c39523	Sladoled u čašici
+c39524	Sorbet u kutiji
+c39525	Sorbet u čašici
+c39526	Ledena lizalica
+c39528	Sorbet u kornetu
+c39529	Smrznuti nugat
+c39530	Smrznuti limun ili naranča punjeni sorbetom
+c39531	Sladoled u čašici za djecu
+c39532	Kup sladoleda od kave ili čokolade sa šlagom
+c39533	Sladoledna rolada
+c39534	Kup sladoleda Melba ili Belle Hélène
+c39700	Krema od vanilije (vanilin umak), pakirana
+c39710	Slastičarska krema (puding krema)
+c4000	Tapioka, sirova
+c40002	Janjeći mozak, sirovi
+c40003	Janjeći mozak, kuhani
+c40004	Svinjski mozak, pirjani
+c40005	Svinjski mozak, sirovi
+c40006	Teleći mozak, sirovi
+c40007	Teleći mozak, kuhani
+c4004	Čips od krumpira, obični ili s okusom
+c40052	Goveđe srce, sirovo
+c40053	Goveđe srce, kuhano
+c40054	Pileća srca, sirova
+c40055	Pureće srce, sirovo
+c40056	Pileća srca, kuhana
+c40057	Pureće srce, kuhano
+c40058	Janjeće srce, sirovo
+c40059	Janjeće srce, kuhano
+c40060	Svinjsko srce, sirovo
+c40062	Teleće srce, sirovo
+c4007	Mladi krumpir, kuhani u vodi
+c4008	Krumpir, oguljeni, sirovi
+c40102	Janjeća jetra, sirova
+c40103	Janjeća jetra, kuhana
+c40104	Goveđa jetra (junica), sirova
+c40105	Goveđa jetra (junica), kuhana
+c40106	Teleća jetra, sirova
+c40107	Teleća jetra, kuhana
+c40108	Jetra peradi, sirova
+c40109	Jetra peradi, kuhana
+c4011	Krumpir, konzerva, ocijeđeni
+c40110	Zečja jetra, sirova
+c40111	Pileća jetra, sirova
+c40113	Svinjska jetra, kuhana
+c40115	Pureća jetra, sirova
+c40116	Pileća jetra, kuhana
+c40118	Pureća jetra, kuhana
+c40119	Svinjska jetra, sirova
+c40120	Guščja jetra, sirova
+c40121	Pačja jetra, sirova
+c4013	Kroketi od krumpira, predprženi, smrznuti, sirovi
+c4014	Krumpir, kuhan na pari, vakuumiran
+c4015	Krumpir, pržen na tavi
+c4016	Pire krumpir u pahuljicama, s mlijekom ili vrhnjem
+c4017	Pire krumpir iz pahuljica, s punomasnim mlijekom i masnoćom
+c4019	Pire krumpir iz pahuljica, s polumasnim mlijekom i vodom, bez soli
+c4020	Krumpir dauphine, smrznuti, sirovi
+c40201	Teleći jezik, kuhani
+c40202	Goveđi jezik, sirovi
+c40203	Goveđi jezik, kuhani
+c40204	Teleći jezik, sirovi
+c40205	Svinjski jezik, sirovi
+c40207	Janjeći jezik, sirovi
+c4021	Krumpir dauphine, smrznuti, pečeni
+c4022	Pire krumpir u pahuljicama, obični
+c4023	Mladi krumpir, sirovi
+c4025	Krumpir na kriške, začinjeni, smrznuti, pečeni
+c4026	Krumpir, pečeni
+c4027	Krumpir na kockice, predprženi, smrznuti, pečeni
+c4028	Krumpir, oguljeni, kuhani u vodi
+c4029	Mladi krumpir, oguljeni, kuhani u vodi
+c40302	Janjeća brizla, sirova
+c40303	Janjeća brizla, kuhana
+c40304	Teleća brizla, sirova
+c40305	Teleća brizla, pržena na tavi
+c4032	Pomfrit, smrznuti, prženi u ulju
+c4034	Krumpir duchesse, smrznuti, pečeni
+c4035	Kroketi od krumpira, predprženi, smrznuti, pečeni
+c4036	Krumpir, pržen na guščjoj masti
+c4037	Čips, tradicionalni (kettle)
+c4038	Čips, s manje masti
+c4039	Rösti (pržene krumpir pogačice)
+c40401	Bubrezi, sve vrste, kuhani
+c40402	Goveđi bubrezi, sirovi
+c40403	Goveđi bubrezi, kuhani
+c40404	Svinjski bubrezi, sirovi
+c40405	Svinjski bubrezi, kuhani
+c40406	Janjeći bubrezi, pirjani
+c40407	Janjeći bubrezi, sirovi
+c40408	Teleći bubrezi, pirjani na tavi
+c40409	Teleći bubrezi, sirovi
+c4041	Pire krumpir sa sirom (aligot), pakirani
+c4042	Krumpir duchesse, smrznuti, sirovi
+c4043	Krumpir na kockice, predprženi, smrznuti, sirovi
+c4044	Pomfrit, smrznuti, predprženi, sirovi, za pećnicu
+c4045	Pomfrit, smrznuti, predprženi, za mikrovalnu
+c4046	Pomfrit, smrznuti, predprženi, sirovi, za prženje u ulju
+c4047	Pire krumpir (prosjek)
+c4048	Krumpir, kuhani (prosjek)
+c40502	Goveđe tripice, sirove
+c40600	Goveđa krv, sirova
+c40601	Iznutrice, kuhane (prosjek)
+c40700	Pileći želuci, sirovi
+c40701	Pačji želuci, konzerva
+c4090	Krumpirov škrob
+c4101	Batat, sirovi
+c4103	Batat, pire s vrhnjem
+c42000	Zamjenski obrok, niskokalorični, puding
+c42003	Zamjenski obrok, niskokalorični, gotov napitak
+c42004	Zamjenski obrok, niskokalorični, prah s obranim mlijekom
+c42005	Zamjenski obrok, niskokalorični, prah s obranim mlijekom, shake
+c42200	Sojin lecitin
+c5000	Pivo, tamno
+c5002	Pivo, jako (više od 8 %)
+c5003	Jabukovača (prosjek)
+c5004	Radler (pivo i limunada)
+c5005	Radler, pakirani (manje od 1 % alkohola)
+c5006	Jabukovača, suha
+c5007	Jabukovača, slatka
+c5008	Pivo, s malo alkohola (3 %)
+c5009	Pšenično pivo
+c5010	Pivo, specijalno (5 do 6 %)
+c5011	Pivo, opatijsko ili regionalno (različit postotak alkohola)
+c5020	Jabukovača
+c5021	Jabukovača, polusuha
+c5022	Jabukovača s okusom
+c5100	Pjenušavo voćno vino
+c51500	Mulukhija u prahu (sušeno lišće jute)
+c51502	Umak od mulukhije, domaći
+c51510	Frik (zelena tvrda pšenica), sirovi
+c51511	Frik (zelena tvrda pšenica), kuhani, bez soli
+c51550	Filo tijesto (khatfa), pakirano
+c5201	Pjenušac, bijeli
+c5207	Šampanjac
+c5209	Pjenušac, bijeli, s okusom
+c5210	Vino (prosjek)
+c5216	Vino, rose
+c53100	Banana za kuhanje (plantain), sirova
+c53101	Banana za kuhanje (plantain), kuhana
+c53200	Taro, gomolj, sirovi
+c53201	Taro, gomolj, kuhani
+c53502	Jam (slatki krumpir), oguljeni, sirovi
+c53503	Jam (slatki krumpir), oguljeni, kuhani u vodi
+c54031	Manioka (kasava), korijen, sirovi
+c54034	Manioka (kasava), korijen, kuhani
+c54500	Krušno drvo, plod, sirovi
+c58103	Bamija, kuhana, bez soli
+c6001	Junetina, rebra, sirova
+c6002	Junetina, plećka, sirova
+c6003	Junetina, vrat, odrezak, sirovi
+c6100	Junetina, rebrasti odrezak, posni, pečeni na roštilju ili tavi
+c6102	Junetina, but, sirovi
+c6103	Junetina, rebrasti odrezak, sirovi
+c6104	Junetina, but, pečeni
+c6105	Junetina, pečenica (sirloin), pečena u pećnici
+c6106	Junetina, frikando, sirovi
+c6110	Junetina, pečenica (sirloin), pečena na roštilju ili tavi
+c6111	Junetina, pečenica (sirloin), sirova
+c6116	Junetina, file (biftek), sirovi
+c6122	Junetina, kratka rebra, sirova
+c6123	Junetina, kratka rebra, pirjana
+c6130	Junetina, potrbušina, sirova
+c6131	Junetina, potrbušina, pečena na roštilju ili tavi
+c6140	Junetina, obrazi, sirovi
+c6141	Junetina, obrazi, pirjani ili kuhani
+c6150	Junetina, koljenica, sirova
+c6151	Junetina, koljenica, kuhana u vodi
+c6160	Junetina, šol, sirovi
+c6161	Junetina, šol, pečeni na roštilju ili tavi
+c6162	Junetina, šol, pečeni u pećnici
+c6202	Junetina, plećka, sirova
+c6204	Junetina, ošit (hanger), sirovi
+c6205	Junetina, ošit (hanger), pečeni na roštilju
+c6206	Junetina, ramstek, sirovi
+c6207	Junetina, ramstek, pečeni na roštilju
+c6208	Junetina, plećka, pečena na roštilju ili tavi
+c6210	Rostbif, pečeni
+c6211	Junetina, slabina (flank), pečena na roštilju ili tavi
+c6212	Junetina, slabina (flank), sirova
+c6214	Junetina, plećka, pečena u pećnici
+c6230	Junetina za gulaš, kuhana
+c6231	Junetina za gulaš, sirova
+c6240	Junetina, vrat, sirovi
+c6241	Junetina, vrat, pirjani
+c6251	Junetina, mljevena 5 %, pečena
+c6252	Junetina, mljevena 10 %, sirova
+c6253	Junetina, mljevena 10 %, pečena
+c6256	Junetina, mljevena 20 %, sirova
+c6257	Junetina, mljevena 20 %, pečena
+c6259	Junetina, mljevena, pečena (prosjek)
+c6260	Goveđi burger, 15 % masti, sirovi, pakirani
+c6270	Junetina, vrat, sirovi
+c6271	Junetina, vrat, pirjani ili kuhani
+c6310	Goveđi rep, kuhani u vodi
+c6311	Goveđi rep, sirovi
+c6510	Teleći kotlet, sirovi
+c6511	Teleći kotlet, pečeni na roštilju ili tavi
+c6512	Teleća slabina, pržena na tavi
+c6513	Teleća slabina, sirova
+c6522	Teleći lungić, sirovi
+c6523	Teleći lungić, pečeni na roštilju ili tavi
+c6524	Teleći lungić, pečeni u pećnici
+c6530	Teleći file, sirovi
+c6531	Teleći file, pečeni
+c6535	Teletina, mljevena 20 %, sirova
+c6536	Teletina, mljevena 15 %, sirova
+c6540	Teleća prsa, sirova
+c6550	Teleće pečenje, sirovo
+c6551	Teleće pečenje, pečeno
+c6560	Teleća plećka, sirova
+c6562	Teleća plećka, pečena na roštilju ili tavi
+c6563	Teleća plećka, pirjana ili kuhana
+c6564	Teletina, meso, pečeno (prosjek)
+c6580	Teleće nožice, sirove
+c6581	Teleća koljenica, pirjana ili kuhana
+c6582	Teleća glava, kuhana u vodi
+c6583	Teleća koljenica, sirova
+c6584	Bijelo meso, kuhano (prosjek)
+c6585	Crveno meso, kuhano (prosjek)
+c6590	Teleći vrat, sirovi
+c6591	Teleći vrat, pirjani ili kuhani
+c6900	Konjetina, meso, sirovo
+c6901	Konjetina, odrezak, sirovi
+c6902	Konjetina, meso, pečeno
+c6903	Konjetina, šol, sirovi
+c6904	Konjetina, pečenica, sirova
+c6905	Konjetina, rebrasti odrezak, sirovi
+c6906	Konjetina, šol, pečeni na roštilju ili tavi
+c6907	Konjetina, pečenica, pečena na roštilju ili tavi
+c6908	Konjetina, rebrasti odrezak, pečeni na roštilju ili tavi
+c6909	Konjetina, pečenica, pečena u pećnici
+c6910	Konjetina, šol, pečeni u pećnici
+c6999	Meso, kuhano (prosjek)
+c7000	Kruh (prosjek)
+c7002	Kruh, francuski (baguette ili okrugli)
+c7004	Tost, domaći
+c7007	Kruh, baguette, bez soli
+c7010	Polubijeli kruh (baguette ili okrugli), brašno T80 ili T110
+c7012	Kruh, francuski, okrugli, 400 g
+c7025	Kruh (baguette ili okrugli), od brašna T55 do T110
+c7100	Seoski kruh, francuski (baguette ili okrugli)
+c7112	Tost kruh s mekinjama
+c7113	Tost kruh, višezrnati
+c7115	Kruh s mekinjama
+c7130	Kruh, bez glutena
+c7160	Kruh, francuski, bez soli
+c7170	Panini kruh
+c7180	Pita kruh
+c7201	Tost kruh bez kore, pakirani
+c7210	Brioš kruh za sendviče, pakirani
+c7225	Brioš ili bečko pecivo
+c7255	Kruh, francuski, višezrnati, iz pekare
+c7256	Engleski muffin, integralni, pakirani
+c7257	Engleski muffin, pakirani
+c7258	Bagel
+c7259	Pecivo za hamburger ili hot dog, pakirano
+c7260	Kruh, domaći, od gotove smjese
+c7261	Seoski kruh, domaći, iz pekača kruha
+c7262	Pecivo za hamburger ili hot dog, integralno, pakirano
+c7263	Perec
+c7300	Dvopek
+c7301	Dvopek s jajima
+c7310	Dvopek, bez soli
+c7330	Dvopek, višezrnati
+c7340	Dvopek, integralni ili bogat vlaknima
+c7351	Pšenični krekeri
+c7352	Galete od napuhane riže, integralne
+c7353	Galete od napuhanih žitarica
+c7354	Kukuruzni krekeri
+c7400	Dvopek, pšenični, kriške
+c7403	Dvopek s jajima, kriške, pakirani
+c7407	Pšenični švedski tost (krekeri)
+c7409	Švedski tost (krekeri) s lanenim sjemenkama
+c7410	Hrskavi kruh (krekeri), pečeni
+c7412	Hrskavi keks punjen čokoladom
+c7413	Hrskavi keks punjen voćem
+c7420	Pšenični švedski tost, integralni
+c7421	Švedski tost (krekeri) s voćem
+c7425	Dvopek, višezrnati, kriške
+c7431	Prepečeni kruščići za namaze
+c7432	Krutoni, obični, pakirani
+c7500	Krušne mrvice
+c7525	Grisini (štapići od kruha)
+c7600	Pecivo od tijesta (prosjek)
+c76000	Mineralna voda, negazirana (Abatilles), slabo mineralizirana
+c76001	Mineralna voda, negazirana (Aix-les-Bains), slabo mineralizirana
+c76002	Mineralna voda, gazirana (Aziac), slabo mineralizirana
+c76004	Mineralna voda, negazirana (Amanda), jako mineralizirana
+c76006	Mineralna voda, gazirana (Arcens), srednje mineralizirana
+c76007	Mineralna voda, gazirana (Ardesy), jako mineralizirana
+c76010	Mineralna voda, negazirana (Celtic), vrlo slabo mineralizirana
+c76011	Mineralna voda, negazirana (Chambon), slabo mineralizirana
+c76012	Mineralna voda, negazirana (Chantemerle), slabo mineralizirana
+c76013	Mineralna voda, gazirana (Chateauneuf), jako mineralizirana
+c76014	Mineralna voda, gazirana (Chateldon), jako mineralizirana
+c76015	Mineralna voda, negazirana (Clos de l'Abbaye), srednje mineralizirana
+c76016	Mineralna voda, negazirana (Contrex), jako mineralizirana
+c76017	Mineralna voda, negazirana (Dax), srednje mineralizirana
+c76018	Mineralna voda, gazirana (Didier), jako mineralizirana
+c76019	Mineralna voda, negazirana (Didier), jako mineralizirana
+c7602	Kroasan
+c76020	Mineralna voda, negazirana (Evian), slabo mineralizirana
+c76022	Mineralna voda, negazirana (Hépar), jako mineralizirana
+c76023	Mineralna voda, gazirana (Hydroxydase), jako mineralizirana
+c76024	Mineralna voda, gazirana (Vernière), srednje mineralizirana
+c76025	Mineralna voda, negazirana (Luchon), slabo mineralizirana
+c76027	Mineralna voda (Mont-Roucous), vrlo slabo mineralizirana
+c76028	Izvorska voda (Ogeu), slabo mineralizirana
+c76029	Mineralna voda, negazirana (Orée du bois), srednje mineralizirana
+c76030	Mineralna voda, gazirana (Orezza), srednje mineralizirana
+c76031	Mineralna voda, gazirana (Parot), srednje mineralizirana
+c76032	Mineralna voda, negazirana (Plancoet), slabo mineralizirana
+c76033	Mineralna voda, negazirana (Propiac), jako mineralizirana
+c76034	Mineralna voda, gazirana (Puits St Georges), srednje mineralizirana
+c76035	Mineralna voda, gazirana (Quézac), srednje mineralizirana
+c76036	Mineralna voda, gazirana (Reine des basaltes), srednje mineralizirana
+c76037	Mineralna voda, gazirana (Rozana), jako mineralizirana
+c76038	Mineralna voda, negazirana (Sail-les-Bains), slabo mineralizirana
+c76039	Mineralna voda, gazirana (Salvetat), srednje mineralizirana
+c76043	Mineralna voda, negazirana (St-Amand), srednje mineralizirana
+c76044	Mineralna voda, negazirana (St-Antonin), jako mineralizirana
+c76046	Mineralna voda, gazirana (St-Diéry), jako mineralizirana
+c76047	Mineralna voda, gazirana (Ste-Marguerite), srednje mineralizirana
+c76049	Mineralna voda, gazirana (St-Yorre), jako mineralizirana
+c76050	Mineralna voda, negazirana (Thonon), slabo mineralizirana
+c76053	Mineralna voda, gazirana (Ventadour), slabo mineralizirana
+c76054	Mineralna voda, gazirana (Vernet), slabo mineralizirana
+c76055	Mineralna voda, gazirana (Vichy Célestins), jako mineralizirana
+c76056	Mineralna voda, negazirana (Vittel), srednje mineralizirana
+c76057	Mineralna voda, negazirana (Volvic), slabo mineralizirana
+c76058	Mineralna voda, gazirana (Volvic active), slabo mineralizirana
+c76059	Mineralna voda, negazirana (Wattwiller), slabo mineralizirana
+c76060	Mineralna voda, gazirana (Perrier), slabo mineralizirana
+c76061	Mineralna voda, gazirana (Badoit), srednje mineralizirana
+c76062	Mineralna voda, negazirana (Avra), slabo mineralizirana
+c76063	Mineralna voda, negazirana (Beckerich), slabo mineralizirana
+c76065	Mineralna voda, negazirana (Chaudfontaine), slabo mineralizirana
+c76066	Mineralna voda, negazirana (Christinen Brunnen), srednje mineralizirana
+c76067	Mineralna voda, negazirana (Courmayer), jako mineralizirana
+c76069	Mineralna voda, negazirana (Levissima), slabo mineralizirana
+c76070	Mineralna voda, negazirana (Luso), vrlo slabo mineralizirana
+c76071	Mineralna voda, negazirana (Néro), slabo mineralizirana
+c76072	Mineralna voda, negazirana (Penacova), vrlo slabo mineralizirana
+c76074	Mineralna voda (San Bernardo), vrlo slabo mineralizirana
+c76075	Mineralna voda, gazirana (San Pellegrino), srednje mineralizirana
+c76076	Mineralna voda, negazirana (Spa-Reine), srednje mineralizirana
+c76078	Mineralna voda, negazirana (Valvert), slabo mineralizirana
+c76079	Mineralna voda, negazirana (Appollinaris), jako mineralizirana
+c76080	Izvorska voda, negazirana (Cristaline)
+c76081	Mineralna voda, negazirana (Biovive), slabo mineralizirana
+c76082	Mineralna voda, negazirana (La Cairolle), jako mineralizirana
+c76083	Mineralna voda, gazirana (Cilaos), jako mineralizirana
+c76085	Mineralna voda, negazirana (La Française), jako mineralizirana
+c76086	Mineralna voda, negazirana (Montcalm), vrlo slabo mineralizirana
+c76087	Mineralna voda, negazirana (Montclar), slabo mineralizirana
+c76088	Mineralna voda, gazirana (Nessel), srednje mineralizirana
+c76089	Mineralna voda, gazirana (Ogeu), slabo mineralizirana
+c76090	Mineralna voda, negazirana (Ogeu), slabo mineralizirana
+c76091	Mineralna voda, negazirana (Prince Noir), jako mineralizirana
+c76092	Mineralna voda, gazirana (St-Alban), srednje mineralizirana
+c76093	Mineralna voda, gazirana (St-Géron), srednje mineralizirana
+c76094	Mineralna voda, gazirana (St-Michel-de-Mourcairol), srednje mineralizirana
+c76095	Mineralna voda, negazirana (Treignac), vrlo slabo mineralizirana
+c76096	Mineralna voda, gazirana (Vals), srednje mineralizirana
+c76097	Mineralna voda, negazirana (Vauban), srednje mineralizirana
+c76100	Mineralna voda, gazirana ili negazirana (Carola)
+c76101	Mineralna voda, negazirana (Mont-Blanc)
+c76102	Mineralna voda, negazirana (Eden)
+c7620	Kroasan s maslacem, iz pekare
+c7650	Kroasan s bademima, iz pekare
+c7710	Mliječno pecivo, iz pekare
+c7711	Mliječno pecivo, pakirano
+c7712	Mliječno pecivo s komadićima čokolade, pakirano
+c7720	Pecivo od lisnatog tijesta s grožđicama
+c7730	Kroasan s čokoladom, lisnato tijesto, iz pekare
+c7733	Kroasan s čokoladom, pakirani
+c7735	Brioš s komadićima čokolade, pakirani
+c7737	Brioš punjen čokoladom
+c7738	Brioš punjen voćem, pakirani
+c7739	Brioš punjen kremom, pakirani
+c7740	Brioš, pakirani
+c7741	Brioš
+c7742	Brioš, iz pekare
+c7744	Božićni brioš s kandiranim voćem, pakirani
+c7745	Brioš s maslacem
+c7811	Focaccia, punjena
+c7812	Fougasse, punjena
+c7813	Kukuruzna tortilja za punjenje
+c7814	Slani kolač (sa sirom, povrćem, mesom ili ribom), pakirani
+c8000	Svinjski rillettes
+c8001	Rillettes, čista svinjetina
+c8010	Rillettes iz Toursa
+c8015	Rillettes iz Le Mansa
+c8025	Rillettes, čista guska
+c8026	Pačji rillettes
+c8030	Guščji rillettes
+c8040	Rillettes od peradi
+c8059	Rillettes od rakovice, pakirani
+c8080	Riblji rillettes, pakirani
+c8081	Rillettes od lososa, pakirani
+c8082	Rillettes od tune, pakirani
+c8083	Rillettes od skuše, pakirani
+c8109	Pačji confit, batak bez kože, podgrijani
+c8110	Pačji confit, konzerva
+c8111	Pačja prsa, dimljena
+c8120	Svinjska jetra, konzerva
+c8125	Jetra peradi, konzerva
+c8201	Pašteta sa zelenim paprom
+c8206	Pašteta od šunke
+c8211	Seoska pašteta ili terina
+c8214	Bretonska pašteta
+c8232	Pačja terina
+c8240	Pašteta od zeca
+c8242	Terina od zeca
+c8245	Pašteta od divljači
+c8250	Seoska pašteta s gljivama
+c8291	Riblja terina, pakirana
+c8292	Terina od plodova mora, pakirana
+c8293	Taramosalata, pakirana
+c8296	Terina ili mousse od povrća
+c8297	Flan od povrća
+c8300	Pašteta od svinjske jetre, prvoklasna
+c8305	Pašteta od svinjske jetre
+c8312	Mousse od svinjske jetre, prvoklasni
+c8313	Mousse od svinjske jetre
+c8315	Pačji mousse
+c8316	Pašteta od jetre peradi
+c8321	Foie gras, pačja jetra, cijela, kuhana
+c8323	Foie gras, pačja jetra, bez komada
+c8324	Foie gras, pačja jetra, 30 % komada
+c8325	Foie gras, pačja jetra, 50 % komada
+c8326	Pašteta od guščje jetre
+c8328	Foie gras, pačji, sirovi
+c8331	Foie gras, blok (prosjek)
+c8332	Pašteta (prosjek)
+c8350	Galantina (prosjek)
+c8373	Svinjska rolada s pistacijama
+c8380	Jaje u aspiku sa šunkom
+c8391	Pašteta u tijestu
+c8395	Šunka u tijestu
+c8400	Hladetina ili švargl
+c8406	Salata od svinjske njuške s preljevom
+c8429	Šunka u aspiku s peršinom
+c8450	Goveđa njuška
+c8500	Andouille (kobasica od iznutrica)
+c8501	Andouille iz Guéménéa
+c8504	Andouillette, podgrijana na tavi
+c8512	Andouille iz Virea
+c8550	Andouillette, sirova
+c8551	Andouillette, pržena na tavi
+c8552	Andouillette iz Troyesa, sirova
+c8601	Tripice na kanski način
+c8602	Tripice na kanski način, pakirane
+c8612	Tripice na provansalski (s rajčicom)
+c8703	Krvavica, iz hladnjaka
+c8704	Krvavica, pržena na tavi
+c8705	Krvavica, pržena (prosjek)
+c8742	Karipska krvavica
+c8800	Bijela kobasica (boudin blanc), pržena
+c8801	Bijela kobasica (boudin blanc), iz hladnjaka
+c8803	Bijela kobasica (boudin blanc) s tartufima, sirova
+c8903	Teleće okruglice (quenelle), u umaku
+c8910	Okruglice od peradi (quenelle), sirove
+c8912	Okruglice od peradi (quenelle), u umaku
+c8932	Riblje okruglice (quenelle), u umaku
+c8933	Riblje okruglice (quenelle), sirove
+c8934	Riblje okruglice (quenelle), kuhane
+c8937	Okruglice (quenelle), obične, sirove
+c9001	Pir, sirovi
+c9003	Kamut (khorasan pšenica)
+c9011	Pšenica, proklijala, sirova
+c9060	Tvrda pšenica, cijelo zrno, sirova
+c9080	Pšenica, cijelo zrno, predkuhana, sirova
+c9081	Tvrda pšenica, cijelo zrno, predkuhana, kuhana, bez soli
+c9082	Tvrda pšenica, predkuhana, u vrećici za mikrovalnu
+c9083	Tvrda pšenica, cijelo zrno, predkuhana, za tavu
+c9085	Azijski rezanci, začinjeni, kuhani
+c9086	Azijski rezanci, obični, kuhani, bez soli
+c9101	Riža, parboiled, sirova
+c9102	Riža, smeđa, sirova
+c9105	Riža, parboiled, kuhana, bez soli
+c9108	Divlja riža, sirova
+c9109	Riža, crvena, sirova
+c9110	Riža, crvena, kuhana, bez soli
+c9111	Divlja riža, kuhana, bez soli
+c9119	Riža basmati, sirova
+c9120	Riža, tajlandska ili basmati, kuhana
+c9121	Riža, mješavina vrsta, sirova
+c9124	Riža, tajlandska (jasmin), kuhana
+c9200	Kukuruz, zrno, sirovi
+c9230	Kokice, na ulju, slane
+c9231	Kokice, na vrućem zraku, neslane
+c9232	Kokice s karamelom
+c9310	Zob, sirova
+c9313	Zobene pahuljice, kuhane u vodi
+c9320	Ječam, cjeloviti, sirovi
+c9321	Ječam, oljušteni (ječmena kaša), sirovi
+c9322	Ječmena kaša (pirjani ječam), kuhana, bez soli
+c9330	Proso, cjelovito
+c9331	Proso, kuhano, bez soli
+c9340	Kvinoja, sirova
+c9345	Amarant, sirovi
+c9360	Sirak, cjeloviti, sirovi
+c9390	Raž, cjelovita, sirova
+c9415	Pšenično brašno, tip 150 (integralno)
+c9435	Pšenično brašno, tip 650
+c9436	Pšenično brašno, tip 550, za kruh
+c9437	Pšenično brašno, samodizajuće
+c9440	Pšenično brašno, tip 550, za kolače
+c9445	Pšenično brašno, tip 850 (polubijelo)
+c9480	Pirovo brašno
+c9510	Kukuruzni škrob (gustin)
+c9520	Rižino brašno
+c9530	Raženo brašno, tip 170
+c9532	Raženo brašno, tip 85
+c9533	Raženo brašno, tip 130
+c9540	Heljdino brašno
+c9545	Kukuruzno brašno
+c9550	Ječmeno brašno
+c9555	Prosovo brašno
+c9570	Brašno od kestena
+c9580	Brašno od slanutka
+c9610	Griz od tvrde pšenice, sirovi
+c9611	Griz, kuhani
+c9612	Mješavina žitarica i mahunarki, sirova
+c9614	Palenta (kukuruzna krupica), predkuhana, suha
+c9621	Pšenične mekinje
+c9641	Kukuruzne mekinje
+c9643	Rižine mekinje
+c9647	Mekinje (prosjek)
+c9660	Pšenične klice
+c96778	Podloga za pizzu, pečena
+c96781	Rižin škrob
+c9681	Kus-kus, sirovi
+c9690	Bulgur, sirovi
+c9815	Svježa jajčana tjestenina, sirova
+c9816	Svježa jajčana tjestenina, kuhana, bez soli
+c9821	Jajčana tjestenina, suha, sirova
+c9822	Jajčana tjestenina, suha, kuhana, bez soli
+c9824	Tjestenina bez glutena, kuhana, bez soli
+c9863	Azijski rezanci, začinjeni, instant
+c9870	Integralna tjestenina, sirova
+c9874	Tjestenina bez glutena, sirova
+c9875	Tjestenina od riže i kukuruza, bez glutena, kuhana
+c9876	Tjestenina od leće, bez glutena, kuhana
+c9900	Rižini rezanci, suhi
+c9901	Rižini rezanci, kuhani, bez soli
+c9902	Sojini rezanci, suhi
+c9903	Sojini rezanci, kuhani, bez soli

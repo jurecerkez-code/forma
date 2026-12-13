@@ -202,7 +202,7 @@ const GUSTOCA: Record<string, number> = {
 
 // Za namirnice bez id (barkod, stari zapisi): po imenu. Prah, suho i cokolada nisu tekucina.
 const TEKUCE_IME =
-  /^(mlijeko|milk|buttermilk|kefir|sok|juice|napitak|pivo|beer|vino|wine|cider|juha|soup|čaj|tea|kava|coffee|voda|water|limunada|lemonade|soda|smoothie)\b|\b(sok|juice|nectar|napitak|drink|beverage|smoothie)\b/i;
+  /^(mlijeko|milk|buttermilk|kefir|sok|juice|napitak|pivo|beer|vino|wine|cider|jabukovača|juha|soup|čorba|minestrone|gazpacho|čaj|tea|ledeni čaj|kava|coffee|espresso|voda|water|mineralna voda|izvorska voda|limunada|lemonade|soda|cola|tonik|kombucha|radler|smoothie|nektar)\b|\b(sok|juice|nectar|nektar|napitak|drink|beverage|smoothie|za piće|mlijeko)\b/i;
 const NIJE_TEKUCE = /prah|powder|dried|suh|čokolad|chocolate|sir\b|cheese|bar\b|pločic/i;
 
 /** Gustoca kad je namirnica tekucina, inace null. */

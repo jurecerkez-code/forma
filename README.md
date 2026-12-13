@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="docs/images/hero.png" alt="Forma: kalorije, makro i mikro nutrijenti, treninzi i progressive overload, tri režima, šest šablona treninga" width="100%">
+  <img src="docs/images/hero.png" alt="Forma: kalorije, makro i mikro nutrijenti, treninzi i progressive overload, tri režima, sedam šablona treninga" width="100%">
 </div>
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/testovi-257%20prolaze-2f5d46" alt="257 testova">
+  <img src="https://img.shields.io/badge/testovi-268%20prolaze-2f5d46" alt="268 testova">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/namirnice-3.096-b4471f" alt="3.096 namirnica">
   <img src="https://img.shields.io/badge/baza-12%20tablica-6f6a5e" alt="12 tablica">
@@ -43,7 +43,7 @@
 4. [Baza i sigurnost](#baza-i-sigurnost)
 5. [Kako je napravljeno](docs/kako-je-napravljeno.md)
 6. [Tri režima](#tri-režima)
-7. [Šest šablona treninga](#šest-šablona-treninga)
+7. [Sedam šablona treninga](#sedam-šablona-treninga)
 8. [Kako se računa](#kako-se-računa)
 9. [Progresija i deload](#progresija-i-deload)
 10. [Nutrijenti](#nutrijenti)
@@ -91,7 +91,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-257 testova u 25 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a četrnaest scenarija u `features/` prolazi cijeli put kroz pravi build.
+268 testova u 26 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a šesnaest scenarija u `features/` prolazi cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -222,7 +222,7 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 
 ---
 
-## Šest šablona treninga
+## Sedam šablona treninga
 
 | Šablon | Dana/tj | Rotacija | Ciljni RIR |
 |---|---|---|---|
@@ -232,9 +232,10 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 | Bro Split | 5 | prsa, leđa, ramena, ruke, noge | 1 do 2 |
 | Arnold Split | 6 | prsa+leđa, ramena+ruke, noge, pa B varijante | 2 |
 | Mentzer Heavy Duty | 3 | prsa+leđa, noge, ramena+ruke | 0, sve do otkaza, 1 serija |
+| Doma bez opreme | 2 do 3 | jedan trening za cijelo tijelo, ponavlja se | 2 |
 | Vlastiti | koliko hoćeš | slažeš sam | biraš |
 
-Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 37 vježbi dolazi s opisom i slikom izvođenja iz `data/exercises.json`.
+Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 44 vježbe dolaze s opisom i slikom izvođenja iz `data/exercises.json`.
 
 ---
 
@@ -417,7 +418,7 @@ forma/
 │  ├─ food.ts           namirnice i obroci
 │  ├─ nutrients.ts      36 nutrijenata s EU referencama
 │  ├─ training.ts       vježbe, serije, e1RM
-│  ├─ programs.ts       šest šablona plus custom
+│  ├─ programs.ts       sedam šablona plus custom
 │  ├─ progression.ts    dvostruka progresija, RIR, deload
 │  ├─ plan.ts           sljedeći dan, prijedlog težine, odmor, samozatvaranje
 │  ├─ pretraga.ts       pretraga namirnica i porcije
@@ -440,13 +441,13 @@ forma/
 │  └─ ui/              komponente izgleda: Gumb, Kartica, Popis, Brojka, Traka, Prsten, Krivulja, Segment
 ├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
-├─ data/exercises.json  37 vježbi s opisom
+├─ data/exercises.json  44 vježbe s opisom
 ├─ public/podaci/       baza namirnica (CIQUAL), servisni radnik je čuva za rad bez mreže
 ├─ scripts/
 │  ├─ namirnice.py      gradi bazu namirnica iz CIQUAL tablice
 │  ├─ uvuci_slike.py    slike vježbi u public/vjezbe, bez CDN-a
 │  └─ ikone.py          favicon i ikone za početni ekran
-├─ test/                257 testova u 25 fajlova
+├─ test/                268 testova u 26 fajlova
 ├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
 │  ├─ arhitektura.md    kako su dijelovi povezani i tko što smije
@@ -482,7 +483,8 @@ npm run design:check
 
 - [x] Motor kalorija, tri režima, dan treninga i odmor
 - [x] 36 nutrijenata s EU referencama
-- [x] Šest šablona treninga i vlastiti raspored
+- [x] Sedam šablona treninga, uključujući Doma bez opreme, i vlastiti raspored
+- [x] Navike i voda na Danas
 - [x] Dvostruka progresija, RIR, mjesečna provjera, deload
 - [x] Next.js 16, Tailwind 4, ekran danas s pravim brojevima iz motora
 - [x] Baza namirnica s mikronutrijentima i skener barkoda kamerom

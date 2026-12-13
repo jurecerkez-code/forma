@@ -478,5 +478,96 @@
       "Adjust the padded lever of the calf raise machine to fit your height.",
       "Place your shoulders under the pads provided and position your toes facing forward (or using any of the two other positions described at the beginning of the chapter). The balls of your feet should be secured on top of the calf block with the heels extending off it. Push the lever up by extending your hips and knees until your torso is standing erect. The knees should be kept with a slight bend; never locked. Toes should be facing forward, outwards or inwards as described at the beginning of the chapter. This will be your starting position."
     ]
+  },
+  {
+    "name": "Push-Up",
+    "id": "Pushups",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Pushups_0.webp",
+      "/vjezbe/Pushups_1.webp"
+    ],
+    "cues": [
+      "Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length.",
+      "Next, lower yourself downward until your chest almost touches the floor as you inhale."
+    ]
+  },
+  {
+    "name": "Bodyweight Squat",
+    "id": "Bodyweight_Squat",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Bodyweight_Squat_0.webp",
+      "/vjezbe/Bodyweight_Squat_1.webp"
+    ],
+    "cues": [
+      "Stand with your feet shoulder width apart. You can place your hands behind your head. This will be your starting position.",
+      "Begin the movement by flexing your knees and hips, sitting back with your hips."
+    ]
+  },
+  {
+    "name": "Chair Dip",
+    "id": "Bench_Dips",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Bench_Dips_0.webp",
+      "/vjezbe/Bench_Dips_1.webp"
+    ],
+    "cues": [
+      "For this exercise you will need to place a bench behind your back. With the bench perpendicular to your body, and while looking away from it, hold on to the bench on its edge with the hands fully extended, separated at shoulder width. The legs will be extended forward, bent at the waist and perpendicular to your torso. This will be your starting position.",
+      "Slowly lower your body as you inhale by bending at the elbows until you lower yourself far enough to where there is an angle slightly smaller than 90 degrees between the upper arm and the forearm. Tip: Keep the elbows as close as possible throughout the movement. Forearms should always be pointing down."
+    ]
+  },
+  {
+    "name": "Glute Bridge",
+    "id": "Butt_Lift_Bridge",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Butt_Lift_Bridge_0.webp",
+      "/vjezbe/Butt_Lift_Bridge_1.webp"
+    ],
+    "cues": [
+      "Lie flat on the floor on your back with the hands by your side and your knees bent. Your feet should be placed around shoulder width. This will be your starting position.",
+      "Pushing mainly with your heels, lift your hips off the floor while keeping your back straight. Breathe out as you perform this part of the motion and hold at the top for a second."
+    ]
+  },
+  {
+    "name": "Walking Lunge",
+    "id": "Bodyweight_Walking_Lunge",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Bodyweight_Walking_Lunge_0.webp",
+      "/vjezbe/Bodyweight_Walking_Lunge_1.webp"
+    ],
+    "cues": [
+      "Begin standing with your feet shoulder width apart and your hands on your hips.",
+      "Step forward with one leg, flexing the knees to drop your hips. Descend until your rear knee nearly touches the ground. Your posture should remain upright, and your front knee should stay above the front foot."
+    ]
+  },
+  {
+    "name": "Superman",
+    "id": "Superman",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Superman_0.webp",
+      "/vjezbe/Superman_1.webp"
+    ],
+    "cues": [
+      "To begin, lie straight and face down on the floor or exercise mat. Your arms should be fully extended in front of you. This is the starting position.",
+      "Simultaneously raise your arms, legs, and chest off of the floor and hold this contraction for 2 seconds. Tip: Squeeze your lower back to get the best results from this exercise. Remember to exhale during this movement. Note: When holding the contracted position, you should look like superman when he is flying."
+    ]
+  },
+  {
+    "name": "Dead Bug",
+    "id": "Dead_Bug",
+    "equipment": "body only",
+    "images": [
+      "/vjezbe/Dead_Bug_0.webp",
+      "/vjezbe/Dead_Bug_1.webp"
+    ],
+    "cues": [
+      "Begin lying on your back with your hands extended above you toward the ceiling.",
+      "Bring your feet, knees, and hips up to 90 degrees."
+    ]
   }
 ]

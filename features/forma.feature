@@ -98,6 +98,18 @@ Feature: Forma radi od prijave do odjave
     Then prvi set ima 62,5 kg i 6 ponavljanja
     And teče odmor između setova
 
+  Scenario: Trening doma bez opreme ima slike za svaku vježbu
+    Given sam prijavljen s punim profilom
+    When na Treningu izaberem program "Doma bez opreme"
+    Then program ima 7 vježbi i prva je "Push-Up"
+    When otvorim prvu vježbu
+    Then vidim obje slike izvođenja
+
+  Scenario: Voda se dodaje na Danas i ide na račun
+    Given sam prijavljen s punim profilom
+    When na Danas dodam dvije čaše vode
+    Then voda je poslana na račun kao dio hrane
+
   Scenario: Trening radi bez mreže, s dvije slike po vježbi
     Given sam prijavljen s punim profilom
     And Forma je jednom otvorena s mrežom

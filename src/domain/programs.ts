@@ -10,7 +10,7 @@ export type Muscle =
   | 'calves'
   | 'abs';
 
-export type SplitId = 'ppl' | 'upper_lower' | 'full_body' | 'bro_split' | 'arnold' | 'mentzer_hd' | 'custom';
+export type SplitId = 'ppl' | 'upper_lower' | 'full_body' | 'bro_split' | 'arnold' | 'mentzer_hd' | 'doma' | 'custom';
 
 export type ExercisePlan = {
   name: string;
@@ -269,6 +269,30 @@ export const PROGRAMS: Record<SplitId, Program> = {
           ex('Overhead Press', 'shoulders', 1, 6, 10, 0, 2.5),
           ex('Barbell Curl', 'biceps', 1, 6, 10, 0, 2.5),
           ex('Triceps Pushdown', 'triceps', 1, 8, 12, 0, 2.5),
+        ],
+      },
+    ],
+  },
+  doma: {
+    id: 'doma',
+    name: 'Doma bez opreme',
+    summary:
+      'Jedan trening za cijelo tijelo, treba samo pod i stolica. Dva do tri puta tjedno, s danom odmora između. Kad gornju granicu ponavljanja odradiš u svim serijama, idi teže: sporije spuštanje, pauza dolje ili teža varijanta.',
+    daysPerWeek: 3,
+    rotation: ['doma_cijelo'],
+    days: [
+      {
+        key: 'doma_cijelo',
+        name: 'Cijelo tijelo',
+        focus: ['chest', 'quads', 'glutes', 'triceps', 'back', 'abs'],
+        exercises: [
+          ex('Push-Up', 'chest', 3, 8, 15, 2, 0),
+          ex('Bodyweight Squat', 'quads', 3, 12, 20, 2, 0),
+          ex('Chair Dip', 'triceps', 3, 8, 15, 2, 0),
+          ex('Glute Bridge', 'glutes', 3, 12, 20, 2, 0),
+          ex('Walking Lunge', 'quads', 2, 10, 16, 2, 0),
+          ex('Superman', 'back', 3, 10, 15, 2, 0),
+          ex('Dead Bug', 'abs', 3, 8, 12, 2, 0),
         ],
       },
     ],

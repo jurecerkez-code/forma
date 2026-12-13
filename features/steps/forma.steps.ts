@@ -348,6 +348,35 @@ When('ostanem bez mreže i otvorim {string}', async ({ page, context }, put: str
   await page.goto(put);
 });
 
+When('na Treningu izaberem program {string}', async ({ page }, naziv: string) => {
+  await page.goto('/treniraj');
+  await page.locator('#program').selectOption({ label: naziv });
+});
+
+Then('program ima {int} vježbi i prva je {string}', async ({ page }, n: number, prva: string) => {
+  const vjezbe = page.getByRole('list', { name: 'Vježbe' }).locator(':scope > li');
+  await expect(vjezbe).toHaveCount(n);
+  await expect(vjezbe.first()).toContainText(prva);
+});
+
+When('na Danas dodam dvije čaše vode', async ({ page }) => {
+  await page.goto('/');
+  const dodaj = page.getByRole('button', { name: 'Dodaj 250 ml vode' });
+  await dodaj.click();
+  await dodaj.click();
+  await expect(page.locator('section[aria-labelledby="plan-navike"]')).toContainText('0,5 l od 1,6 l');
+});
+
+Then('voda je poslana na račun kao dio hrane', async () => {
+  await expect
+    .poll(async () => {
+      const dani = (await (await fetch(`${LAZNI}/__dani`)).json()) as Record<string, { ime: string; g?: number }[]>;
+      const lista = dani[`hrana:${danas()}`] ?? [];
+      return lista.find((o) => o.ime === 'Voda')?.g ?? 0;
+    })
+    .toBe(500);
+});
+
 When('otvorim prvu vježbu', async ({ page }) => {
   await page.locator('ol > li').first().getByRole('button').first().click();
 });

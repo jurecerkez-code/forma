@@ -3,14 +3,15 @@ import { PROGRAMS, programById, rotationForWeek, volumeVerdict, weeklyMuscleSets
 
 describe('program presets', () => {
   it('ships the six splits the user asked for plus custom', () => {
-    expect(Object.keys(PROGRAMS)).toEqual(['ppl', 'upper_lower', 'full_body', 'bro_split', 'arnold', 'mentzer_hd', 'custom']);
+    expect(Object.keys(PROGRAMS)).toEqual(['ppl', 'upper_lower', 'full_body', 'bro_split', 'arnold', 'mentzer_hd', 'doma', 'custom']);
   });
 
   it('every preset is internally consistent', () => {
     for (const program of Object.values(PROGRAMS)) {
       if (program.id === 'custom') continue;
-      expect(program.days.length).toBe(program.daysPerWeek);
-      expect(program.rotation.length).toBe(program.daysPerWeek);
+      // Rotacija ima svaki dan jednom; kraca rotacija (Doma) se ponavlja kroz tjedan.
+      expect(program.rotation.length).toBe(program.days.length);
+      expect(program.daysPerWeek).toBeGreaterThanOrEqual(program.days.length);
       const keys = new Set(program.days.map((d) => d.key));
       expect(keys.size).toBe(program.days.length);
       for (const key of program.rotation) expect(keys.has(key)).toBe(true);
@@ -23,6 +24,12 @@ describe('program presets', () => {
         }
       }
     }
+  });
+
+  it('Doma je jedan trening koji se ponavlja kroz tjedan', () => {
+    const doma = programById('doma');
+    expect(rotationForWeek(doma, 3).map((d) => d.key)).toEqual(['doma_cijelo', 'doma_cijelo', 'doma_cijelo']);
+    expect(doma.days[0].exercises.every((e) => e.incrementKg === 0)).toBe(true);
   });
 
   it('runs the rotation once for a short week and repeats it for a long one', () => {

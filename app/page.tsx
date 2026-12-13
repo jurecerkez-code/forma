@@ -336,7 +336,14 @@ export default async function Danas() {
       ) : null}
 
       {ciljevi ? (
-        <DanasPlan ciljevi={{ trening: ciljevi.trening, odmor: ciljevi.odmor }} danas={danas} />
+        <DanasPlan
+          ciljevi={{ trening: ciljevi.trening, odmor: ciljevi.odmor }}
+          danas={danas}
+          spol={profil?.sex === 'female' ? 'female' : profil?.sex === 'male' ? 'male' : null}
+          koraci={povezano && dan?.datum === danas ? (dan.koraci ?? null) : null}
+          sanMin={povezano && dan?.datum === danas ? (dan.san_min ?? null) : null}
+          ciljKoraka={KORACI_CILJ}
+        />
       ) : (
         <p role="alert" className="kartica text-[0.9375rem]">
           Profil se trenutno ne može učitati, pa ciljeve ne prikazujem. Osvježi stranicu za minutu.

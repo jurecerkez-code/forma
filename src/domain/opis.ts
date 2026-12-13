@@ -93,6 +93,7 @@ export function rastaviOpis(ulaz: string): Rastavljeno {
   const dijelovi = s
     .split(/\s*(?:,|;|\+|&)\s*|\s+(?:i|te|plus|and)\s+|\s+(?:s|sa|uz|u|with|in)\s+(?=\d|jedn|dvij|dva\b|tri\b|pola\b|one\b|two\b|a\b|an\b)/)
     .flatMap(razdvojiS)
+    .flatMap(razdvojiPoKolicini)
     .map((d) => d.trim())
     .filter(Boolean);
 
@@ -116,6 +117,41 @@ function razdvojiS(d: string): string[] {
   return imaKolicinu ? [m[1], m[2]] : [d];
 }
 
+const jeBroj = (w: string) => /^\d+(\.\d+)?$/.test(w) || Object.hasOwn(BROJEVI, w);
+const jeJedinica = (w: string) => JEDINICE.some(([re]) => re.test(w));
+const jeVelicina = (w: string) => VELICINE.some(([re]) => re.test(w));
+
+/**
+ * Diktat nema zareza: "50 g zobenih 300 ml mlijeka 3 datulje jedna banana".
+ * Nova stavka pocinje kad se pojavi broj, a trenutni dio vec ima hranu.
+ * Dio bez hrane ("banana 120 g") se vraca prethodnom dijelu.
+ */
+function razdvojiPoKolicini(d: string): string[] {
+  const rijeci = d.replace(/(\d)([a-z])/g, '$1 $2').split(/\s+/).filter(Boolean);
+  const dijelovi: string[][] = [[]];
+  let imaHranu = false;
+  for (const r of rijeci) {
+    const w = r.replace(/[^a-z0-9.']/g, '');
+    if (imaHranu && jeBroj(w)) {
+      dijelovi.push([]);
+      imaHranu = false;
+    }
+    dijelovi[dijelovi.length - 1].push(r);
+    if (w && !jeBroj(w) && !jeJedinica(w) && !jeVelicina(w) && !VISAK.has(w)) imaHranu = true;
+  }
+  const hranaU = (dio: string[]) =>
+    dio.some((r) => {
+      const w = r.replace(/[^a-z0-9.']/g, '');
+      return w && !jeBroj(w) && !jeJedinica(w) && !jeVelicina(w) && !VISAK.has(w);
+    });
+  const spojeno: string[][] = [];
+  for (const dio of dijelovi) {
+    if (spojeno.length && !hranaU(dio)) spojeno[spojeno.length - 1].push(...dio);
+    else spojeno.push(dio);
+  }
+  return spojeno.map((dio) => dio.join(' '));
+}
+
 function rastaviDio(d: string): Stavka | null {
   // Broj spojen s jedinicom: "50g", "300ml", "1.5l".
   const rijeci = d
@@ -131,6 +167,11 @@ function rastaviDio(d: string): Stavka | null {
   for (let i = 0; i < rijeci.length; i++) {
     const w = rijeci[i].replace(/[^a-z0-9.']/g, '');
     if (!w) continue;
+    // "datulje bez kostice", "kava bez secera": ono iza "bez" nije hrana obroka.
+    if (w === 'bez' || w === 'without') {
+      i++;
+      continue;
+    }
     if (kolicina === null && /^\d+(\.\d+)?$/.test(w)) {
       kolicina = Number(w);
       continue;

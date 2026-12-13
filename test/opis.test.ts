@@ -83,3 +83,19 @@ describe('prepoznavanje u bazi', () => {
     expect(r.grama).toBeNull();
   });
 });
+
+describe('diktat bez zareza', () => {
+  it('nova stavka pocinje kod svake kolicine; "bez X" se preskace', () => {
+    expect(kratko('50 g zobenih 300 ml mlijeka 3 datulje bez špice jedna velika banana').map(([i]) => i)).toEqual([
+      'Zobene pahuljice',
+      expect.stringMatching(/^Mlijeko/),
+      expect.stringMatching(/^Datulje/),
+      'Banana',
+    ]);
+    expect(kratko('2 jaja 2 kriske kruha 10 g maslaca').map(([, g]) => g)).toEqual([102, 60, 10]);
+  });
+
+  it('kolicina iza namirnice ostaje uz nju', () => {
+    expect(kratko('banana 120 g')).toEqual([['Banana', 120, true]]);
+  });
+});

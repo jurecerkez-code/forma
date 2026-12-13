@@ -1,3 +1,5 @@
+import { IzborJezika } from '@/lib/IzborJezika';
+import { prijevod } from '@/lib/i18n/server';
 import type { Metadata } from 'next';
 import { Nav } from '@/lib/Nav';
 import { ProfilForma } from '@/lib/ProfilForma';
@@ -9,7 +11,7 @@ import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { profilIzReda } from '@/src/domain/profile';
 import { VEZA_ISTEKLA } from '@/lib/health';
-import { CircleAlert, CircleCheck, Download, KeyRound, PersonStanding, RefreshCw, ShieldCheck, Watch } from 'lucide-react';
+import { CircleAlert, CircleCheck, Download, KeyRound, Languages, PersonStanding, RefreshCw, ShieldCheck, Watch } from 'lucide-react';
 import { Gumb, GumbVeza, Kartica, Podaci, Podatak, Zaglavlje } from '@/lib/ui';
 
 export const metadata: Metadata = { title: 'Profil · Forma' };
@@ -72,6 +74,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
 
   const pocetno = profilIzReda(profil, new Date().getFullYear());
 
+  const tj = (await prijevod()).t.jezik;
   const inicijal = (profil?.name ?? user.email ?? '?').trim().charAt(0).toUpperCase();
 
   return (
@@ -98,6 +101,11 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           {porukaVeze}
         </p>
       ) : null}
+
+      <Kartica id="jezik" naslov={tj.naslov} ikona={Languages}>
+        <IzborJezika />
+        <p className="mt-2 text-[0.8125rem] text-muted">{tj.opis}</p>
+      </Kartica>
 
       <Kartica id="tijelo" naslov="Tijelo i cilj" kategorija="tijelo" ikona={PersonStanding}>
         <p className="text-[0.9375rem] text-muted">Iz ovih brojeva motor računa kalorije i makronutrijente.</p>

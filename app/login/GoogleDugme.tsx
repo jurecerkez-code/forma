@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { supabaseBrowser } from '../../lib/supabase/client';
+import { useT } from '@/lib/i18n/Jezik';
 
 export function GoogleDugme({ dalje }: { dalje: string }) {
+  const t = useT().prijava;
   const [radi, setRadi] = useState(false);
   const [greska, setGreska] = useState<string | null>(null);
 
@@ -30,11 +32,11 @@ export function GoogleDugme({ dalje }: { dalje: string }) {
         disabled={radi}
         className="gumb-glavni w-full"
       >
-        {radi ? 'Otvaram Google' : 'Nastavi s Google računom'}
+        {radi ? t.googleRadi : t.google}
       </button>
       {greska ? (
         <p role="alert" className="mt-3 text-[0.9375rem] text-opasno">
-          Prijava nije krenula: {greska}. Pokušaj ponovno.
+          {t.nijeKrenula(greska)}
         </p>
       ) : null}
     </div>

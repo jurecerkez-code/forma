@@ -98,6 +98,15 @@ Feature: Forma radi od prijave do odjave
     Then prvi set ima 62,5 kg i 6 ponavljanja
     And teče odmor između setova
 
+  Scenario: Jezik se bira već na prijavi
+    When na prijavi izaberem engleski
+    Then prijava je na engleskom
+
+  Scenario: Jezik se mijenja u Profilu i pamti na računu
+    Given sam prijavljen s punim profilom
+    When u Profilu izaberem engleski
+    Then jezik je spremljen na računu i izbornik je na engleskom
+
   Scenario: Trening doma bez opreme ima slike za svaku vježbu
     Given sam prijavljen s punim profilom
     When na Treningu izaberem program "Doma bez opreme"

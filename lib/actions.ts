@@ -3,12 +3,32 @@
 import { opozoviGoogle } from '@/lib/opoziv';
 import { ocistiNutrijente } from '@/src/domain/obrok';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
+import { KOLACIC_JEZIKA, jeJezik } from '@/src/domain/jezik';
 import { supabaseServer } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
 import type { DanPromjena } from '@/src/domain/spajanje';
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Promijeni jezik: odmah u kolacicu (radi i prije prijave) i na racunu kad je
+ * korisnik prijavljen, da ga odjava i drugi uredjaj ne izgube.
+ */
+export async function postaviJezik(j: string): Promise<{ ok: true; naRacunu: boolean } | { greska: string }> {
+  if (!jeJezik(j)) return { greska: 'Nepoznat jezik.' };
+  (await cookies()).set(KOLACIC_JEZIKA, j, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', secure: true });
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  let naRacunu = false;
+  if (ja.user) {
+    const { error } = await sb.from('profiles').update({ jezik: j }).eq('id', ja.user.id);
+    naRacunu = !error;
+  }
+  revalidatePath('/', 'layout');
+  return { ok: true, naRacunu };
+}
 
 export async function spremiProfil(podatak: string): Promise<{ ok: true } | { greska: string }> {
   const sb = await supabaseServer();

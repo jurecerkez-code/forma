@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/Jezik';
 import { isprazniRed, obrisiLokalno, obrisiSpremljeneStranice, red } from '@/lib/sync';
 
 /**
@@ -9,6 +10,7 @@ import { isprazniRed, obrisiLokalno, obrisiSpremljeneStranice, red } from '@/lib
  * zapise brise s uredjaja.
  */
 export function Odjava({ className = '' }: { className?: string }) {
+  const t = useT().odjava;
   const [stanje, setStanje] = useState<'mirno' | 'radi' | 'upozori'>('mirno');
   const [ceka, setCeka] = useState(0);
 
@@ -42,15 +44,14 @@ export function Odjava({ className = '' }: { className?: string }) {
     return (
       <div className="mt-3" role="alert">
         <p className="text-[0.9375rem]">
-          {ceka === 1 ? '1 dan još nije na računu.' : `${ceka} dana još nisu na računu.`} Odjava ih briše s ovog
-          uređaja.
+          {t.cekaNaRacun(ceka)} {t.briseSUredaja}
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
           <button type="button" onClick={() => setStanje('mirno')} className="gumb-sporedni">
-            Ostani prijavljen
+            {t.ostani}
           </button>
           <button type="button" onClick={() => odjavi(true)} className="gumb-opasni">
-            Odjavi se svejedno
+            {t.svejedno}
           </button>
         </div>
       </div>
@@ -59,7 +60,7 @@ export function Odjava({ className = '' }: { className?: string }) {
 
   return (
     <button type="button" onClick={() => odjavi()} disabled={stanje === 'radi'} className={className || 'gumb-sporedni'}>
-      {stanje === 'radi' ? 'Odjavljujem' : 'Odjava'}
+      {stanje === 'radi' ? t.odjavljujem : t.odjava}
     </button>
   );
 }

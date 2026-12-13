@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { SwRegistar } from './SwRegistar';
+import { JezikProvider } from '@/lib/i18n/Jezik';
+import { jezik } from '@/lib/i18n/server';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -28,11 +30,12 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const j = await jezik();
   return (
-    <html lang="hr">
+    <html lang={j}>
       <body className="bg-paper text-ink min-h-dvh">
-        {children}
+        <JezikProvider jezik={j}>{children}</JezikProvider>
         <SwRegistar />
       </body>
     </html>

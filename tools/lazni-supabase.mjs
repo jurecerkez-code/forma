@@ -120,6 +120,7 @@ http
 
       if (url.pathname === '/__stanje') { postavi(tijelo); return json({ ok: true }); }
       if (url.pathname === '/__dani') return json(stanje.dani);
+      if (url.pathname === '/__tablice') return json(stanje.tablice);
       if (url.pathname === '/__obrisan') return json(stanje.obrisan);
       // Lazni Open Food Facts: jedan poznat proizvod, sve ostalo nije u bazi.
       if (url.pathname.startsWith('/off/api/v2/product/')) {

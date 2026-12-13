@@ -21,33 +21,37 @@ import {
 } from 'lucide-react';
 import { useStanjeSinkronizacije, type StanjeSinkronizacije } from '@/lib/sync';
 import { Odjava } from '@/lib/Odjava';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke, type Poruke } from '@/lib/i18n/poruke';
+import type { Jezik } from '@/src/domain/jezik';
 import { IkonaPolje, cn, type Kategorija } from '@/lib/ui';
 
-type Odrediste = { href: string; label: string; ikona: LucideIcon; kategorija: Kategorija };
+type Odrediste = { href: string; label: Exclude<keyof Poruke['nav'], 'glavna' | 'vise'>; ikona: LucideIcon; kategorija: Kategorija };
 
 // Cetiri najcesca odredista idu u donju traku na telefonu, ostalo pod "Više".
 // Na sirem ekranu sve stoji u jednom redu iznad sadrzaja.
 const GLAVNE: Odrediste[] = [
-  { href: '/', label: 'Danas', ikona: Sun, kategorija: 'radnja' },
-  { href: '/treniraj', label: 'Trening', ikona: Dumbbell, kategorija: 'trening' },
-  { href: '/hrana', label: 'Hrana', ikona: Utensils, kategorija: 'hrana' },
-  { href: '/checkin', label: 'Check-in', ikona: PersonStanding, kategorija: 'tijelo' },
+  { href: '/', label: 'danas', ikona: Sun, kategorija: 'radnja' },
+  { href: '/treniraj', label: 'trening', ikona: Dumbbell, kategorija: 'trening' },
+  { href: '/hrana', label: 'hrana', ikona: Utensils, kategorija: 'hrana' },
+  { href: '/checkin', label: 'checkin', ikona: PersonStanding, kategorija: 'tijelo' },
 ];
 
 const OSTALE: Odrediste[] = [
-  { href: '/kardio', label: 'Kardio', ikona: HeartPulse, kategorija: 'srce' },
-  { href: '/kalendar', label: 'Kalendar', ikona: CalendarDays, kategorija: 'radnja' },
-  { href: '/izvjestaj', label: 'Izvještaj', ikona: ChartColumn, kategorija: 'san' },
-  { href: '/profil', label: 'Profil', ikona: CircleUser, kategorija: 'radnja' },
+  { href: '/kardio', label: 'kardio', ikona: HeartPulse, kategorija: 'srce' },
+  { href: '/kalendar', label: 'kalendar', ikona: CalendarDays, kategorija: 'radnja' },
+  { href: '/izvjestaj', label: 'izvjestaj', ikona: ChartColumn, kategorija: 'san' },
+  { href: '/profil', label: 'profil', ikona: CircleUser, kategorija: 'radnja' },
 ];
 
 const aktivna = (put: string, href: string) => (href === '/' ? put === '/' : put === href || put.startsWith(`${href}/`));
 
-export function opisStanja(s: StanjeSinkronizacije): string {
-  if (s.odbijeno > 0) return s.odbijeno === 1 ? '1 dan nije spremljen' : `${s.odbijeno} dana nije spremljeno`;
-  if (s.ceka > 0) return s.mreza ? `šaljem ${s.ceka}` : `bez mreže, čeka ${s.ceka}`;
-  if (!s.mreza) return 'bez mreže';
-  return s.racun ? 'spremljeno' : 'samo na uređaju';
+export function opisStanja(s: StanjeSinkronizacije, j: Jezik = 'hr'): string {
+  const t = poruke(j).sinkronizacija;
+  if (s.odbijeno > 0) return t.nijeSpremljen(s.odbijeno);
+  if (s.ceka > 0) return s.mreza ? t.saljem(s.ceka) : t.bezMrezeCeka(s.ceka);
+  if (!s.mreza) return t.bezMreze;
+  return s.racun ? t.spremljeno : t.samoNaUredaju;
 }
 
 function ikonaStanja(s: StanjeSinkronizacije): { ikona: LucideIcon; klasa: string } {
@@ -58,6 +62,8 @@ function ikonaStanja(s: StanjeSinkronizacije): { ikona: LucideIcon; klasa: strin
 }
 
 export function Nav() {
+  const j = useJezik();
+  const t = poruke(j).nav;
   const put = usePathname() ?? '/';
   const stanje = useStanjeSinkronizacije();
   const [vise, setVise] = useState(false);
@@ -102,17 +108,17 @@ export function Nav() {
         </a>
         <p aria-live="polite" className={cn('ml-auto inline-flex items-center gap-1.5 text-[0.8125rem]', klasaStanja)}>
           <IkonaStanja aria-hidden="true" className="size-4" strokeWidth={2.2} />
-          {opisStanja(stanje)}
+          {opisStanja(stanje, j)}
         </p>
       </header>
 
-      <nav aria-label="Glavna" className="bez-ispisa mt-2 hidden md:block">
+      <nav aria-label={t.glavna} className="bez-ispisa mt-2 hidden md:block">
         <ul className="flex flex-wrap gap-2">
           {[...GLAVNE, ...OSTALE].map((v) => (
             <li key={v.href}>
               <a href={v.href} aria-current={aktivna(put, v.href) ? 'page' : undefined} className="cip gap-1.5">
                 <v.ikona aria-hidden="true" className="size-4" strokeWidth={2.2} />
-                {v.label}
+                {t[v.label]}
               </a>
             </li>
           ))}
@@ -120,7 +126,7 @@ export function Nav() {
       </nav>
 
       <nav
-        aria-label="Glavna"
+        aria-label={t.glavna}
         className="bez-ispisa fixed inset-x-0 bottom-0 z-40 border-t border-line bg-traka pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
         {vise ? (
@@ -135,7 +141,7 @@ export function Nav() {
                   >
                     <span className="flex items-center gap-3">
                       <IkonaPolje ikona={v.ikona} kategorija={v.kategorija} />
-                      {v.label}
+                      {t[v.label]}
                     </span>
                     <ChevronRight aria-hidden="true" className="size-4 text-muted opacity-60" strokeWidth={2.6} />
                   </a>
@@ -162,7 +168,7 @@ export function Nav() {
                   )}
                 >
                   <v.ikona aria-hidden="true" className="size-6" strokeWidth={tu ? 2.4 : 1.9} />
-                  {v.label}
+                  {t[v.label]}
                 </a>
               </li>
             );
@@ -180,7 +186,7 @@ export function Nav() {
               )}
             >
               <Ellipsis aria-hidden="true" className="size-6" strokeWidth={naOstaloj || vise ? 2.4 : 1.9} />
-              Više
+              {t.vise}
             </button>
           </li>
         </ul>

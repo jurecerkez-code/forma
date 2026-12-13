@@ -377,6 +377,30 @@ Then('voda je poslana na račun kao dio hrane', async () => {
     .toBe(500);
 });
 
+When('na prijavi izaberem engleski', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('group', { name: 'Jezik aplikacije' }).getByRole('button', { name: 'English' }).click();
+});
+
+Then('prijava je na engleskom', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Continue with your Google account' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+When('u Profilu izaberem engleski', async ({ page }) => {
+  await page.goto('/profil');
+  await page.getByRole('group', { name: 'Jezik aplikacije' }).getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('group', { name: 'App language' })).toBeVisible();
+});
+
+Then('jezik je spremljen na računu i izbornik je na engleskom', async ({ page }) => {
+  await expect
+    .poll(async () => ((await (await fetch(`${LAZNI}/__tablice`)).json()) as { profiles: { jezik?: string }[] }).profiles[0].jezik)
+    .toBe('en');
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).first()).toBeVisible();
+});
+
 When('otvorim prvu vježbu', async ({ page }) => {
   await page.locator('ol > li').first().getByRole('button').first().click();
 });

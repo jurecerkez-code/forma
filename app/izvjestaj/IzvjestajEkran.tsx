@@ -31,6 +31,9 @@ import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log 
 import { useSinkronizacija } from '@/lib/sync';
 import { addDays, daysBetween, fromISO, monthRange, toISO } from '@/src/domain/dates';
 import { sastaviIzvjestaj, type Ciljevi, type UnosDana } from '@/src/domain/izvjestaj';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke, type Poruke } from '@/lib/i18n/poruke';
+import { lokalizacija } from '@/src/domain/jezik';
 
 export type AktivnostRed = {
   datum: string;
@@ -64,32 +67,16 @@ export type UredajTrening = {
   zona_vrh_s: number | null;
 };
 
-const MJESECI = [
-  'Siječanj',
-  'Veljača',
-  'Ožujak',
-  'Travanj',
-  'Svibanj',
-  'Lipanj',
-  'Srpanj',
-  'Kolovoz',
-  'Rujan',
-  'Listopad',
-  'Studeni',
-  'Prosinac',
-];
-
 const broj = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
 };
 
-const danUMjesecu = (iso: string) => `${fromISO(iso).getUTCDate()}. ${fromISO(iso).getUTCMonth() + 1}.`;
-
-function naslovRazdoblja(vrsta: 'tjedan' | 'mjesec', od: string, do_: string) {
-  if (vrsta === 'tjedan') return `Tjedan ${danUMjesecu(od)} do ${danUMjesecu(do_)}`;
+function naslovRazdoblja(t: Poruke['izvjestaj'], vrsta: 'tjedan' | 'mjesec', od: string, do_: string) {
+  const danUMjesecu = (iso: string) => t.danUMjesecu(fromISO(iso).getUTCDate(), fromISO(iso).getUTCMonth() + 1);
+  if (vrsta === 'tjedan') return t.tjedanNaslov(danUMjesecu(od), danUMjesecu(do_));
   const d = fromISO(od);
-  return `${MJESECI[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
+  return t.mjesecNaslov(t.mjeseci[d.getUTCMonth()], d.getUTCFullYear());
 }
 
 export function IzvjestajEkran({
@@ -111,6 +98,8 @@ export function IzvjestajEkran({
   tjedan: string;
   mjesec: string;
 }) {
+  const j = useJezik();
+  const t = poruke(j).izvjestaj;
   const [vrsta, setVrsta] = useState<'tjedan' | 'mjesec'>('tjedan');
   const [pomak, setPomak] = useState(0);
   const [log, setLog] = useState<Log>({});
@@ -240,10 +229,11 @@ export function IzvjestajEkran({
       do: raspon.do,
       ciljevi,
       prethodno: { volumen_kg: prijeVolumen || null, kcal_prosjek: null, tezina_kg: null },
+      jezik: j,
     });
-  }, [unosi, raspon, ciljevi]);
+  }, [unosi, raspon, ciljevi, j]);
 
-  const naslov = naslovRazdoblja(vrsta, raspon.od, raspon.do);
+  const naslov = naslovRazdoblja(t, vrsta, raspon.od, raspon.do);
   const danasISO = danas();
 
   return (
@@ -257,11 +247,13 @@ export function IzvjestajEkran({
         opis={
           <>
             {ime ? `${ime}, ` : ''}
-            {izvjestaj ? `${izvjestaj.dana} dana u razdoblju` : ''}
+            {izvjestaj ? t.danaURazdoblju(izvjestaj.dana) : ''}
             {danasISO
-              ? `, ispis ${new Intl.DateTimeFormat('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
-                  fromISO(danasISO),
-                )}`
+              ? t.ispis(
+                  new Intl.DateTimeFormat(lokalizacija(j), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(
+                    fromISO(danasISO),
+                  ),
+                )
               : ''}
           </>
         }
@@ -269,11 +261,11 @@ export function IzvjestajEkran({
 
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3 print:hidden">
         <Segment
-          oznaka="Razdoblje"
+          oznaka={t.razdoblje}
           className="w-full sm:w-56"
           opcije={[
-            { vrijednost: 'tjedan', naziv: 'Tjedan' },
-            { vrijednost: 'mjesec', naziv: 'Mjesec' },
+            { vrijednost: 'tjedan', naziv: t.tjedan },
+            { vrijednost: 'mjesec', naziv: t.mjesec },
           ]}
           vrijednost={vrsta}
           onChange={(v) => {
@@ -283,55 +275,52 @@ export function IzvjestajEkran({
         />
         <div className="flex w-full items-center justify-between sm:ml-auto sm:w-auto sm:gap-1">
           <div className="flex items-center">
-            <button type="button" onClick={() => setPomak(pomak - 1)} className="veza px-2" aria-label="Prethodni">
+            <button type="button" onClick={() => setPomak(pomak - 1)} className="veza px-2" aria-label={t.prethodni}>
               <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
             </button>
             <button type="button" onClick={() => setPomak(0)} disabled={pomak === 0} className="veza px-2 font-medium disabled:opacity-35">
-              Ovaj
+              {t.ovaj}
             </button>
             <button
               type="button"
               onClick={() => setPomak(pomak + 1)}
               disabled={pomak >= 0}
               className="veza px-2 disabled:opacity-35"
-              aria-label="Sljedeći"
+              aria-label={t.sljedeci}
             >
               <ChevronRight aria-hidden="true" className="size-6" strokeWidth={2.4} />
             </button>
           </div>
           <Gumb varijanta="sporedni" ikona={Printer} onClick={() => window.print()}>
-            Spremi PDF
+            {t.pdf}
           </Gumb>
         </div>
       </div>
 
       {nepotpuno ? (
         <p role="alert" className="kartica text-[0.9375rem]">
-          Dio podataka s računa se nije učitao. Brojevi ispod su samo iz zapisa na ovom uređaju.
+          {t.nepotpuno}
         </p>
       ) : null}
 
       {!ciljevi ? (
-        <Kartica id="izvjestaj-profil" naslov="Izvještaj traži tvoje brojeve iz profila" kategorija="tijelo" ikona={PersonStanding}>
-          <p className="text-[0.9375rem] text-muted">
-            Spol, godine, visina, težina i režim daju ciljeve prema kojima se mjeri svaki tjedan.
-          </p>
+        <Kartica id="izvjestaj-profil" naslov={t.profilNaslov} kategorija="tijelo" ikona={PersonStanding}>
+          <p className="text-[0.9375rem] text-muted">{t.profilOpis}</p>
           <GumbVeza href="/profil" varijanta="sporedni" className="mt-4">
-            Otvori Profil
+            {t.otvoriProfil}
           </GumbVeza>
         </Kartica>
       ) : !ucitano ? (
-        <p className="kartica text-[0.9375rem] text-muted">Učitavam zapis.</p>
+        <p className="kartica text-[0.9375rem] text-muted">{t.ucitavam}</p>
       ) : (
         <>
           {izvjestaj && !izvjestaj.dovoljno && vrsta === 'mjesec' ? (
             <p className="kartica text-[0.9375rem] text-muted">
-              Analiza treba 10 dana unosa hrane. U ovom razdoblju ih je {izvjestaj.dana - izvjestaj.fali_dana}, fali{' '}
-              {izvjestaj.fali_dana}. Brojevi iznad stoje i bez analize.
+              {t.analizaTreba(izvjestaj.dana - izvjestaj.fali_dana, izvjestaj.fali_dana)}
             </p>
           ) : null}
 
-          <section aria-label="Brojevi razdoblja" className="kartica popis py-0">
+          <section aria-label={t.brojevi} className="kartica popis py-0">
             {izvjestaj?.blokovi.map((b) => {
               const k = KATEGORIJA_BLOKA[b.kljuc];
               return (
@@ -353,12 +342,12 @@ export function IzvjestajEkran({
           </section>
 
           {izvjestaj?.analiza ? (
-            <section aria-label="Analiza" className="grid gap-x-4 sm:grid-cols-3">
+            <section aria-label={t.analiza} className="grid gap-x-4 sm:grid-cols-3">
               {(
                 [
-                  ['Što se pomaklo', izvjestaj.analiza.pomaklo],
-                  ['Što stoji', izvjestaj.analiza.stoji],
-                  ['Sljedeće', izvjestaj.analiza.sljedece],
+                  [t.pomaklo, izvjestaj.analiza.pomaklo],
+                  [t.stoji, izvjestaj.analiza.stoji],
+                  [t.sljedece, izvjestaj.analiza.sljedece],
                 ] as const
               ).map(([naslovSekcije, recenice]) => (
                 <div key={naslovSekcije} className="kartica">
@@ -376,9 +365,8 @@ export function IzvjestajEkran({
           ) : null}
 
           <footer className="mt-6 px-1 text-[0.8125rem] text-muted">
-            Brojevi iz zapisa hrane, treninga i check-ina na ovom uređaju, plus Fitbit preko Google Healtha. Nijedan broj
-            nije upisan rukom: hrana se zbraja iz obroka, obujam iz serija, a spremnost, san i kardio dolaze s uređaja.
-            {izvjestaj && izvjestaj.dovoljno ? '' : ' Analiza se piše tek kad razdoblje ima 10 dana unosa hrane.'}
+            {t.podnozje}
+            {izvjestaj && izvjestaj.dovoljno ? '' : t.analizaKasnije}
           </footer>
         </>
       )}

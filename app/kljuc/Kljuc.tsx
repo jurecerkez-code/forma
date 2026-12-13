@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import { napraviKljuc, opozoviKljuc } from '@/lib/kljuc-actions';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
+import { lokalizacija } from '@/src/domain/jezik';
 
 type Red = {
   id: string;
@@ -12,9 +15,10 @@ type Red = {
   opozvan: boolean;
 };
 
-const datum = (v: string | null) => (v ? new Date(v).toLocaleDateString('hr-HR') : 'nikad');
-
 export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
+  const j = useJezik();
+  const t = poruke(j).kljuc;
+  const datum = (v: string | null) => (v ? new Date(v).toLocaleDateString(lokalizacija(j)) : t.nikad);
   const [naziv, setNaziv] = useState('Claude');
   const [token, setToken] = useState<string | null>(null);
   const [poruka, setPoruka] = useState<string | null>(null);
@@ -51,7 +55,7 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
       >
         <div className="flex-1">
           <label htmlFor="kljuc-naziv" className="oznaka">
-            Ime ključa
+            {t.ime}
           </label>
           <input
             id="kljuc-naziv"
@@ -62,13 +66,13 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
           />
         </div>
         <button type="submit" disabled={radi || aktivni.length >= 10} className="gumb-sporedni">
-          {radi ? 'Stvaram' : 'Novi ključ'}
+          {radi ? t.stvaram : t.novi}
         </button>
       </form>
 
       {token ? (
         <div className="panel mt-4" role="status">
-          <p className="text-[0.9375rem] font-semibold">Kopiraj ga sada. Ključ se prikazuje samo jednom.</p>
+          <p className="text-[0.9375rem] font-semibold">{t.kopirajSad}</p>
           <code className="mt-2 block break-all rounded-sm bg-card px-3 py-2 text-[0.9375rem]">{token}</code>
           <button
             type="button"
@@ -77,7 +81,7 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
             }}
             className="gumb-sporedni mt-3"
           >
-            {kopirano ? 'Kopirano' : 'Kopiraj ključ'}
+            {kopirano ? t.kopirano : t.kopiraj}
           </button>
         </div>
       ) : null}
@@ -93,18 +97,18 @@ export function Kljuc({ kljucevi }: { kljucevi: Red[] }) {
               <span>
                 {k.naziv} <span className="font-mono text-muted">{k.prefiks}…</span>
               </span>
-              <span className="text-muted">Zadnje korišten: {datum(k.zadnji_put)}</span>
+              <span className="text-muted">{t.zadnje(datum(k.zadnji_put))}</span>
               <button type="button" onClick={() => opozovi(k.id)} disabled={radi} className="veza text-opasno">
-                Opozovi <span className="sr-only">ključ {k.naziv}</span>
+                {t.opozovi} <span className="sr-only">{t.kljucSr(k.naziv)}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[0.9375rem] text-muted">Još nema aktivnih ključeva.</p>
+        <p className="mt-2 text-[0.9375rem] text-muted">{t.nema}</p>
       )}
 
-      {ugaseni.length ? <p className="mt-3 text-[0.8125rem] text-muted">Opozvanih ključeva: {ugaseni.length}. Više ne rade.</p> : null}
+      {ugaseni.length ? <p className="mt-3 text-[0.8125rem] text-muted">{t.opozvanih(ugaseni.length)}</p> : null}
     </div>
   );
 }

@@ -9,17 +9,15 @@ import { obrisiSlike } from '@/lib/actions';
 import { prikaziDatum } from '@/src/domain/dates';
 import { Camera, CalendarDays, History, Ruler } from 'lucide-react';
 import { Gumb, Kartica, Zaglavlje } from '@/lib/ui';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
 
-const POLJA: { kljuc: 'kg' | 'struk' | 'ruka' | 'noga'; label: string; jedinica: string }[] = [
-  { kljuc: 'kg', label: 'Težina', jedinica: 'kg' },
-  { kljuc: 'struk', label: 'Struk', jedinica: 'cm' },
-  { kljuc: 'ruka', label: 'Ruka', jedinica: 'cm' },
-  { kljuc: 'noga', label: 'Bedro', jedinica: 'cm' },
+const POLJA: { kljuc: 'kg' | 'struk' | 'ruka' | 'noga'; label: 'tezina' | 'struk' | 'ruka' | 'bedro'; jedinica: string }[] = [
+  { kljuc: 'kg', label: 'tezina', jedinica: 'kg' },
+  { kljuc: 'struk', label: 'struk', jedinica: 'cm' },
+  { kljuc: 'ruka', label: 'ruka', jedinica: 'cm' },
+  { kljuc: 'noga', label: 'bedro', jedinica: 'cm' },
 ];
-
-const FOTKE = ['Sprijeda', 'Sa strane', 'Straga'];
-
-const prikaz = (v?: string) => (v ? v.replace('.', ',') : '–');
 
 function SlikaPolje({
   naziv,
@@ -33,15 +31,16 @@ function SlikaPolje({
   onIzbor: (f?: File) => void;
 }) {
   const id = useId();
+  const t = poruke(useJezik()).checkin;
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-3/4 overflow-hidden rounded-md bg-fill">
         {izvor ? (
-          <img src={izvor} alt={`Check-in, ${naziv.toLowerCase()}`} className="h-full w-full object-cover" />
+          <img src={izvor} alt={t.slikaAlt(naziv)} className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-[0.8125rem] text-muted">
             <Camera aria-hidden="true" className="size-6" strokeWidth={1.8} />
-            {ima ? 'Učitavam' : naziv}
+            {ima ? t.ucitavam : naziv}
           </span>
         )}
       </div>
@@ -50,14 +49,17 @@ function SlikaPolje({
         htmlFor={id}
         className="gumb-sporedni cursor-pointer px-2 text-[0.9375rem] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acc"
       >
-        {ima ? 'Zamijeni' : 'Dodaj'}
-        <span className="sr-only"> sliku {naziv.toLowerCase()}</span>
+        {ima ? t.zamijeni : t.dodaj}
+        <span className="sr-only">{t.sliku(naziv)}</span>
       </label>
     </div>
   );
 }
 
 export default function CheckinStranica() {
+  const j = useJezik();
+  const t = poruke(j).checkin;
+  const prikaz = (v?: string) => (v ? (j === 'en' ? v.replace(',', '.') : v.replace('.', ',')) : '–');
   const [datum, setDatum] = useState(danas());
   const [checkini, setCheckini] = useState<Checkini>({});
   const [polja, setPolja] = useState<Record<string, string>>({});
@@ -93,23 +95,23 @@ export default function CheckinStranica() {
 
   async function slika(i: number, file?: File) {
     if (!file) return;
-    setPoruka('Pripremam sliku.');
+    setPoruka(t.pripremam);
     try {
       const mala = await smanjiSliku(file);
       const nova = [...foto];
       nova[i] = mala;
       setFoto(nova);
       zapisi({ foto: nova });
-      setPoruka(navigator.onLine ? 'Slika je spremljena.' : 'Slika je spremljena na uređaju i ide na račun kad bude mreže.');
+      setPoruka(navigator.onLine ? t.slikaSpremljena : t.slikaNaUredaju);
     } catch {
-      setPoruka('Ovu sliku nije moguće otvoriti. Probaj JPG ili PNG.');
+      setPoruka(t.slikaNeide);
     }
   }
 
   function spremi(e: React.FormEvent) {
     e.preventDefault();
     zapisi({});
-    setPoruka(navigator.onLine ? 'Check-in je spremljen.' : 'Check-in je spremljen na uređaju i ide na račun kad bude mreže.');
+    setPoruka(navigator.onLine ? t.spremljen : t.spremljenUredaj);
   }
 
   function obrisi() {
@@ -123,7 +125,7 @@ export default function CheckinStranica() {
     setFoto([]);
     posalji('checkin', datum);
     setBrisanje(false);
-    setPoruka(`Check-in za ${prikaziDatum(datum)} je obrisan.`);
+    setPoruka(t.obrisan(prikaziDatum(datum, j)));
   }
 
   const postoji = !!checkini[datum];
@@ -136,13 +138,13 @@ export default function CheckinStranica() {
     <main className="stranica">
       <Nav />
 
-      <Zaglavlje naslov="Check-in" opis="Jednom tjedno, ujutro prije jela. Isto svjetlo i ista poza za slike." />
+      <Zaglavlje naslov={t.naslov} opis={t.opis} />
 
       <form onSubmit={spremi}>
         <div className="kartica red py-1.5">
           <label htmlFor="checkin-datum" className="flex items-center gap-2 font-medium">
             <CalendarDays aria-hidden="true" className="size-5 text-tijelo-tekst" strokeWidth={2.2} />
-            Datum
+            {t.datum}
           </label>
           <input
             id="checkin-datum"
@@ -154,12 +156,12 @@ export default function CheckinStranica() {
           />
         </div>
 
-        <Kartica id="checkin-mjere" naslov="Mjere" kategorija="tijelo" ikona={Ruler}>
+        <Kartica id="checkin-mjere" naslov={t.mjere} kategorija="tijelo" ikona={Ruler}>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
           {POLJA.map((p) => (
             <div key={p.kljuc}>
               <label htmlFor={`checkin-${p.kljuc}`} className="oznaka">
-                {p.label}
+                {t[p.label]}
                 <span className="sr-only">, {p.jedinica}</span>
               </label>
               <div className="polje mt-1 flex items-center gap-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-acc">
@@ -180,11 +182,11 @@ export default function CheckinStranica() {
         </div>
         </Kartica>
 
-        <Kartica id="checkin-slike" naslov="Slike" kategorija="tijelo" ikona={Camera} desno="vidiš ih samo ti">
+        <Kartica id="checkin-slike" naslov={t.slike} kategorija="tijelo" ikona={Camera} desno={t.samoTi}>
           <fieldset>
-            <legend className="sr-only">Slike, vidiš ih samo ti</legend>
+            <legend className="sr-only">{t.slikeLegenda}</legend>
             <div className="grid grid-cols-3 gap-3">
-              {FOTKE.map((naziv, i) => (
+              {t.fotke.map((naziv, i) => (
                 <SlikaPolje key={naziv} naziv={naziv} izvor={izvor(foto[i])} ima={!!foto[i]} onIzbor={(f) => slika(i, f)} />
               ))}
             </div>
@@ -193,22 +195,22 @@ export default function CheckinStranica() {
 
         <div className="mt-4">
           <Gumb type="submit" sirina="puna">
-            Spremi check-in
+            {t.spremi}
           </Gumb>
           {postoji && !brisanje ? (
             <Gumb varijanta="tekst" onClick={() => setBrisanje(true)} className="mt-1 w-full justify-center text-opasno">
-              Obriši ovaj dan
+              {t.obrisiDan}
             </Gumb>
           ) : null}
           {brisanje ? (
             <div role="alert" className="kartica text-[0.9375rem]">
-              <p>Obrisati check-in za {prikaziDatum(datum)} zajedno sa slikama s ovog dana?</p>
+              <p>{t.obrisatiPitanje(prikaziDatum(datum, j))}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Gumb varijanta="opasni" onClick={obrisi}>
-                  Obriši
+                  {t.obrisi}
                 </Gumb>
                 <Gumb varijanta="sporedni" onClick={() => setBrisanje(false)}>
-                  Odustani
+                  {t.odustani}
                 </Gumb>
               </div>
             </div>
@@ -219,27 +221,27 @@ export default function CheckinStranica() {
         </div>
       </form>
 
-      <Kartica id="povijest" naslov="Povijest" kategorija="tijelo" ikona={History}>
+      <Kartica id="povijest" naslov={t.povijest} kategorija="tijelo" ikona={History}>
         {povijest.length ? (
           <div className="-mx-1 overflow-x-auto px-1">
             <table className="w-full text-[0.9375rem]">
-              <caption className="sr-only">Zadnjih osam check-ina</caption>
+              <caption className="sr-only">{t.zadnjih}</caption>
               <thead>
                 <tr className="text-[0.8125rem] text-muted">
                   <th scope="col" className="pb-1 text-left font-normal">
-                    Datum
+                    {t.datum}
                   </th>
                   <th scope="col" className="pb-1 text-right font-normal">
                     kg
                   </th>
                   <th scope="col" className="pb-1 text-right font-normal">
-                    Struk
+                    {t.struk}
                   </th>
                   <th scope="col" className="pb-1 text-right font-normal">
-                    Ruka
+                    {t.ruka}
                   </th>
                   <th scope="col" className="pb-1 text-right font-normal">
-                    Bedro
+                    {t.bedro}
                   </th>
                 </tr>
               </thead>
@@ -248,7 +250,7 @@ export default function CheckinStranica() {
                   <tr key={d} className="border-t border-line">
                     <th scope="row" className="py-1 text-left font-normal">
                       <button type="button" onClick={() => setDatum(d)} className="veza" aria-current={d === datum ? 'date' : undefined}>
-                        {prikaziDatum(d)}
+                        {prikaziDatum(d, j)}
                       </button>
                     </th>
                     <td className="broj py-1 text-right">{prikaz(c.kg)}</td>
@@ -261,7 +263,7 @@ export default function CheckinStranica() {
             </table>
           </div>
         ) : (
-          <p className="text-[0.9375rem] text-muted">Još nema check-ina. Upiši težinu gore i spremi.</p>
+          <p className="text-[0.9375rem] text-muted">{t.nema}</p>
         )}
       </Kartica>
     </main>

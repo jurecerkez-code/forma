@@ -52,3 +52,20 @@ export function usporedi(vrijednost: number, prosjek: number | null | undefined)
   if (Math.abs(deltaPct) < 2) return { deltaPct: 0, smjer: 'isto' };
   return { deltaPct, smjer: deltaPct > 0 ? 'gore' : 'dolje' };
 }
+
+/**
+ * Naziv treninga za prikaz. Fitbit sam pise naziv na jeziku svoje aplikacije
+ * (npr. "Trčanje"), pa ga engleska verzija slaze iz tipa (RUNNING -> Running).
+ * Forma upisuje nazive vjezbi, koji su vec na engleskom.
+ */
+export function nazivTreninga(
+  t: { naziv: string | null; tip: string | null; izvor?: string | null },
+  j: 'hr' | 'en' = 'hr',
+  zamjena = 'Trening',
+): string {
+  if (j === 'en' && t.izvor !== 'forma' && t.tip) {
+    const r = t.tip.replace(/^EXERCISE_TYPE_/, '').replace(/_/g, ' ').toLowerCase().trim();
+    if (r) return r.charAt(0).toUpperCase() + r.slice(1);
+  }
+  return t.naziv ?? t.tip ?? zamjena;
+}

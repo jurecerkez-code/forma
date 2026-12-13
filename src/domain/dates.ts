@@ -59,8 +59,9 @@ export function danasU(zona = 'Europe/Berlin', sada: Date = new Date()): string 
   return `${dio('year')}-${dio('month')}-${dio('day')}`;
 }
 
-/** Datum za prikaz: 05.12.2026 */
-export function prikaziDatum(iso: string): string {
+/** Datum za prikaz: 05.12.2026, na engleskom 05/12/2026 */
+export function prikaziDatum(iso: string, j: 'hr' | 'en' = 'hr'): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+  if (!m) return iso;
+  return j === 'en' ? `${m[3]}/${m[2]}/${m[1]}` : `${m[3]}.${m[2]}.${m[1]}`;
 }

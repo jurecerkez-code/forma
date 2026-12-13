@@ -3,8 +3,11 @@ import { redirect } from 'next/navigation';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { imaPodatkeZaCiljeve, profilIzReda } from '@/src/domain/profile';
 import { Dobrodosli } from './Dobrodosli';
+import { prijevod } from '@/lib/i18n/server';
 
-export const metadata: Metadata = { title: 'Dobrodošli · Forma' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await prijevod()).t.dobrodosli.naslovStranice };
+}
 export const dynamic = 'force-dynamic';
 
 export default async function Stranica() {

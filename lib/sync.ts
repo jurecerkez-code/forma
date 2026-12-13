@@ -5,6 +5,7 @@ import { gurniDan, posaljiSliku, povuciPromjene, spremiVlastiti, type Kursor } f
 import { jeLokalnaSlika, ocistiPaket, type Vrsta } from '@/src/domain/paket';
 import { spoji, zaPrijenos, type DanPromjena, type Lokalno } from '@/src/domain/spajanje';
 import { imaPodatkeZaCiljeve } from '@/src/domain/profile';
+import { poruke } from '@/lib/i18n/poruke';
 
 export type { Vrsta };
 
@@ -193,7 +194,7 @@ async function uskladiVlastiti(server: { program: unknown; ts: string } | null) 
 }
 
 /** Spremi vlastiti program na uredjaj i na racun. */
-export async function posaljiVlastiti(program: unknown): Promise<{ ok: boolean; poruka?: string }> {
+export async function posaljiVlastiti(program: unknown, j: 'hr' | 'en' = 'hr'): Promise<{ ok: boolean; poruka?: string }> {
   localStorage.setItem(VLASTITI, JSON.stringify(program));
   localStorage.setItem(VLASTITI_TS, new Date().toISOString());
   try {
@@ -204,7 +205,7 @@ export async function posaljiVlastiti(program: unknown): Promise<{ ok: boolean; 
     }
     return { ok: false, poruka: r.greska };
   } catch {
-    return { ok: false, poruka: 'Bez mreže. Program je na uređaju i ide na račun kad se spojiš.' };
+    return { ok: false, poruka: poruke(j).vlastiti.bezMreze };
   }
 }
 

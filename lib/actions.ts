@@ -9,6 +9,13 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
 import type { DanPromjena } from '@/src/domain/spajanje';
+import { prijevod } from '@/lib/i18n/server';
+import type { Poruke } from '@/lib/i18n/poruke';
+
+/** Poruka o gresci na jeziku korisnika (kolacic, pa preglednik). */
+async function greska(k: keyof Poruke['greske']): Promise<string> {
+  return (await prijevod()).t.greske[k];
+}
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -17,7 +24,7 @@ const DATUM = /^\d{4}-\d{2}-\d{2}$/;
  * korisnik prijavljen, da ga odjava i drugi uredjaj ne izgube.
  */
 export async function postaviJezik(j: string): Promise<{ ok: true; naRacunu: boolean } | { greska: string }> {
-  if (!jeJezik(j)) return { greska: 'Nepoznat jezik.' };
+  if (!jeJezik(j)) return { greska: await greska('jezik') };
   (await cookies()).set(KOLACIC_JEZIKA, j, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', secure: true });
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
@@ -33,23 +40,23 @@ export async function postaviJezik(j: string): Promise<{ ok: true; naRacunu: boo
 export async function spremiProfil(podatak: string): Promise<{ ok: true } | { greska: string }> {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
 
   let p: ProfilPodaci;
   try {
     p = JSON.parse(podatak) as ProfilPodaci;
   } catch {
-    return { greska: 'Profil nije čitljiv.' };
+    return { greska: await greska('profilCitljiv') };
   }
 
   const red = redIzProfila(p, new Date().getFullYear());
-  if (!red) return { greska: 'Provjeri brojeve: godine 10 do 110, visina 100 do 250 cm, težina 30 do 400 kg, 1 do 7 treninga.' };
+  if (!red) return { greska: await greska('profilBrojevi') };
 
   const { error } = await sb
     .from('profiles')
     .upsert({ id: ja.user.id, ...red, updated_at: new Date().toISOString() }, { onConflict: 'id' });
 
-  if (error) return { greska: 'Profil nije spremljen. Pokušaj ponovno kad bude mreže.' };
+  if (error) return { greska: await greska('profilNijeSpremljen') };
   revalidatePath('/');
   revalidatePath('/profil');
   return { ok: true };
@@ -192,38 +199,38 @@ export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean):
 export async function spremiVlastiti(podatak: string): Promise<{ ts: string } | { greska: string }> {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
 
   let program: { days?: unknown };
   try {
     program = JSON.parse(podatak);
   } catch {
-    return { greska: 'Program nije čitljiv.' };
+    return { greska: await greska('programCitljiv') };
   }
   const dani = Array.isArray(program?.days) ? program.days : [];
-  if (dani.length > 7) return { greska: 'Najviše 7 dana u programu.' };
-  if (podatak.length > 32_000) return { greska: 'Program je prevelik.' };
+  if (dani.length > 7) return { greska: await greska('program7') };
+  if (podatak.length > 32_000) return { greska: await greska('programVelik') };
 
   const ts = new Date().toISOString();
   const { error } = await sb
     .from('profiles')
     .update({ vlastiti: { days: dani }, vlastiti_updated_at: ts })
     .eq('id', ja.user.id);
-  if (error) return { greska: 'Program je spremljen na uređaju, na račun ide kad baza bude spremna.' };
+  if (error) return { greska: await greska('programUredaj') };
   return { ts };
 }
 
 export async function gurniDan(vrsta: 'checkin' | 'log' | 'hrana', datum: string, podatak: string) {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
-  if (!DATUM.test(datum)) return { greska: 'Datum mora biti YYYY-MM-DD.' };
+  if (!ja.user) return { greska: await greska('prijava') };
+  if (!DATUM.test(datum)) return { greska: await greska('datum') };
 
   let l: unknown;
   try {
     l = JSON.parse(podatak);
   } catch {
-    return { greska: 'Zapis nije čitljiv.' };
+    return { greska: await greska('zapisCitljiv') };
   }
 
   const { data, error } = await sb.rpc('gurni_dan', { p_vrsta: vrsta, p_datum: datum, p_podaci: l });
@@ -234,14 +241,14 @@ export async function gurniDan(vrsta: 'checkin' | 'log' | 'hrana', datum: string
 export async function posaljiSliku(datum: string, mjesto: number, slika: string) {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
 
   const base64 = slika.split(',')[1] ?? '';
   const bajtovi = Buffer.from(base64, 'base64');
-  if (bajtovi.length > 5 * 1024 * 1024) return { greska: 'Slika je prevelika.' };
-  if (bajtovi.length < 1024) return { greska: 'Slika je prazna.' };
+  if (bajtovi.length > 5 * 1024 * 1024) return { greska: await greska('slikaVelika') };
+  if (bajtovi.length < 1024) return { greska: await greska('slikaPrazna') };
 
-  if (!DATUM.test(datum)) return { greska: 'Datum mora biti YYYY-MM-DD.' };
+  if (!DATUM.test(datum)) return { greska: await greska('datum') };
   const mjestoSigurno = Math.max(0, Math.min(5, Math.trunc(mjesto)));
   const putanja = `${ja.user.id}/${datum}-${mjestoSigurno}.jpg`;
   const { error } = await sb.storage.from('checkini').upload(putanja, bajtovi, {
@@ -277,7 +284,7 @@ export async function zapisiTreningNaVremensku(trening: {
 }) {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
 
   const sekunde = (a: string, b: string) => Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 1000));
 
@@ -320,10 +327,10 @@ export async function zapisiTreningNaVremensku(trening: {
  * obrise u Treningu. Samo vlastiti redovi koje je napisala Forma za taj dan i dan programa.
  */
 export async function obrisiTreningSVremenske(datum: string, kljuc: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !kljuc || kljuc.length > 80) return { greska: 'Neispravan trening.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !kljuc || kljuc.length > 80) return { greska: await greska('trening') };
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
 
   // Korisnik ne smije sam pisati u uredaji_treninzi, pa brise server, i to samo njegove redove.
   const klijent = supabaseAdmin() ?? sb;
@@ -352,7 +359,7 @@ export async function obrisiTreningSVremenske(datum: string, kljuc: string) {
 export async function obrisiSlike(putanje: string[]) {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
   const svoje = putanje.filter((p) => typeof p === 'string' && p.startsWith(`${ja.user.id}/`)).slice(0, 20);
   if (!svoje.length) return { ok: true };
   const { error } = await sb.storage.from('checkini').remove(svoje);
@@ -363,11 +370,11 @@ export async function obrisiSlike(putanje: string[]) {
 export async function spremiMojProizvod(barkod: string, naziv: string, nutrijenti: string): Promise<{ ok: true } | { greska: string }> {
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
   const kod = barkod.replace(/\D/g, '');
-  if (!/^\d{6,14}$/.test(kod)) return { greska: 'Barkod nije valjan.' };
+  if (!/^\d{6,14}$/.test(kod)) return { greska: await greska('barkod') };
   const ime = naziv.trim().slice(0, 200);
-  if (!ime) return { greska: 'Upiši naziv proizvoda.' };
+  if (!ime) return { greska: await greska('nazivProizvoda') };
 
   let n: Record<string, number> | undefined;
   try {
@@ -375,12 +382,12 @@ export async function spremiMojProizvod(barkod: string, naziv: string, nutrijent
   } catch {
     n = undefined;
   }
-  if (!n || n.kcal === undefined) return { greska: 'Upiši barem kalorije na 100 g.' };
+  if (!n || n.kcal === undefined) return { greska: await greska('kalorije100') };
 
   const { error } = await sb
     .from('moji_proizvodi')
     .upsert({ user_id: ja.user.id, barkod: kod, naziv: ime, nutrijenti: n, azurirano: new Date().toISOString() });
-  if (error) return { greska: 'Proizvod je spremljen na uređaju, na račun ide kad baza bude spremna.' };
+  if (error) return { greska: await greska('proizvodUredaj') };
   return { ok: true };
 }
 
@@ -391,20 +398,20 @@ export async function spremiMojProizvod(barkod: string, naziv: string, nutrijent
  */
 export async function obrisiRacun(potvrda: string): Promise<{ ok: true } | { greska: string }> {
   const rijec = potvrda.trim().toUpperCase().replace('Š', 'S');
-  if (rijec !== 'OBRISI') return { greska: 'Za potvrdu upiši OBRIŠI.' };
+  if (rijec !== 'OBRISI' && rijec !== 'DELETE') return { greska: await greska('potvrda') };
 
   const sb = await supabaseServer();
   const { data: ja } = await sb.auth.getUser();
-  if (!ja.user) return { greska: 'Nisi prijavljen.' };
+  if (!ja.user) return { greska: await greska('prijava') };
   const uid = ja.user.id;
 
   // Slike su u mapi korisnika; brisu se u komadima dok mapa ne ostane prazna.
   for (let krug = 0; krug < 50; krug++) {
     const { data: datoteke, error } = await sb.storage.from('checkini').list(uid, { limit: 100 });
-    if (error) return { greska: 'Slike se nisu dale obrisati. Ništa nije obrisano, pokušaj ponovno.' };
+    if (error) return { greska: await greska('slikeBrisanje') };
     if (!datoteke?.length) break;
     const { error: e2 } = await sb.storage.from('checkini').remove(datoteke.map((f) => `${uid}/${f.name}`));
-    if (e2) return { greska: 'Slike se nisu dale obrisati. Ništa nije obrisano, pokušaj ponovno.' };
+    if (e2) return { greska: await greska('slikeBrisanje') };
     if (datoteke.length < 100) break;
   }
 
@@ -415,9 +422,9 @@ export async function obrisiRacun(potvrda: string): Promise<{ ok: true } | { gre
   if (error) {
     // Prije migracije 0015 funkcije nema; tada brise admin API ako je kljuc postavljen.
     const admin = supabaseAdmin();
-    if (!admin) return { greska: 'Brisanje računa još nije postavljeno na serveru. Ništa osim slika nije obrisano.' };
+    if (!admin) return { greska: await greska('brisanjeServer') };
     const r = await admin.auth.admin.deleteUser(uid);
-    if (r.error) return { greska: 'Račun se nije dao obrisati. Pokušaj ponovno za minutu.' };
+    if (r.error) return { greska: await greska('brisanjeRacuna') };
   }
 
   await sb.auth.signOut().catch(() => undefined);

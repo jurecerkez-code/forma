@@ -22,7 +22,7 @@ import {
   udioCilja,
   type DanOporavka,
 } from '@/src/domain/spremnost';
-import { formatTrajanje, udjeli, usporedi } from '@/src/domain/kardio';
+import { formatTrajanje, nazivTreninga, udjeli, usporedi } from '@/src/domain/kardio';
 import { ciljOpterecenja, preporukaOpterecenja } from '@/src/domain/opterecenje';
 import { prijevod } from '@/lib/i18n/server';
 import { poruke } from '@/lib/i18n/poruke';
@@ -168,6 +168,7 @@ type UredajTrening = {
   zona_umereno_s: number | null;
   zona_jako_s: number | null;
   zona_vrh_s: number | null;
+  izvor?: string | null;
 };
 
 export default async function Danas() {
@@ -445,7 +446,7 @@ export default async function Danas() {
               href="/kardio"
               hrefOznaka={t.sviTreninzi}
             >
-              <p className="text-[1.3125rem] font-semibold">{zadnji.naziv ?? zadnji.tip ?? t.trening}</p>
+              <p className="text-[1.3125rem] font-semibold">{nazivTreninga(zadnji, j, t.trening)}</p>
               <p className="mt-0.5 text-[0.9375rem] text-muted">
                 {t.kadaITrajanje(datumKratki.format(new Date(zadnji.pocetak)), vrijeme.format(new Date(zadnji.pocetak)), formatTrajanje(zadnji.trajanje_s ?? 0))}
               </p>
@@ -472,7 +473,7 @@ export default async function Danas() {
                 if (!dijelovi.length) return null;
                 return (
                   <p className="mt-3 text-[0.9375rem] text-muted">
-                    {t.premaProsjeku(zadnji.naziv ?? zadnji.tip ?? t.trening, dijelovi.join(', '))}
+                    {t.premaProsjeku(nazivTreninga(zadnji, j, t.trening), dijelovi.join(', '))}
                   </p>
                 );
               })()}

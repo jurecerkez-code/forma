@@ -5,14 +5,15 @@ import { BOJA_ZONE, Dijelovi, GumbVeza, IkonaPolje, Kartica, Podaci, Podatak, Za
 import { GreskaPodataka } from '@/lib/GreskaPodataka';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { addDays, danasU } from '@/src/domain/dates';
-import { aktivneZoneMinute, formatTrajanje, udjeli, ukupnoSekundi } from '@/src/domain/kardio';
+import { aktivneZoneMinute, formatTrajanje, nazivTreninga, udjeli, ukupnoSekundi } from '@/src/domain/kardio';
+import { prijevod } from '@/lib/i18n/server';
+import { lokalizacija } from '@/src/domain/jezik';
 
-export const metadata: Metadata = { title: 'Kardio · Forma' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await prijevod()).t.kardio.naslovStranice };
+}
 export const dynamic = 'force-dynamic';
 
-const broj = new Intl.NumberFormat('hr-HR');
-const vrijeme = new Intl.DateTimeFormat('hr-HR', { hour: '2-digit', minute: '2-digit' });
-const danFormat = new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' });
 const velikoSlovo = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 
@@ -36,6 +37,12 @@ type Trening = {
 export default async function Kardio() {
   const user = await currentUser();
   if (!user) return null;
+  const { j, t: sve } = await prijevod();
+  const k = sve.kardio;
+  const l = lokalizacija(j);
+  const broj = new Intl.NumberFormat(l);
+  const vrijeme = new Intl.DateTimeFormat(l, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  const danFormat = new Intl.DateTimeFormat(l, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const supabase = await supabaseServer();
   const od = addDays(danasU(), -60);
@@ -86,7 +93,7 @@ export default async function Kardio() {
               <IkonaPolje ikona={izForme ? Dumbbell : Activity} kategorija={izForme ? 'trening' : 'srce'} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-semibold">{t.naziv ?? t.tip ?? 'Trening'}</p>
+                  <p className="font-semibold">{nazivTreninga(t, j, k.trening)}</p>
                   <span className="shrink-0 text-[0.8125rem] text-muted">
                     {vrijeme.format(new Date(t.pocetak))}, {formatTrajanje(t.trajanje_s ?? 0)}
                   </span>
@@ -101,13 +108,13 @@ export default async function Kardio() {
 
                 <p className="mt-1.5 text-[0.8125rem] text-muted">
                   {izForme
-                    ? 'iz Forme, stroj je zapisao minute po vježbi'
+                    ? k.izForme
                     : t.puls_prosj
-                      ? `${t.puls_prosj} otkucaja u minuti`
-                      : 'bez pulsa'}
+                      ? k.otkucaja(t.puls_prosj)
+                      : k.bezPulsa}
                   {t.kcal ? `, ${broj.format(t.kcal)} kcal` : ''}
-                  {t.dist_m ? `, ${new Intl.NumberFormat('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.dist_m / 1000)} km` : ''}
-                  {ukupno > 0 ? `, ${aktivneZoneMinute(z)} aktivnih zona minuta` : ''}
+                  {t.dist_m ? `, ${new Intl.NumberFormat(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.dist_m / 1000)} km` : ''}
+                  {ukupno > 0 ? k.azm(aktivneZoneMinute(z)) : ''}
                 </p>
               </div>
             </li>
@@ -122,25 +129,22 @@ export default async function Kardio() {
       <Nav />
       <GreskaPodataka greske={[error]} />
 
-      <Zaglavlje naslov="Kardio" opis="Treninzi i zone koje je Fitbit Air zabilježio. Ništa se ne upisuje ručno." />
+      <Zaglavlje naslov={k.naslov} opis={k.opis} />
 
       {!treninzi.length ? (
-        <Kartica id="kardio-prazno" naslov="Još nema zabilježenih treninga" kategorija="srce" ikona={HeartPulse}>
-          <p className="text-[0.9375rem] text-muted">
-            Kad Fitbit zabilježi trening, pojavi se ovdje sam, sa zonama i trajanjem. Povuci podatke na Profilu ako je
-            trening stariji od zadnjeg povlačenja.
-          </p>
+        <Kartica id="kardio-prazno" naslov={k.prazanNaslov} kategorija="srce" ikona={HeartPulse}>
+          <p className="text-[0.9375rem] text-muted">{k.prazanOpis}</p>
           <GumbVeza href="/profil" varijanta="sporedni" ikona={RefreshCw} className="mt-4">
-            Povuci podatke
+            {k.povuci}
           </GumbVeza>
         </Kartica>
       ) : (
         <>
-          <Kartica id="kardio-tjedan" naslov="Zadnjih sedam dana" kategorija="srce" ikona={HeartPulse}>
+          <Kartica id="kardio-tjedan" naslov={k.tjedan} kategorija="srce" ikona={HeartPulse}>
             <Podaci className="grid-cols-3">
-              <Podatak naziv="Trajanje" vrijednost={`${minuteTjedan} min`} />
-              <Podatak naziv="Aktivne zone minute" vrijednost={azmTjedan} />
-              <Podatak naziv="Kalorije iz treninga" vrijednost={broj.format(kcalTjedan)} />
+              <Podatak naziv={k.trajanje} vrijednost={`${minuteTjedan} min`} />
+              <Podatak naziv={k.azmNaziv} vrijednost={azmTjedan} />
+              <Podatak naziv={k.kcal} vrijednost={broj.format(kcalTjedan)} />
             </Podaci>
           </Kartica>
 
@@ -149,15 +153,14 @@ export default async function Kardio() {
           {stariji.length ? (
             <details className="mt-6">
               <summary className="kartica flex min-h-11 cursor-pointer list-none items-center py-2.5 text-acc [&::-webkit-details-marker]:hidden">
-                Prikaži starije treninge ({stariji.length})
+                {k.starije(stariji.length)}
               </summary>
               {stariji.map(danBlok)}
             </details>
           ) : null}
 
           <footer className="mt-6 px-1 text-[0.8125rem] text-muted">
-            Zone su Fitbitove: ispod zone, sagorijevanje, kardio i vrh. Aktivna zona minuta nosi dvostruko u kardiju i
-            vrhu.
+            {k.zone}
           </footer>
         </>
       )}

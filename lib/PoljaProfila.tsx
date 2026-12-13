@@ -3,16 +3,12 @@
 import { useId, useMemo } from 'react';
 import { ACTIVITY_FACTORS, REGIMES, imaPodatkeZaCiljeve, type Profil } from '@/lib/profil';
 import { targetsForDay, type RegimeId } from '@/src/domain/regimes';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
+
+const useT = () => poruke(useJezik()).profilForma;
 
 // Polja profila koja dijele Profil i Dobrodošli, da oba ekrana pitaju isto i isto spremaju.
-
-export const NAZIVI_AKTIVNOSTI: Record<string, string> = {
-  sedentary: 'Sjedeći posao, malo hodanja',
-  light: 'Lagano aktivan, nešto hodanja',
-  moderate: 'Umjereno aktivan, puno na nogama',
-  heavy: 'Fizički posao',
-  athlete: 'Sportaš, dva treninga dnevno',
-};
 
 const broj = (v: string) => {
   const n = Number(v.replace(',', '.'));
@@ -35,6 +31,7 @@ export function BrojPolje({
   pomoc?: string;
 }) {
   const id = useId();
+  const j = useJezik();
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="oznaka">
@@ -47,7 +44,7 @@ export function BrojPolje({
           id={id}
           inputMode={decimalno ? 'decimal' : 'numeric'}
           autoComplete="off"
-          defaultValue={vrijednost > 0 ? String(vrijednost).replace('.', ',') : ''}
+          defaultValue={vrijednost > 0 ? (j === 'en' ? String(vrijednost) : String(vrijednost).replace('.', ',')) : ''}
           onChange={(e) => onChange(broj(e.target.value), e.target.value)}
           aria-describedby={pomoc ? `${id}-p` : undefined}
           className="w-full min-w-0 bg-transparent outline-none"
@@ -105,12 +102,13 @@ export function Izbor<T extends string>({
 }
 
 export function SpolPolje({ p, postavi }: { p: Profil; postavi: (k: 'sex', v: Profil['sex']) => void }) {
+  const t = useT();
   return (
     <Izbor
-      legenda="Spol, za formulu bazalnog metabolizma"
+      legenda={t.spol}
       opcije={[
-        { id: 'female', naziv: 'Žensko' },
-        { id: 'male', naziv: 'Muško' },
+        { id: 'female', naziv: t.zensko },
+        { id: 'male', naziv: t.musko },
       ]}
       vrijednost={p.sex}
       onChange={(v) => postavi('sex', v)}
@@ -120,10 +118,11 @@ export function SpolPolje({ p, postavi }: { p: Profil; postavi: (k: 'sex', v: Pr
 
 export function AktivnostPolje({ p, postavi }: { p: Profil; postavi: (k: 'aktivnost', v: Profil['aktivnost']) => void }) {
   const id = useId();
+  const t = useT();
   return (
     <div>
       <label htmlFor={id} className="oznaka">
-        Kretanje izvan treninga
+        {t.kretanje}
       </label>
       <select
         id={id}
@@ -132,10 +131,10 @@ export function AktivnostPolje({ p, postavi }: { p: Profil; postavi: (k: 'aktivn
         className="polje mt-1"
       >
         {Object.keys(ACTIVITY_FACTORS)
-          .filter((k) => k in NAZIVI_AKTIVNOSTI)
+          .filter((k) => k in t.aktivnosti)
           .map((k) => (
             <option key={k} value={k}>
-              {NAZIVI_AKTIVNOSTI[k]}
+              {t.aktivnosti[k]}
             </option>
           ))}
       </select>
@@ -144,22 +143,24 @@ export function AktivnostPolje({ p, postavi }: { p: Profil; postavi: (k: 'aktivn
 }
 
 export function RezimPolje({ p, postavi }: { p: Profil; postavi: (k: 'rezim', v: RegimeId) => void }) {
+  const t = useT();
   return (
     <div>
       <Izbor
-        legenda="Cilj"
+        legenda={t.cilj}
         stupci={3}
-        opcije={(Object.keys(REGIMES) as RegimeId[]).map((id) => ({ id, naziv: REGIMES[id].label }))}
+        opcije={(Object.keys(REGIMES) as RegimeId[]).map((id) => ({ id, naziv: t.rezimi[id] ?? REGIMES[id].label }))}
         vrijednost={p.rezim}
         onChange={(v) => postavi('rezim', v)}
       />
-      <p className="mt-2 text-[0.9375rem] text-muted">{REGIMES[p.rezim]?.summary}</p>
+      <p className="mt-2 text-[0.9375rem] text-muted">{t.rezimiOpis[p.rezim] ?? REGIMES[p.rezim]?.summary}</p>
     </div>
   );
 }
 
 /** Dnevni ciljevi iz motora za dan treninga i dan odmora. */
 export function Ciljevi({ p }: { p: Profil }) {
+  const t = useT();
   const ciljevi = useMemo(() => {
     if (!imaPodatkeZaCiljeve(p)) return null;
     try {
@@ -180,36 +181,36 @@ export function Ciljevi({ p }: { p: Profil }) {
   }, [p]);
 
   if (!ciljevi) {
-    return <p className="text-[0.9375rem] text-muted">Upiši godine, visinu, težinu i broj treninga pa ovdje vidiš svoje brojeve.</p>;
+    return <p className="text-[0.9375rem] text-muted">{t.upisi}</p>;
   }
 
   return (
     <table className="w-full text-[0.9375rem]">
-      <caption className="sr-only">Dnevni ciljevi</caption>
+      <caption className="sr-only">{t.dnevni}</caption>
       <thead>
         <tr className="text-[0.8125rem] text-muted">
           <th scope="col" className="pb-2 text-left font-normal">
-            Dan
+            {t.dan}
           </th>
           <th scope="col" className="pb-2 text-right font-normal">
             kcal
           </th>
           <th scope="col" className="pb-2 text-right font-normal">
-            Proteini
+            {t.proteini}
           </th>
           <th scope="col" className="pb-2 text-right font-normal">
-            UH
+            {t.uh}
           </th>
           <th scope="col" className="pb-2 text-right font-normal">
-            Masti
+            {t.masti}
           </th>
         </tr>
       </thead>
       <tbody>
         {(
           [
-            ['Trening', ciljevi.trening],
-            ['Odmor', ciljevi.odmor],
+            [t.trening, ciljevi.trening],
+            [t.odmor, ciljevi.odmor],
           ] as const
         ).map(([naziv, c]) => (
           <tr key={naziv} className="border-t border-line">

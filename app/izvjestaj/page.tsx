@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { ciljeviIzReda } from '@/src/domain/ciljevi';
 import { addDays, danasU, weekStart } from '@/src/domain/dates';
+import { prijevod } from '@/lib/i18n/server';
 import { IzvjestajEkran, type AktivnostRed, type DnevnikRed, type UredajTrening } from './IzvjestajEkran';
 
-export const metadata: Metadata = { title: 'Izvještaj · Forma' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await prijevod()).t.izvjestaj.naslovStranice };
+}
 export const dynamic = 'force-dynamic';
 
 const broj = (v: unknown): number | null => {

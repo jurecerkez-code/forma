@@ -3,18 +3,21 @@
 import { useState } from 'react';
 import { obrisiRacun } from '@/lib/actions';
 import { obrisiLokalno, obrisiSpremljeneStranice } from '@/lib/sync';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
 
 /** Trajno brisanje racuna, s upisanom potvrdom. Nakon brisanja cisti i uredjaj. */
 export function ObrisiRacun() {
+  const t = poruke(useJezik()).profilForma;
   const [potvrda, setPotvrda] = useState('');
   const [radi, setRadi] = useState(false);
   const [greska, setGreska] = useState<string | null>(null);
-  const spremno = potvrda.trim().toUpperCase().replace('Š', 'S') === 'OBRISI';
+  const spremno = potvrda.trim().toUpperCase().replace('Š', 'S') === t.rijec;
 
   async function obrisi() {
     setRadi(true);
     setGreska(null);
-    const r = await obrisiRacun(potvrda).catch(() => ({ greska: 'Za brisanje računa treba mreža.' }));
+    const r = await obrisiRacun(potvrda).catch(() => ({ greska: t.brisanjeMreza }));
     if ('greska' in r) {
       setGreska(r.greska);
       setRadi(false);
@@ -28,7 +31,7 @@ export function ObrisiRacun() {
 
   return (
     <details className="mt-4">
-      <summary className="flex min-h-11 cursor-pointer items-center text-opasno">Obriši račun</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-opasno">{t.obrisiRacun}</summary>
       <form
         className="panel mt-2"
         onSubmit={(e) => {
@@ -36,12 +39,9 @@ export function ObrisiRacun() {
           if (spremno && !radi) void obrisi();
         }}
       >
-        <p className="text-[0.9375rem]">
-          Briše profil, treninge, obroke, check-ine sa slikama, vezu s Fitbitom i AI ključeve, na računu i na ovom
-          uređaju. Ne može se vratiti. Ako želiš kopiju, prvo preuzmi podatke.
-        </p>
+        <p className="text-[0.9375rem]">{t.brisanjeOpis}</p>
         <label htmlFor="obrisi-potvrda" className="oznaka mt-4 block">
-          Za potvrdu upiši OBRIŠI
+          {t.potvrda}
         </label>
         <input
           id="obrisi-potvrda"
@@ -57,7 +57,7 @@ export function ObrisiRacun() {
           </p>
         ) : null}
         <button type="submit" disabled={!spremno || radi} className="gumb-opasni mt-4 w-full">
-          {radi ? 'Brišem' : 'Trajno obriši račun'}
+          {radi ? t.brisem : t.trajno}
         </button>
       </form>
     </details>

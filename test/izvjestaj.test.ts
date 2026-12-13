@@ -200,3 +200,18 @@ describe('oblikSerija', () => {
     ]);
   });
 });
+
+describe('izvjestaj na engleskom', () => {
+  it('rečenice i brojevi na engleskom', () => {
+    expect(hrBroj(2480, 0, 'en')).toBe('2,480');
+    expect(hrBroj(1.5, 1, 'en')).toBe('1.5');
+    const dani = Array.from({ length: 7 }, (_, i) => dan(`2026-12-0${i + 1}`, { kcal: 2600, protein_g: 120, volumen_kg: 4200, serija: 18, tezina_kg: 80.4 }));
+    const r = sastaviIzvjestaj(dani, { od: '2026-12-01', do: '2026-12-07', ciljevi, jezik: 'en' });
+    const kcal = r.blokovi.find((x) => x.kljuc === 'kalorije')!;
+    expect(kcal.naslov).toBe('Calories');
+    expect(kcal.recenica).toMatch(/^Average 2,600 kcal against a target of 2,7\d\d, \d of 7 days within 10 percent\.$/);
+    expect(r.blokovi.find((x) => x.kljuc === 'trening')!.recenica).toBe('Volume 29,400 kg in 126 sets.');
+    const tekst = r.blokovi.map((x) => `${x.naslov} ${x.jedinica} ${x.recenica}`).join(' ');
+    expect(tekst).not.toMatch(/[čćšžđ]|prosjek|razdoblju/);
+  });
+});

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { citajProfil, imaPodatkeZaCiljeve, pisiProfil, type Profil } from '@/lib/profil';
 import { spremiProfil } from '@/lib/actions';
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
 import { AktivnostPolje, BrojPolje, Ciljevi, RezimPolje, SpolPolje } from '@/lib/PoljaProfila';
 
 /**
@@ -10,6 +12,7 @@ import { AktivnostPolje, BrojPolje, Ciljevi, RezimPolje, SpolPolje } from '@/lib
  * pobjedjuje lokalni. Lokalni se koristi samo kad racun jos nema brojeve.
  */
 export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
+  const t = poruke(useJezik()).profilForma;
   const [p, setP] = useState<Profil | null>(null);
   const [poruka, setPoruka] = useState<{ tekst: string; greska?: boolean } | null>(null);
   const [radi, setRadi] = useState(false);
@@ -37,16 +40,16 @@ export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
     if (!p || !spreman) return;
     setRadi(true);
     pisiProfil(p);
-    const r = await spremiProfil(JSON.stringify(p)).catch(() => ({ greska: 'Bez mreže. Profil je spremljen na uređaju.' }));
+    const r = await spremiProfil(JSON.stringify(p)).catch(() => ({ greska: t.bezMreze }));
     setRadi(false);
-    setPoruka('greska' in r ? { tekst: r.greska, greska: true } : { tekst: 'Spremljeno. Novi ciljevi vrijede odmah.' });
+    setPoruka('greska' in r ? { tekst: r.greska, greska: true } : { tekst: t.spremljeno });
   }
 
   return (
     <form onSubmit={spremi} className="mt-4 space-y-6">
       <div>
         <label htmlFor="profil-ime" className="oznaka">
-          Ime
+          {t.ime}
         </label>
         <input
           id="profil-ime"
@@ -60,10 +63,10 @@ export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
       <SpolPolje p={p} postavi={postavi} />
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-        <BrojPolje label="Godine" vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
-        <BrojPolje label="Visina" jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
-        <BrojPolje label="Težina" jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
-        <BrojPolje label="Treninga tjedno" vrijednost={p.danaTjedno} onChange={(n) => postavi('danaTjedno', n)} />
+        <BrojPolje label={t.godine} vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
+        <BrojPolje label={t.visina} jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
+        <BrojPolje label={t.tezina} jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
+        <BrojPolje label={t.treningaTjedno} vrijednost={p.danaTjedno} onChange={(n) => postavi('danaTjedno', n)} />
       </div>
 
       <AktivnostPolje p={p} postavi={postavi} />
@@ -75,7 +78,7 @@ export function ProfilForma({ pocetno }: { pocetno?: Profil | null }) {
 
       <div>
         <button type="submit" disabled={!spreman || radi} className="gumb-glavni w-full">
-          {radi ? 'Spremam' : 'Spremi profil'}
+          {radi ? t.spremam : t.spremi}
         </button>
         <p role="status" className={`mt-2 text-[0.9375rem] ${poruka?.greska ? 'text-opasno' : 'text-muted'}`}>
           {poruka?.tekst ?? ''}

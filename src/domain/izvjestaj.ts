@@ -74,14 +74,118 @@ export type Prethodno = {
   tezina_kg: number | null;
 };
 
-/** Broj na hrvatski način: točka za tisuće, zarez za decimale. */
-export function hrBroj(n: number, dec = 0): string {
+/** Broj na hrvatski način: točka za tisuće, zarez za decimale. Engleski obrnuto. */
+export function hrBroj(n: number, dec = 0, j: Jezik = 'hr'): string {
   const f = 10 ** dec;
   const r = Math.round(n * f) / f;
   const [cijeli, decimalni] = r.toFixed(dec).split('.');
-  const sTisucama = cijeli.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return dec > 0 ? `${sTisucama},${decimalni}` : sTisucama;
+  const [tisuce, zarez] = j === 'en' ? [',', '.'] : ['.', ','];
+  const sTisucama = cijeli.replace(/\B(?=(\d{3})+(?!\d))/g, tisuce);
+  return dec > 0 ? `${sTisucama}${zarez}${decimalni}` : sTisucama;
 }
+
+type Jezik = 'hr' | 'en';
+type Fmt = (n: number, dec?: number) => string;
+
+/** Tekstovi izvještaja; svaka rečenica nosi broj, na oba jezika isto. */
+const TEKST = {
+  hr: {
+    kalorije: 'Kalorije',
+    kcalProsjek: 'kcal prosjek',
+    nemaHrane: 'Nema unosa hrane u razdoblju.',
+    kcalRec: (b: Fmt, p: number, c: number, u: number, d: number) =>
+      `Prosjek ${b(p)} kcal prema cilju ${b(c)}, ${u} od ${d} dana unutar 10 posto.`,
+    protein: 'Protein',
+    gProsjek: 'g prosjek',
+    nemaProteina: 'Nema proteina u unosu.',
+    proteinRec: (b: Fmt, p: number, c: number, n: number, d: number) =>
+      `Prosjek ${b(p)} g prema cilju ${b(c)} g, cilj pogođen ${n} od ${d} dana.`,
+    trening: 'Trening',
+    odPlana: (n: number, plan: number) => `${n} od ${plan}`,
+    treninga: 'treninga',
+    nemaTreninga: 'Nijedan trening nije zabilježen u razdoblju.',
+    obujamRec: (b: Fmt, v: number, s: number, promjena: string | null) =>
+      `Obujam ${b(v)} kg u ${b(s)} ${oblikSerija(s)}${promjena === null ? '' : `, ${promjena} posto prema prošlom razdoblju`}.`,
+    kardio: 'Kardio',
+    jedanTrening: 'trening',
+    nemaKardia: 'Nema zabilježenog kardia u razdoblju.',
+    kardioRec: (b: Fmt, min: number, z: number, km: number) => `${b(min)} minuta treninga, ${b(z)} aktivnih zona minuta, ${b(km, 1)} km.`,
+    tezina: 'Težina',
+    nemaVaganja: 'Nijedno vaganje u razdoblju.',
+    jednoVaganje: (b: Fmt, kg: number) => `Jedno vaganje, ${b(kg, 1)} kg.`,
+    tezinaRec: (promjena: string, tjedno: string | null) => `${promjena} kg u razdoblju${tjedno === null ? '' : `, ${tjedno} kg po tjednu`}.`,
+    san: 'San',
+    prosjek: 'prosjek',
+    nemaSna: 'Nema podataka o snu.',
+    sanRec: (b: Fmt, e: number) => `Efikasnost ${b(e)} posto, cilj 8 h.`,
+    koraci: 'Koraci',
+    naDan: 'na dan',
+    nemaKoraka: 'Nema koraka u razdoblju.',
+    koraciRec: 'Cilj 10.000 koraka na dan.',
+    aTezina: (tj: string, b: Fmt, kg: number) => `Težina ${tj} kg po tjednu, sada ${b(kg, 1)} kg.`,
+    aObujam: (pr: string, b: Fmt, v: number) => `Obujam treninga ${pr} posto prema prošlom razdoblju, ${b(v)} kg.`,
+    aKcal: (u: number, d: number) => `Kalorije unutar 10 posto cilja ${u} od ${d} dana.`,
+    aTezinaStoji: (b: Fmt, kg: number) => `Težina stoji na ${b(kg, 1)} kg.`,
+    aObujamStoji: (b: Fmt, v: number) => `Obujam stoji na ${b(v)} kg.`,
+    aProteinIspod: (n: number, d: number) => `Proteini ispod cilja ${n} od ${d} dana.`,
+    aSanIspod: (h: string) => `San ispod 7 h, prosjek ${h}.`,
+    aDrziProtein: (b: Fmt, c: number, p: number) => `Drži proteine na ${b(c)} g dnevno, sada ${b(p)} g.`,
+    aDodaj: (b: Fmt, pad: number) => `Dodaj ponavljanje ili korak na glavnoj vježbi, obujam je pao ${b(pad, 0)} posto.`,
+    aSan: (h: string) => `Diži san na 7 h, sada ${h}.`,
+    aDrziKcal: (u: number, d: number) => `Kalorije drži unutar 10 posto cilja, sada ${u} od ${d} dana.`,
+    aNistaPomak: 'Nijedan broj se nije pomaknuo izvan granice mjerenja.',
+    aNistaStoji: 'Ništa ne stoji, svi brojevi imaju smjer.',
+    aNistaMijenjaj: 'Ništa ne mijenjaj, brojevi drže smjer.',
+  },
+  en: {
+    kalorije: 'Calories',
+    kcalProsjek: 'kcal average',
+    nemaHrane: 'No food logged in this period.',
+    kcalRec: (b: Fmt, p: number, c: number, u: number, d: number) =>
+      `Average ${b(p)} kcal against a target of ${b(c)}, ${u} of ${d} days within 10 percent.`,
+    protein: 'Protein',
+    gProsjek: 'g average',
+    nemaProteina: 'No protein in the log.',
+    proteinRec: (b: Fmt, p: number, c: number, n: number, d: number) =>
+      `Average ${b(p)} g against a target of ${b(c)} g, target hit on ${n} of ${d} days.`,
+    trening: 'Training',
+    odPlana: (n: number, plan: number) => `${n} of ${plan}`,
+    treninga: 'workouts',
+    nemaTreninga: 'No workout recorded in this period.',
+    obujamRec: (b: Fmt, v: number, s: number, promjena: string | null) =>
+      `Volume ${b(v)} kg in ${b(s)} ${Math.round(s) === 1 ? 'set' : 'sets'}${promjena === null ? '' : `, ${promjena} percent against the previous period`}.`,
+    kardio: 'Cardio',
+    jedanTrening: 'workout',
+    nemaKardia: 'No cardio recorded in this period.',
+    kardioRec: (b: Fmt, min: number, z: number, km: number) => `${b(min)} minutes of workouts, ${b(z)} active zone minutes, ${b(km, 1)} km.`,
+    tezina: 'Weight',
+    nemaVaganja: 'No weigh-in in this period.',
+    jednoVaganje: (b: Fmt, kg: number) => `One weigh-in, ${b(kg, 1)} kg.`,
+    tezinaRec: (promjena: string, tjedno: string | null) => `${promjena} kg in the period${tjedno === null ? '' : `, ${tjedno} kg per week`}.`,
+    san: 'Sleep',
+    prosjek: 'average',
+    nemaSna: 'No sleep data.',
+    sanRec: (b: Fmt, e: number) => `Efficiency ${b(e)} percent, target 8 h.`,
+    koraci: 'Steps',
+    naDan: 'per day',
+    nemaKoraka: 'No steps in this period.',
+    koraciRec: 'Target 10,000 steps per day.',
+    aTezina: (tj: string, b: Fmt, kg: number) => `Weight ${tj} kg per week, now ${b(kg, 1)} kg.`,
+    aObujam: (pr: string, b: Fmt, v: number) => `Training volume ${pr} percent against the previous period, ${b(v)} kg.`,
+    aKcal: (u: number, d: number) => `Calories within 10 percent of target on ${u} of ${d} days.`,
+    aTezinaStoji: (b: Fmt, kg: number) => `Weight holds at ${b(kg, 1)} kg.`,
+    aObujamStoji: (b: Fmt, v: number) => `Volume holds at ${b(v)} kg.`,
+    aProteinIspod: (n: number, d: number) => `Protein below target on ${n} of ${d} days.`,
+    aSanIspod: (h: string) => `Sleep under 7 h, average ${h}.`,
+    aDrziProtein: (b: Fmt, c: number, p: number) => `Keep protein at ${b(c)} g a day, now ${b(p)} g.`,
+    aDodaj: (b: Fmt, pad: number) => `Add a rep or a step on the main lift, volume dropped ${b(pad, 0)} percent.`,
+    aSan: (h: string) => `Bring sleep up to 7 h, now ${h}.`,
+    aDrziKcal: (u: number, d: number) => `Keep calories within 10 percent of target, now ${u} of ${d} days.`,
+    aNistaPomak: 'No number moved beyond the measuring margin.',
+    aNistaStoji: 'Nothing is flat, every number has a direction.',
+    aNistaMijenjaj: 'Change nothing, the numbers are on track.',
+  },
+};
 
 const ima = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
 const poz = (v: number | null | undefined): v is number => ima(v) && v > 0;
@@ -93,7 +197,7 @@ const zaokruzi = (n: number, dec = 0) => {
   return Math.round(n * f) / f;
 };
 
-const predznak = (n: number, dec = 1) => `${n >= 0 ? '+' : '-'}${hrBroj(Math.abs(n), dec)}`;
+const predznak = (n: number, dec = 1, j: Jezik = 'hr') => `${n >= 0 ? '+' : '-'}${hrBroj(Math.abs(n), dec, j)}`;
 
 /** Cilj za razdoblje: dani treninga nose svoj cilj, ostali dani cilj odmora. */
 export function ciljRazdoblja(c: Ciljevi): { kcal: number; protein_g: number } {
@@ -112,9 +216,13 @@ const hhmm = (min: number) => {
 
 export function sastaviIzvjestaj(
   unosi: UnosDana[],
-  opcije: { od: string; do: string; ciljevi: Ciljevi; prethodno?: Prethodno | null },
+  opcije: { od: string; do: string; ciljevi: Ciljevi; prethodno?: Prethodno | null; jezik?: Jezik },
 ): Izvjestaj {
   const { od, ciljevi } = opcije;
+  const j = opcije.jezik ?? 'hr';
+  const T = TEKST[j];
+  const b: Fmt = (n, dec = 0) => hrBroj(n, dec, j);
+  const pz = (n: number, dec = 1) => predznak(n, dec, j);
   const kraj = opcije.do;
   const dana = daysBetween(od, kraj) + 1;
   const raspon = new Set(eachDay(od, kraj));
@@ -166,83 +274,70 @@ export function sastaviIzvjestaj(
   const blokovi: Blok[] = [
     {
       kljuc: 'kalorije',
-      naslov: 'Kalorije',
-      broj: prosjekKcal === null ? '–' : hrBroj(prosjekKcal),
-      jedinica: 'kcal prosjek',
+      naslov: T.kalorije,
+      broj: prosjekKcal === null ? '–' : b(prosjekKcal),
+      jedinica: T.kcalProsjek,
       dana: sHranom.length,
-      recenica:
-        prosjekKcal === null
-          ? 'Nema unosa hrane u razdoblju.'
-          : `Prosjek ${hrBroj(prosjekKcal)} kcal prema cilju ${hrBroj(cilj.kcal)}, ${unutarCilja} od ${sHranom.length} dana unutar 10 posto.`,
+      recenica: prosjekKcal === null ? T.nemaHrane : T.kcalRec(b, prosjekKcal, cilj.kcal, unutarCilja, sHranom.length),
     },
     {
       kljuc: 'protein',
-      naslov: 'Protein',
-      broj: prosjekProteina === null ? '–' : hrBroj(prosjekProteina),
-      jedinica: 'g prosjek',
+      naslov: T.protein,
+      broj: prosjekProteina === null ? '–' : b(prosjekProteina),
+      jedinica: T.gProsjek,
       dana: proteinVrijednosti.length,
       recenica:
         prosjekProteina === null
-          ? 'Nema proteina u unosu.'
-          : `Prosjek ${hrBroj(prosjekProteina)} g prema cilju ${hrBroj(cilj.protein_g)} g, cilj pogođen ${proteinNaCilju} od ${proteinVrijednosti.length} dana.`,
+          ? T.nemaProteina
+          : T.proteinRec(b, prosjekProteina, cilj.protein_g, proteinNaCilju, proteinVrijednosti.length),
     },
     {
       kljuc: 'trening',
-      naslov: 'Trening',
-      broj: `${sTreningom.length} od ${planirano}`,
-      jedinica: 'treninga',
+      naslov: T.trening,
+      broj: T.odPlana(sTreningom.length, planirano),
+      jedinica: T.treninga,
       dana: sTreningom.length,
       recenica:
         sTreningom.length === 0
-          ? 'Nijedan trening nije zabilježen u razdoblju.'
-          : `Obujam ${hrBroj(volumen)} kg u ${hrBroj(serija)} ${oblikSerija(serija)}${
-              promjenaVolumena === null ? '' : `, ${predznak(promjenaVolumena, 0)} posto prema prošlom razdoblju`
-            }.`,
+          ? T.nemaTreninga
+          : T.obujamRec(b, volumen, serija, promjenaVolumena === null ? null : pz(promjenaVolumena, 0)),
     },
     {
       kljuc: 'kardio',
-      naslov: 'Kardio',
-      broj: hrBroj(kardioSesije),
-      jedinica: kardioSesije === 1 ? 'trening' : 'treninga',
+      naslov: T.kardio,
+      broj: b(kardioSesije),
+      jedinica: kardioSesije === 1 ? T.jedanTrening : T.treninga,
       dana: kardioSesije > 0 ? dani.filter((d) => d.kardio_broj > 0).length : 0,
-      recenica:
-        kardioSesije === 0
-          ? 'Nema zabilježenog kardia u razdoblju.'
-          : `${hrBroj(kardioMin)} minuta treninga, ${hrBroj(zoneMin)} aktivnih zona minuta, ${hrBroj(kardioKm, 1)} km.`,
+      recenica: kardioSesije === 0 ? T.nemaKardia : T.kardioRec(b, kardioMin, zoneMin, kardioKm),
     },
     {
       kljuc: 'tezina',
-      naslov: 'Težina',
-      broj: zadnjaTezina === null ? '–' : hrBroj(zadnjaTezina, 1),
+      naslov: T.tezina,
+      broj: zadnjaTezina === null ? '–' : b(zadnjaTezina, 1),
       jedinica: 'kg',
       dana: sTezinom.length,
       recenica:
         zadnjaTezina === null
-          ? 'Nijedno vaganje u razdoblju.'
+          ? T.nemaVaganja
           : promjenaTezine === null
-            ? `Jedno vaganje, ${hrBroj(zadnjaTezina, 1)} kg.`
-            : `${predznak(promjenaTezine)} kg u razdoblju${
-                tjednaTezina === null ? '' : `, ${predznak(tjednaTezina, 2)} kg po tjednu`
-              }.`,
+            ? T.jednoVaganje(b, zadnjaTezina)
+            : T.tezinaRec(pz(promjenaTezine), tjednaTezina === null ? null : pz(tjednaTezina, 2)),
     },
     {
       kljuc: 'san',
-      naslov: 'San',
+      naslov: T.san,
       broj: prosjekSna === null ? '–' : hhmm(prosjekSna),
-      jedinica: 'prosjek',
+      jedinica: T.prosjek,
       dana: sSanom.length,
-      recenica:
-        prosjekSna === null
-          ? 'Nema podataka o snu.'
-          : `Efikasnost ${hrBroj(efikasnost ?? 0)} posto, cilj 8 h.`,
+      recenica: prosjekSna === null ? T.nemaSna : T.sanRec(b, efikasnost ?? 0),
     },
     {
       kljuc: 'koraci',
-      naslov: 'Koraci',
-      broj: prosjekKoraka === null ? '–' : hrBroj(prosjekKoraka),
-      jedinica: 'na dan',
+      naslov: T.koraci,
+      broj: prosjekKoraka === null ? '–' : b(prosjekKoraka),
+      jedinica: T.naDan,
       dana: sKoracima.length,
-      recenica: prosjekKoraka === null ? 'Nema koraka u razdoblju.' : `Cilj 10.000 koraka na dan.`,
+      recenica: prosjekKoraka === null ? T.nemaKoraka : T.koraciRec,
     },
   ];
 
@@ -273,7 +368,7 @@ export function sastaviIzvjestaj(
           tjednaTezina,
           zadnjaTezina,
           prosjekSna,
-        })
+        }, j)
       : null,
   };
 }
@@ -297,50 +392,53 @@ type AnalizaUlaz = {
 };
 
 /** Tri odjeljka bez naslova, svaka tvrdnja nosi broj. */
-function sastaviAnalizu(u: AnalizaUlaz): Analiza {
+function sastaviAnalizu(u: AnalizaUlaz, j: Jezik): Analiza {
+  const T = TEKST[j];
+  const b: Fmt = (n, dec = 0) => hrBroj(n, dec, j);
+  const pz = (n: number, dec = 1) => predznak(n, dec, j);
   const pomaklo: string[] = [];
   const stoji: string[] = [];
   const sljedece: string[] = [];
 
   if (u.tjednaTezina !== null && Math.abs(u.tjednaTezina) >= 0.1) {
-    pomaklo.push(`Težina ${predznak(u.tjednaTezina, 2)} kg po tjednu, sada ${hrBroj(u.zadnjaTezina ?? 0, 1)} kg.`);
+    pomaklo.push(T.aTezina(pz(u.tjednaTezina, 2), b, u.zadnjaTezina ?? 0));
   }
   if (u.promjenaVolumena !== null && Math.abs(u.promjenaVolumena) >= 3) {
-    pomaklo.push(`Obujam treninga ${predznak(u.promjenaVolumena, 0)} posto prema prošlom razdoblju, ${hrBroj(u.volumen)} kg.`);
+    pomaklo.push(T.aObujam(pz(u.promjenaVolumena, 0), b, u.volumen));
   }
   if (u.danaHrane > 0 && u.unutarCilja / u.danaHrane >= 0.6) {
-    pomaklo.push(`Kalorije unutar 10 posto cilja ${u.unutarCilja} od ${u.danaHrane} dana.`);
+    pomaklo.push(T.aKcal(u.unutarCilja, u.danaHrane));
   }
 
   if (u.tjednaTezina !== null && Math.abs(u.tjednaTezina) < 0.1) {
-    stoji.push(`Težina stoji na ${hrBroj(u.zadnjaTezina ?? 0, 1)} kg.`);
+    stoji.push(T.aTezinaStoji(b, u.zadnjaTezina ?? 0));
   }
   if (u.promjenaVolumena !== null && Math.abs(u.promjenaVolumena) < 3) {
-    stoji.push(`Obujam stoji na ${hrBroj(u.volumen)} kg.`);
+    stoji.push(T.aObujamStoji(b, u.volumen));
   }
   if (u.danaProteina > 0 && u.proteinNaCilju / u.danaProteina < 0.6) {
-    stoji.push(`Proteini ispod cilja ${u.danaProteina - u.proteinNaCilju} od ${u.danaProteina} dana.`);
+    stoji.push(T.aProteinIspod(u.danaProteina - u.proteinNaCilju, u.danaProteina));
   }
   if (u.prosjekSna !== null && u.prosjekSna < 420) {
-    stoji.push(`San ispod 7 h, prosjek ${hhmm(u.prosjekSna)}.`);
+    stoji.push(T.aSanIspod(hhmm(u.prosjekSna)));
   }
 
   if (u.danaProteina > 0 && u.proteinNaCilju / u.danaProteina < 0.7) {
-    sljedece.push(`Drži proteine na ${hrBroj(u.ciljProteina)} g dnevno, sada ${hrBroj(u.prosjekProteina ?? 0)} g.`);
+    sljedece.push(T.aDrziProtein(b, u.ciljProteina, u.prosjekProteina ?? 0));
   }
   if (u.promjenaVolumena !== null && u.promjenaVolumena < 0) {
-    sljedece.push(`Dodaj ponavljanje ili korak na glavnoj vježbi, obujam je pao ${hrBroj(Math.abs(u.promjenaVolumena), 0)} posto.`);
+    sljedece.push(T.aDodaj(b, Math.abs(u.promjenaVolumena)));
   }
   if (u.prosjekSna !== null && u.prosjekSna < 420) {
-    sljedece.push(`Diži san na 7 h, sada ${hhmm(u.prosjekSna)}.`);
+    sljedece.push(T.aSan(hhmm(u.prosjekSna)));
   }
   if (u.danaHrane > 0 && u.unutarCilja / u.danaHrane < 0.5) {
-    sljedece.push(`Kalorije drži unutar 10 posto cilja, sada ${u.unutarCilja} od ${u.danaHrane} dana.`);
+    sljedece.push(T.aDrziKcal(u.unutarCilja, u.danaHrane));
   }
 
-  if (!pomaklo.length) pomaklo.push('Nijedan broj se nije pomaknuo izvan granice mjerenja.');
-  if (!stoji.length) stoji.push('Ništa ne stoji, svi brojevi imaju smjer.');
-  if (!sljedece.length) sljedece.push('Ništa ne mijenjaj, brojevi drže smjer.');
+  if (!pomaklo.length) pomaklo.push(T.aNistaPomak);
+  if (!stoji.length) stoji.push(T.aNistaStoji);
+  if (!sljedece.length) sljedece.push(T.aNistaMijenjaj);
 
   return { pomaklo, stoji, sljedece: sljedece.slice(0, 3) };
 }

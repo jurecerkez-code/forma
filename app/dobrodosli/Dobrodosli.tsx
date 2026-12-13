@@ -6,8 +6,8 @@ import { spremiProfil } from '@/lib/actions';
 import { AktivnostPolje, BrojPolje, Ciljevi, Izbor, RezimPolje } from '@/lib/PoljaProfila';
 import { ChevronLeft, Dumbbell, Watch } from 'lucide-react';
 import { Gumb, GumbVeza, cn } from '@/lib/ui';
-
-const KORACI = ['O tebi', 'Cilj i tjedan', 'Spremno'];
+import { useJezik } from '@/lib/i18n/Jezik';
+import { poruke } from '@/lib/i18n/poruke';
 
 /**
  * Tri koraka za novi racun. Pita samo ono bez cega motor ne moze izracunati
@@ -22,6 +22,10 @@ export function Dobrodosli({
   pocetniKorak?: number;
   spolPoznat?: boolean;
 }) {
+  const sve = poruke(useJezik());
+  const t = sve.dobrodosli;
+  const tp = sve.profilForma;
+  const KORACI = t.koraci;
   const [korak, setKorak] = useState(pocetniKorak);
   // Spol se ne pretpostavlja: dok ga korisnik ne odabere, nijedna opcija nije oznacena.
   const [spolOdabran, setSpolOdabran] = useState(spolPoznat);
@@ -51,7 +55,7 @@ export function Dobrodosli({
     if (!imaPodatkeZaCiljeve(p)) return;
     setRadi(true);
     pisiProfil(p);
-    const r = await spremiProfil(JSON.stringify(p)).catch(() => ({ greska: 'Nema mreže. Spoji se i pokušaj ponovno.' }));
+    const r = await spremiProfil(JSON.stringify(p)).catch(() => ({ greska: t.bezMreze }));
     setRadi(false);
     if ('greska' in r) {
       setGreska(r.greska);
@@ -66,13 +70,13 @@ export function Dobrodosli({
         {korak === 1 ? (
           <button type="button" onClick={() => setKorak(0)} className="veza -ml-1 font-medium">
             <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2.4} />
-            Natrag
+            {t.natrag}
           </button>
         ) : (
           <span className="text-[1.0625rem] font-semibold">Forma</span>
         )}
         <p className="text-[0.9375rem] text-muted">
-          Korak {korak + 1} od {KORACI.length}
+          {t.korak(korak + 1, KORACI.length)}
         </p>
       </div>
 
@@ -83,7 +87,7 @@ export function Dobrodosli({
       </ol>
 
       <h1 ref={naslov} tabIndex={-1} className="naslov mt-6 outline-none">
-        {korak === 0 ? 'Prvo tvoje tijelo' : korak === 1 ? 'Što želiš postići' : 'Tvoji brojevi su spremni'}
+        {korak === 0 ? t.naslov0 : korak === 1 ? t.naslov1 : t.naslov2}
       </h1>
 
       {korak === 0 ? (
@@ -94,11 +98,11 @@ export function Dobrodosli({
             if (tijeloGotovo) setKorak(1);
           }}
         >
-          <p className="text-[1.0625rem] text-muted">Iz ovoga računam koliko trošiš. Vidiš samo ti.</p>
+          <p className="text-[1.0625rem] text-muted">{t.opis0}</p>
           <div className="kartica mt-6 space-y-5">
             <div>
               <label htmlFor="dob-ime" className="oznaka">
-                Kako da te zovem
+                {t.kakoTeZovem}
               </label>
               <input
                 id="dob-ime"
@@ -109,10 +113,10 @@ export function Dobrodosli({
               />
             </div>
             <Izbor
-              legenda="Spol, za formulu bazalnog metabolizma"
+              legenda={tp.spol}
               opcije={[
-                { id: 'female', naziv: 'Žensko' },
-                { id: 'male', naziv: 'Muško' },
+                { id: 'female', naziv: tp.zensko },
+                { id: 'male', naziv: tp.musko },
               ]}
               vrijednost={spolOdabran ? p.sex : ('' as Profil['sex'])}
               onChange={(v) => {
@@ -121,14 +125,14 @@ export function Dobrodosli({
               }}
             />
             <div className="grid grid-cols-3 gap-3">
-              <BrojPolje label="Godine" vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
-              <BrojPolje label="Visina" jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
-              <BrojPolje label="Težina" jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
+              <BrojPolje label={tp.godine} vrijednost={p.godina} onChange={(n) => postavi('godina', n)} />
+              <BrojPolje label={tp.visina} jedinica="cm" vrijednost={p.visinaCm} onChange={(n) => postavi('visinaCm', n)} />
+              <BrojPolje label={tp.tezina} jedinica="kg" decimalno vrijednost={p.tezinaKg} onChange={(n) => postavi('tezinaKg', n)} />
             </div>
           </div>
           <div className="mt-auto pt-6">
             <Gumb type="submit" disabled={!tijeloGotovo} sirina="puna">
-              Dalje
+              {t.dalje}
             </Gumb>
           </div>
         </form>
@@ -142,11 +146,11 @@ export function Dobrodosli({
             void spremi();
           }}
         >
-          <p className="text-[1.0625rem] text-muted">Iz cilja i tjedna slažem kalorije i makronutrijente za svaki dan.</p>
+          <p className="text-[1.0625rem] text-muted">{t.opis1}</p>
           <div className="kartica mt-6 space-y-5">
             <RezimPolje p={p} postavi={postavi} />
             <Izbor
-              legenda="Koliko treninga tjedno"
+              legenda={t.kolikoTreninga}
               opcije={(['2', '3', '4', '5', '6'] as const).map((n) => ({ id: n, naziv: n }))}
               vrijednost={String(p.danaTjedno) as '2' | '3' | '4' | '5' | '6'}
               onChange={(v) => postavi('danaTjedno', Number(v))}
@@ -165,30 +169,27 @@ export function Dobrodosli({
           ) : null}
 
           <Gumb type="submit" disabled={!imaPodatkeZaCiljeve(p) || radi} sirina="puna" className="mt-6">
-            {radi ? 'Spremam' : 'Spremi i nastavi'}
+            {radi ? t.spremam : t.spremiNastavi}
           </Gumb>
         </form>
       ) : null}
 
       {korak === 2 ? (
         <div className="mt-2 flex flex-1 flex-col">
-          <p className="text-[1.0625rem] text-muted">
-            Ciljevi se mijenjaju po danu: na dan treninga jedeš više, na dan odmora manje. Sve možeš promijeniti u
-            Profilu.
-          </p>
+          <p className="text-[1.0625rem] text-muted">{t.opis2}</p>
           <div className="kartica mt-6">
             <Ciljevi p={p} />
           </div>
 
           <div className="mt-auto space-y-3 pt-8">
             <GumbVeza href="/treniraj" sirina="puna" ikona={Dumbbell}>
-              Počni prvi trening
+              {t.prviTrening}
             </GumbVeza>
             <GumbVeza href="/api/zdravlje/povezi" varijanta="sporedni" sirina="puna" ikona={Watch}>
-              Poveži Fitbit za san, puls i korake
+              {t.poveziFitbit}
             </GumbVeza>
             <GumbVeza href="/" varijanta="tekst" sirina="puna" className="justify-center">
-              Preskoči, idem na Danas
+              {t.preskoci}
             </GumbVeza>
           </div>
         </div>

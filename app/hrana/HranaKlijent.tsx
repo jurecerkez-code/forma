@@ -7,13 +7,17 @@ import { dnevniCiljevi } from '@/lib/profil';
 import { Skener } from '@/lib/Skener';
 import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
 import { spremiMojProizvod } from '@/lib/actions';
-import { nazivNamirnice, traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
+import { nazivNamirnice, traziNamirnice } from '@/src/domain/pretraga';
 import { addDays } from '@/src/domain/dates';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
+import { CalendarDays, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
 import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
 import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
 import { GRAM, mjereZa, opisKolicine, pocetnaKolicina, prikazKolicine, uGrame, type Mjera } from '@/src/domain/mjere';
 import { KolicinaPolje } from './KolicinaPolje';
+import { useBaza } from './useBaza';
+import { citajJela, spremiPopisJela } from '@/lib/jela';
+import { Opis } from './Opis';
+import { JELO_IZVOR, na100Jela, obrokIzJela, ukupnoGrama, type Jelo } from '@/src/domain/jela';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke } from '@/lib/i18n/poruke';
 import { lokalizacija } from '@/src/domain/jezik';
@@ -35,7 +39,7 @@ const decHr = (n: number) => decEn(n).replace('.', ',');
 
 const recenica = (r: string) => (/[.!?]$/.test(r) ? r : `${r}.`);
 
-export function HranaKlijent() {
+export function HranaKlijent({ ai = false }: { ai?: boolean }) {
   const j = useJezik();
   const t = poruke(j).hrana;
   const l = lokalizacija(j);
@@ -52,8 +56,7 @@ export function HranaKlijent() {
   const [trenirano, setTrenirano] = useState(false);
   const [sve, setSve] = useState<Hrana>({});
 
-  const [baza, setBaza] = useState<Namirnica[] | null>(null);
-  const [bazaGreska, setBazaGreska] = useState(false);
+  const { baza, greska: bazaGreska } = useBaza();
   const [trazi, setTrazi] = useState('');
   const [izabran, setIzabran] = useState<Izabran | null>(null);
   const [kolicina, setKolicina] = useState('100');
@@ -73,8 +76,11 @@ export function HranaKlijent() {
     setTrenirano(obujam(citaj<Log>('log'), datum).serija > 0);
   }, [datum]);
 
+  const [jela, setJela] = useState<Jelo[]>([]);
+
   const ucitaj = useCallback(() => {
     setSve(citaj<Hrana>('hrana'));
+    setJela(citajJela());
     setCiljevi({ trening: dnevniCiljevi('training'), odmor: dnevniCiljevi('rest') });
   }, []);
 
@@ -83,18 +89,6 @@ export function HranaKlijent() {
   }, [ucitaj]);
 
   useSinkronizacija(ucitaj);
-
-  // Baza namirnica je staticna datoteka; servisni radnik je cuva za rad bez mreze.
-  useEffect(() => {
-    let ziv = true;
-    fetch('/podaci/namirnice.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { namirnice: Namirnica[] }) => ziv && setBaza(d.namirnice))
-      .catch(() => ziv && setBazaGreska(true));
-    return () => {
-      ziv = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (izabran) gramaPolje.current?.focus();
@@ -113,6 +107,17 @@ export function HranaKlijent() {
     return n ? nazivNamirnice(n, j) : ime;
   };
 
+  const tj = poruke(j).jela;
+  // Jelo ima mjeru porcija (cijelo jelo kako je slozeno) uz grame.
+  const mjereObroka = (ime: string, izvor?: string | null, kol?: string | null): Mjera[] => {
+    if (izvor?.startsWith(JELO_IZVOR)) {
+      const jelo = jela.find((x) => x.id === izvor.slice(JELO_IZVOR.length));
+      const g = jelo ? ukupnoGrama(jelo) : 0;
+      return g > 0 ? [{ id: 'kom:porcija', naziv: tj.porcijaMjera(dec(g)), g }, GRAM] : [GRAM];
+    }
+    return mjereZa(ime, izvor, kol, j);
+  };
+
   function spremiDan(lista: Obrok[]) {
     const sljedece = { ...sve, [datum]: lista };
     setSve(sljedece);
@@ -121,7 +126,7 @@ export function HranaKlijent() {
   }
 
   function izaberi(i: Izabran, g?: number) {
-    const pocetak = pocetnaKolicina(mjereZa(i.ime, i.izvor, i.kolicina, j), g);
+    const pocetak = pocetnaKolicina(mjereObroka(i.ime, i.izvor, i.kolicina), g);
     setIzabran(i);
     setKolicina(dec(pocetak.kolicina));
     setMjera(pocetak.mjera);
@@ -228,7 +233,7 @@ export function HranaKlijent() {
     </div>
   );
 
-  const mjereIzabrane = izabran ? mjereZa(izabran.ime, izabran.izvor, izabran.kolicina, j) : [GRAM];
+  const mjereIzabrane = izabran ? mjereObroka(izabran.ime, izabran.izvor, izabran.kolicina) : [GRAM];
   const izabranG = uGrame(br(kolicina), mjera);
   const pregled = izabran ? obrokIzNamirnice(izabran.ime, izabran.na100, izabranG) : null;
   const redNamirnice = 'red w-full flex-wrap gap-x-3 text-left active:opacity-60';
@@ -353,7 +358,7 @@ export function HranaKlijent() {
                 {obroci.map((o, i) => {
                   const { ime: upisano, g } = imeIGrami(o);
                   const ime = prikazIme(upisano, o.izvor);
-                  const mjereStavke = mjereZa(ime, o.izvor, null, j);
+                  const mjereStavke = mjereObroka(ime, o.izvor);
                   return (
                     <Fragment key={i}>
                       <tr className="border-t border-line align-top">
@@ -445,6 +450,22 @@ export function HranaKlijent() {
       </Kartica>
 
       <Kartica id="hrana-dodaj" naslov={t.dodaj} kategorija="hrana" ikona={Plus}>
+        <Opis
+          baza={baza}
+          ai={ai}
+          onDodaj={(novi, p) => {
+            spremiDan([...obroci, ...novi]);
+            setPoruka(p);
+          }}
+          onJelo={(jelo, p) => {
+            const lista = [...jela, jelo];
+            setJela(lista);
+            void spremiPopisJela(lista);
+            spremiDan([...obroci, obrokIzJela(jelo)]);
+            setPoruka(p);
+          }}
+        />
+        <hr className="my-5 border-line" />
         <Gumb
           onClick={() => {
             setSkener(!skener);
@@ -511,6 +532,41 @@ export function HranaKlijent() {
           ) : (
             <p className="mt-3 text-[0.9375rem] text-muted">{t.nemaNamirnice}</p>
           )
+        ) : null}
+
+        {!trazi.trim() && !izabran && !skener ? (
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[0.8125rem] font-semibold text-muted">{tj.mojaJela}</h3>
+              {jela.length ? (
+                <a href="/hrana/jela" className="veza -my-2 text-[0.8125rem]">
+                  {tj.urediJela}
+                </a>
+              ) : null}
+            </div>
+            <ul className="mt-2 flex flex-wrap gap-2" aria-label={tj.mojaJela}>
+              {jela.slice(0, 8).map((x) => (
+                <li key={x.id}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      izaberi({ ime: x.naziv, na100: na100Jela(x), izvor: `${JELO_IZVOR}${x.id}`, opis: tj.sastojaka(x.sastojci.length) })
+                    }
+                    className="cip max-w-[16rem] gap-1.5"
+                  >
+                    <ChefHat aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={2.2} />
+                    <span className="truncate">{x.naziv}</span>
+                  </button>
+                </li>
+              ))}
+              <li>
+                <a href="/hrana/jela?novo=1" className="cip gap-1.5">
+                  <Plus aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={2.2} />
+                  {tj.napravi}
+                </a>
+              </li>
+            </ul>
+          </div>
         ) : null}
 
         {!trazi.trim() && !izabran && !skener && zadnje.length ? (

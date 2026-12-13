@@ -133,3 +133,27 @@ Feature: Forma radi od prijave do odjave
     And se ponovno prijavim
     And otvorim "/treniraj/vlastiti"
     Then vidim dan "Noge doma"
+
+  Scenario: Obrok opisan rečenicom prepozna se i spremi kao jelo
+    Given sam prijavljen s punim profilom
+    When na Hrani opišem "napravio sam smuti od 50g zobenih i 1 srednje banane i 300ml mlijeka i 2 datulje"
+    Then prepoznato je 4 namirnice, prva "Zobene pahuljice"
+    When spremim jelo i dodam
+    Then u Pojedenom piše "Smuti"
+    And u Mojim jelima je "Smuti"
+    And jelo "Smuti" je na računu s 4 sastojka
+
+  Scenario: Što pravila ne znaju, AI pročita na zahtjev i dobije samo tekst
+    Given sam prijavljen s punim profilom
+    When na Hrani opišem "jogurt i šaka badema"
+    And dodirnem Pitaj AI
+    Then prepoznato je 2 namirnice, prva "Jogurt, prirodni"
+    And AI je dobio samo tekst obroka
+    When dodam sve u dan
+    Then u Pojedenom piše "Bademi"
+
+  Scenario: Jelo se složi od namirnica i doda jednim dodirom
+    Given sam prijavljen s punim profilom
+    When u Mojim jelima složim "Zobena kaša" od "Zobene pahuljice" 60 g i "Banana" 118 g
+    And na Hrani dodam jelo "Zobena kaša"
+    Then u Pojedenom piše "Zobena kaša"

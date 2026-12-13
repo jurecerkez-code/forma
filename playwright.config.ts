@@ -38,6 +38,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_ANON_KEY: 'lazni-anon-kljuc',
         SUPABASE_SCHEMA: 'forma',
         OFF_URL: `http://127.0.0.1:${LAZNI_PORT}/off`,
+        ANTHROPIC_API_KEY: 'lazni-kljuc',
+        ANTHROPIC_URL: `http://127.0.0.1:${LAZNI_PORT}/ai`,
       },
     },
   ],

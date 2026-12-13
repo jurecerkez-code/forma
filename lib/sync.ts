@@ -6,6 +6,7 @@ import { jeLokalnaSlika, ocistiPaket, type Vrsta } from '@/src/domain/paket';
 import { spoji, zaPrijenos, type DanPromjena, type Lokalno } from '@/src/domain/spajanje';
 import { imaPodatkeZaCiljeve } from '@/src/domain/profile';
 import { poruke } from '@/lib/i18n/poruke';
+import { uskladiJela } from '@/lib/jela';
 
 export type { Vrsta };
 
@@ -234,6 +235,7 @@ export async function povuci(): Promise<{ promjene: Vrsta[]; prijavljen: boolean
         localStorage.setItem('forma:profil', JSON.stringify(paket.profil));
       }
       vlastiti = await uskladiVlastiti(paket.vlastiti).catch(() => false);
+      if (await uskladiJela(paket.jela).catch(() => false)) vlastiti = true;
       prva = false;
       if (novi && pocetni) {
         // Drugi racun na istom uredjaju: kursor je bio od prethodnog, krece se ispocetka.

@@ -9,6 +9,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { profilIzReda, redIzProfila, type ProfilPodaci } from '@/src/domain/profile';
 import type { DanPromjena } from '@/src/domain/spajanje';
+import { ocistiJela } from '@/src/domain/jela';
 import { prijevod } from '@/lib/i18n/server';
 import type { Poruke } from '@/lib/i18n/poruke';
 
@@ -71,6 +72,8 @@ export type Paket = {
   profil: ProfilPodaci | null;
   /** Vlastiti program s racuna i kad je zadnji put promijenjen. Samo na prvoj stranici. */
   vlastiti: { program: unknown; ts: string } | null;
+  /** Vlastita jela s racuna i kad su zadnji put promijenjena. Samo na prvoj stranici. */
+  jela?: { jela: unknown; ts: string } | null;
   dani: DanPromjena[];
   /** Gdje sljedeca stranica pocinje. Null kad baza jos nema promjene (prije migracije 0014). */
   kursor: Kursor | null;
@@ -152,8 +155,9 @@ export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean):
 
   let profil: ProfilPodaci | null = null;
   let vlastiti: Paket['vlastiti'] = null;
+  let jela: Paket['jela'] = null;
   if (sProfilom) {
-    const [{ data: red }, vl] = await Promise.all([
+    const [{ data: red }, vl, je] = await Promise.all([
       sb
         .from('profiles')
         .select('name, sex, birth_year, height_cm, weight_kg, activity, regime, training_days')
@@ -161,10 +165,14 @@ export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean):
         .maybeSingle(),
       // Odvojeno, jer stupac stize tek s migracijom 0014; bez nje ostatak radi.
       sb.from('profiles').select('vlastiti, vlastiti_updated_at').eq('id', ja.user.id).maybeSingle(),
+      // Jela stizu s migracijom 0017; bez nje ostaju samo na uredjaju.
+      sb.from('profiles').select('jela, jela_updated_at').eq('id', ja.user.id).maybeSingle(),
     ]);
     profil = profilIzReda(red, new Date().getFullYear());
     const v = vl.data as { vlastiti: unknown; vlastiti_updated_at: string | null } | null;
     if (!vl.error && v?.vlastiti && v.vlastiti_updated_at) vlastiti = { program: v.vlastiti, ts: v.vlastiti_updated_at };
+    const jr = je.data as { jela: unknown; jela_updated_at: string | null } | null;
+    if (!je.error && jr?.jela && jr.jela_updated_at) jela = { jela: jr.jela, ts: jr.jela_updated_at };
   }
 
   const { data, error } = await sb.rpc('promjene', {
@@ -178,7 +186,7 @@ export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean):
     // Funkcija promjene jos ne postoji: cijela povijest po stranicama, bez kursora.
     if (error.code === 'PGRST202' || /promjene/.test(error.message)) {
       const dani = await sviDani(sb, ja.user.id);
-      return { korisnik: ja.user.id, profil, vlastiti, dani, kursor: null, jos: false };
+      return { korisnik: ja.user.id, profil, vlastiti, jela, dani, kursor: null, jos: false };
     }
     throw new Error(error.message);
   }
@@ -189,6 +197,7 @@ export async function povuciPromjene(kursor: Kursor | null, sProfilom: boolean):
     korisnik: ja.user.id,
     profil,
     vlastiti,
+    jela,
     dani,
     kursor: zadnji ? { ts: zadnji.ts, vrsta: zadnji.vrsta, datum: zadnji.datum } : kursor,
     jos: dani.length === STRANICA,
@@ -217,6 +226,26 @@ export async function spremiVlastiti(podatak: string): Promise<{ ts: string } | 
     .update({ vlastiti: { days: dani }, vlastiti_updated_at: ts })
     .eq('id', ja.user.id);
   if (error) return { greska: await greska('programUredaj') };
+  return { ts };
+}
+
+/** Vlastita jela na racun, cijeli popis odjednom. Uredjaj ih cuva i bez ovoga. */
+export async function spremiJela(podatak: string): Promise<{ ts: string } | { greska: string }> {
+  const sb = await supabaseServer();
+  const { data: ja } = await sb.auth.getUser();
+  if (!ja.user) return { greska: await greska('prijava') };
+  if (podatak.length > 250_000) return { greska: await greska('jelaVelika') };
+
+  let ulaz: unknown;
+  try {
+    ulaz = JSON.parse(podatak);
+  } catch {
+    return { greska: await greska('zapisCitljiv') };
+  }
+  const jela = ocistiJela(ulaz);
+  const ts = new Date().toISOString();
+  const { error } = await sb.from('profiles').update({ jela: { jela }, jela_updated_at: ts }).eq('id', ja.user.id);
+  if (error) return { greska: await greska('jelaUredaj') };
   return { ts };
 }
 

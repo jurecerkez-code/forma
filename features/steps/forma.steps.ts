@@ -80,7 +80,7 @@ Then('naslov kaže {string}', async ({ page }, naslov: string) => {
 When('na Hrani ručno upišem {string} od {int} kcal', async ({ page }, ime: string, kcal: number) => {
   await page.goto('/hrana');
   await page.getByRole('button', { name: 'Ručni unos' }).click();
-  await page.getByLabel('Što si jeo').fill(ime);
+  await page.getByLabel('Što si jeo', { exact: true }).fill(ime);
   await page.getByLabel('Kalorije, kcal').fill(String(kcal));
   await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
   await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(ime);
@@ -91,7 +91,7 @@ When('na Hrani se vratim na jučer i ručno upišem {string} od {int} kcal', asy
   await page.getByRole('button', { name: 'Prethodni dan' }).click();
   await expect(page.getByText('Upisuješ za prošli dan.')).toBeVisible();
   await page.getByRole('button', { name: 'Ručni unos' }).click();
-  await page.getByLabel('Što si jeo').fill(ime);
+  await page.getByLabel('Što si jeo', { exact: true }).fill(ime);
   await page.getByLabel('Kalorije, kcal').fill(String(kcal));
   await page.getByRole('button', { name: 'Dodaj', exact: true }).click();
   await expect(page.locator('section[aria-labelledby="hrana-dan"]')).toContainText(ime);
@@ -426,4 +426,81 @@ When('se ponovno prijavim', async ({ context, baseURL }) => {
 
 Then('vidim dan {string}', async ({ page }, naziv: string) => {
   await expect(page.getByLabel('Dan 1')).toHaveValue(naziv);
+});
+
+When('na Hrani opišem {string}', async ({ page }, tekst: string) => {
+  await page.goto('/hrana');
+  await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
+  await page.getByLabel('Opiši što si jeo').fill(tekst);
+  await page.getByRole('button', { name: 'Prepoznaj' }).click();
+});
+
+Then('prepoznato je {int} namirnice, prva {string}', async ({ page }, n: number, prva: string) => {
+  const popis = page.getByRole('form', { name: 'Prepoznato' });
+  await expect(popis.getByRole('combobox', { name: /^Namirnica \d/ })).toHaveCount(n);
+  await expect(popis.getByRole('combobox', { name: 'Namirnica 1' }).locator('option:checked')).toHaveText(prva);
+});
+
+When('spremim jelo i dodam', async ({ page }) => {
+  await page.getByRole('button', { name: 'Spremi jelo i dodaj' }).click();
+});
+
+When('dodam sve u dan', async ({ page }) => {
+  await page.getByRole('button', { name: /^Dodaj u dan \(\d+\)$/ }).click();
+});
+
+When('dodirnem Pitaj AI', async ({ page }) => {
+  await page.getByRole('button', { name: 'Pitaj AI' }).click();
+  await expect(page.getByText('AI je pročitao opis. Provjeri popis i dodaj.')).toBeVisible();
+});
+
+Then('AI je dobio samo tekst obroka', async () => {
+  const pozivi = (await (await fetch(`${LAZNI}/__ai`)).json()) as { messages: { content: string }[] }[];
+  expect(pozivi).toHaveLength(1);
+  const poslano = JSON.stringify(pozivi[0]);
+  expect(pozivi[0].messages).toEqual([{ role: 'user', content: 'jogurt i šaka badema' }]);
+  expect(poslano).not.toContain('ana@');
+  expect(poslano).not.toContain(ID);
+});
+
+Then('u Mojim jelima je {string}', async ({ page }, naziv: string) => {
+  await expect(page.getByRole('list', { name: 'Moja jela' }).getByRole('button', { name: naziv })).toBeVisible();
+});
+
+Then('jelo {string} je na računu s {int} sastojka', async ({}, naziv: string, n: number) => {
+  await expect
+    .poll(async () => {
+      const t = (await (await fetch(`${LAZNI}/__tablice`)).json()) as { profiles: { jela?: { jela: { naziv: string; sastojci: unknown[] }[] } }[] };
+      const jelo = t.profiles[0]?.jela?.jela?.find((x) => x.naziv === naziv);
+      return jelo?.sastojci.length ?? 0;
+    })
+    .toBe(n);
+});
+
+When(
+  'u Mojim jelima složim {string} od {string} {int} g i {string} {int} g',
+  async ({ page }, naziv: string, a: string, ga: number, b: string, gb: number) => {
+    await page.goto('/hrana/jela');
+    await page.getByRole('button', { name: 'Novo jelo' }).click();
+    await page.getByLabel('Naziv jela').fill(naziv);
+    for (const [ime, g] of [
+      [a, ga],
+      [b, gb],
+    ] as const) {
+      await page.getByLabel('Potraži namirnicu za jelo').fill(ime);
+      await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button', { name: new RegExp(`^${ime}`) }).first().click();
+      const mjera = page.getByLabel('Mjera', { exact: true });
+      if (await mjera.count()) await mjera.selectOption({ label: 'g' });
+      await page.getByLabel('Količina', { exact: true }).fill(String(g));
+      await page.getByRole('button', { name: 'Dodaj sastojak' }).click();
+    }
+    await page.getByRole('button', { name: 'Spremi jelo' }).click();
+    await expect(page.getByText('Jelo je spremljeno.')).toBeVisible();
+  },
+);
+
+When('na Hrani dodam jelo {string}', async ({ page }, naziv: string) => {
+  await page.goto('/hrana');
+  await page.getByRole('list', { name: 'Moja jela' }).getByRole('button', { name: naziv }).click();
+  await page.getByRole('button', { name: 'Dodaj u dan' }).click();
 });

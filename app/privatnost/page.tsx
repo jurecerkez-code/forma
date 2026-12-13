@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Database, Download, Eye, KeyRound, Mail, ScanBarcode, ShieldCheck, Watch } from 'lucide-react';
+import { Database, Download, Eye, KeyRound, Mail, ScanBarcode, ShieldCheck, Sparkles, Watch } from 'lucide-react';
 import { Kartica, Zaglavlje, type Kategorija } from '@/lib/ui';
 import { prijevod } from '@/lib/i18n/server';
 
@@ -43,7 +43,7 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         ikona: Database,
         sadrzaj: lista([
           'Iz Google prijave: ime i email adresa.',
-          'Što sam upišeš: spol, godina rođenja, visina, težina, razina aktivnosti i cilj; obroci; treninzi i serije; check-ini s mjerama i slikama; vlastiti program; proizvodi koje prepišeš s deklaracije; jezik aplikacije.',
+          'Što sam upišeš: spol, godina rođenja, visina, težina, razina aktivnosti i cilj; obroci; treninzi i serije; check-ini s mjerama i slikama; vlastiti program; vlastita jela; proizvodi koje prepišeš s deklaracije; jezik aplikacije.',
           'Na uređaju se čuva kopija zapisa da aplikacija radi bez mreže. Odjava je briše.',
         ]),
       },
@@ -91,6 +91,17 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         ),
       },
       {
+        id: 'p-opis',
+        naslov: 'Opis obroka i AI',
+        ikona: Sparkles,
+        kategorija: 'hrana',
+        sadrzaj: lista([
+          'Kad opišeš obrok rečenicom, Forma ga prepoznaje na uređaju. Ništa ne izlazi s mobitela.',
+          'Samo kad sam dodirneš „Pitaj AI“, tekst tog opisa ide preko Formina servera modelu Claude tvrtke Anthropic, koji ga pretvori u popis namirnica i količina. Ne šalje se tvoje ime, email ni drugi podaci, i Forma taj tekst ne sprema.',
+          'Kalorije i nutrijente uvijek računa Forma iz svoje baze, ne model.',
+        ]),
+      },
+      {
         id: 'p-ai',
         naslov: 'AI ključ',
         ikona: KeyRound,
@@ -129,7 +140,7 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         ikona: Database,
         sadrzaj: lista([
           'From Google sign-in: your name and email address.',
-          'What you enter yourself: sex, year of birth, height, weight, activity level and goal; meals; workouts and sets; check-ins with measurements and photos; your custom program; products you copy from a label; the app language.',
+          'What you enter yourself: sex, year of birth, height, weight, activity level and goal; meals; workouts and sets; check-ins with measurements and photos; your custom program; your dishes; products you copy from a label; the app language.',
           'A copy of your logs is kept on your device so the app works offline. Signing out deletes it.',
         ]),
       },
@@ -175,6 +186,17 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         sadrzaj: tekst(
           'When you scan a barcode, the Forma server asks Open Food Facts about that number. Only the barcode number is sent, none of your data. Food search runs on your device.',
         ),
+      },
+      {
+        id: 'p-opis',
+        naslov: 'Meal descriptions and AI',
+        ikona: Sparkles,
+        kategorija: 'hrana',
+        sadrzaj: lista([
+          'When you describe a meal in a sentence, Forma recognises it on your device. Nothing leaves your phone.',
+          'Only when you tap “Ask AI” yourself does the text of that description go through the Forma server to the Claude model by Anthropic, which turns it into a list of foods and amounts. Your name, email and other data are not sent, and Forma does not store that text.',
+          'Calories and nutrients are always calculated by Forma from its own database, not by the model.',
+        ]),
       },
       {
         id: 'p-ai',
@@ -242,7 +264,9 @@ export default async function Privatnost() {
               Your data is visible only to you. It is not shared between users, not sold and not used for advertising.
               Forma&apos;s use of information received from Google APIs adheres to the Google API Services User Data
               Policy, including the Limited Use requirements. Data is hosted on Supabase in Frankfurt (EU); the app is
-              served by Vercel. Barcode lookups send only the barcode number to Open Food Facts.
+              served by Vercel. Barcode lookups send only the barcode number to Open Food Facts. Only when you tap
+              &quot;Pitaj AI&quot; is the text of a meal description sent to Anthropic&apos;s Claude model, without your
+              name or email.
             </p>
             <p>
               In Profil you can download all your data as JSON, disconnect Fitbit, or delete your account.

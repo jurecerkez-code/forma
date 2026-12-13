@@ -64,6 +64,7 @@ function postavi({ profil = 'pun', fitbit = true } = {}) {
     dani: {},
     promjene: [],
     obrisan: false,
+    ai: [],
   };
 }
 postavi();
@@ -122,6 +123,26 @@ http
       if (url.pathname === '/__dani') return json(stanje.dani);
       if (url.pathname === '/__tablice') return json(stanje.tablice);
       if (url.pathname === '/__obrisan') return json(stanje.obrisan);
+      if (url.pathname === '/__ai') return json(stanje.ai);
+      // Lazni model: pamti sto mu je poslano i vrati jogurt i saku badema.
+      if (url.pathname === '/ai/v1/messages') {
+        stanje.ai.push(tijelo);
+        return json({
+          content: [
+            {
+              type: 'tool_use',
+              name: 'zapisi_obrok',
+              input: {
+                naziv: null,
+                stavke: [
+                  { namirnica_hr: 'jogurt prirodni', namirnica_en: 'plain yogurt', kolicina: 180, jedinica: 'g', velicina: null, procjena: true },
+                  { namirnica_hr: 'bademi', namirnica_en: 'almonds', kolicina: 25, jedinica: 'g', velicina: null, procjena: true },
+                ],
+              },
+            },
+          ],
+        });
+      }
       // Lazni Open Food Facts: jedan poznat proizvod, sve ostalo nije u bazi.
       if (url.pathname.startsWith('/off/api/v2/product/')) {
         const kod = url.pathname.split('/').pop().replace('.json', '');

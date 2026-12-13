@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Database, Download, Eye, KeyRound, Mail, ScanBarcode, ShieldCheck, Sparkles, Watch } from 'lucide-react';
 import { Kartica, Zaglavlje, type Kategorija } from '@/lib/ui';
 import { prijevod } from '@/lib/i18n/server';
+import { pruzatelj } from '@/lib/ai';
 
 // Javna stranica, bez prijave: Google je trazi za ekran pristanka, a vidi je svatko prije registracije.
 // Sve ovdje mora odgovarati kodu; kad se promijeni sto Forma sprema, mijenja se i ovaj tekst, na oba jezika.
@@ -31,6 +32,19 @@ const lista = (stavke: ReactNode[]) => (
   </ul>
 );
 const tekst = (t: ReactNode) => <p className="text-[0.9375rem]">{t}</p>;
+
+const OPIS_AI: Record<'hr' | 'en', string[]> = {
+  hr: [
+    'Kad opišeš obrok rečenicom, Forma ga prepoznaje na uređaju. Ništa ne izlazi s mobitela.',
+    'Samo kad sam dodirneš „Pitaj AI“, tekst tog opisa ide preko Formina servera MODEL_HR, koji ga pretvori u popis namirnica i količina. Ne šalje se tvoje ime, email ni drugi podaci, i Forma taj tekst ne sprema.',
+    'Kalorije i nutrijente uvijek računa Forma iz svoje baze, ne model.',
+  ],
+  en: [
+    'When you describe a meal in a sentence, Forma recognises it on your device. Nothing leaves your phone.',
+    'Only when you tap “Ask AI” yourself does the text of that description go through the Forma server MODEL_EN, which turns it into a list of foods and amounts. Your name, email and other data are not sent, and Forma does not store that text.',
+    'Calories and nutrients are always calculated by Forma from its own database, not by the model.',
+  ],
+};
 
 const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[] }> = {
   hr: {
@@ -95,11 +109,8 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         naslov: 'Opis obroka i AI',
         ikona: Sparkles,
         kategorija: 'hrana',
-        sadrzaj: lista([
-          'Kad opišeš obrok rečenicom, Forma ga prepoznaje na uređaju. Ništa ne izlazi s mobitela.',
-          'Samo kad sam dodirneš „Pitaj AI“, tekst tog opisa ide preko Formina servera modelu Claude tvrtke Anthropic, koji ga pretvori u popis namirnica i količina. Ne šalje se tvoje ime, email ni drugi podaci, i Forma taj tekst ne sprema.',
-          'Kalorije i nutrijente uvijek računa Forma iz svoje baze, ne model.',
-        ]),
+        // Sadrzaj dolazi iz OPIS_AI, prema postavljenom pruzatelju.
+        sadrzaj: null,
       },
       {
         id: 'p-ai',
@@ -192,11 +203,8 @@ const SADRZAJ: Record<'hr' | 'en', { naslov: string; opis: string; karte: Karta[
         naslov: 'Meal descriptions and AI',
         ikona: Sparkles,
         kategorija: 'hrana',
-        sadrzaj: lista([
-          'When you describe a meal in a sentence, Forma recognises it on your device. Nothing leaves your phone.',
-          'Only when you tap “Ask AI” yourself does the text of that description go through the Forma server to the Claude model by Anthropic, which turns it into a list of foods and amounts. Your name, email and other data are not sent, and Forma does not store that text.',
-          'Calories and nutrients are always calculated by Forma from its own database, not by the model.',
-        ]),
+        // Sadrzaj dolazi iz OPIS_AI, prema postavljenom pruzatelju.
+        sadrzaj: null,
       },
       {
         id: 'p-ai',
@@ -234,9 +242,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${SADRZAJ[j].naslov} · Forma` };
 }
 
+// Kome ide tekst kod "Pitaj AI", prema tome koji je kljuc postavljen na serveru.
+const MODEL = {
+  nebius: {
+    hr: 'otvorenom jezičnom modelu na Nebius Token Factory (Nebius, Nizozemska, podatkovni centri u EU)',
+    en: 'to an open language model on Nebius Token Factory (Nebius, the Netherlands, data centres in the EU)',
+    hrDodatak: 'Nebius taj tekst ne koristi za treniranje modela, a s uključenim Zero Data Retention ga ne čuva nakon obrade.',
+    enDodatak: 'Nebius does not use that text to train models, and with Zero Data Retention enabled it does not keep it after processing.',
+  },
+  anthropic: { hr: 'modelu Claude tvrtke Anthropic', en: "to Anthropic's Claude model", hrDodatak: '', enDodatak: '' },
+};
+
 export default async function Privatnost() {
   const { j } = await prijevod();
-  const s = SADRZAJ[j];
+  const model = MODEL[pruzatelj() ?? 'nebius'];
+  const zamijeni = (n: ReactNode): ReactNode =>
+    typeof n === 'string' ? n.replace('MODEL_HR', model.hr).replace('MODEL_EN', model.en) : n;
+  const dodatak = j === 'hr' ? model.hrDodatak : model.enDodatak;
+  const s = {
+    ...SADRZAJ[j],
+    karte: SADRZAJ[j].karte.map((k) =>
+      k.id === 'p-opis' ? { ...k, sadrzaj: lista([...OPIS_AI[j].map(zamijeni), ...(dodatak ? [dodatak] : [])]) } : k,
+    ),
+  };
   return (
     <main className="stranica max-w-2xl">
       <Zaglavlje naslov={s.naslov} opis={s.opis} />
@@ -265,8 +293,7 @@ export default async function Privatnost() {
               Forma&apos;s use of information received from Google APIs adheres to the Google API Services User Data
               Policy, including the Limited Use requirements. Data is hosted on Supabase in Frankfurt (EU); the app is
               served by Vercel. Barcode lookups send only the barcode number to Open Food Facts. Only when you tap
-              &quot;Pitaj AI&quot; is the text of a meal description sent to Anthropic&apos;s Claude model, without your
-              name or email.
+              &quot;Pitaj AI&quot; is the text of a meal description sent {model.en}, without your name or email.
             </p>
             <p>
               In Profil you can download all your data as JSON, disconnect Fitbit, or delete your account.

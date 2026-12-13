@@ -124,6 +124,35 @@ http
       if (url.pathname === '/__tablice') return json(stanje.tablice);
       if (url.pathname === '/__obrisan') return json(stanje.obrisan);
       if (url.pathname === '/__ai') return json(stanje.ai);
+      // Lazni Nebius (OpenAI-kompatibilan): isti odgovor kao poziv funkcije.
+      if (url.pathname === '/nebius/v1/chat/completions') {
+        stanje.ai.push(tijelo);
+        return json({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: null,
+                tool_calls: [
+                  {
+                    type: 'function',
+                    function: {
+                      name: 'zapisi_obrok',
+                      arguments: JSON.stringify({
+                        naziv: null,
+                        stavke: [
+                          { namirnica_hr: 'jogurt prirodni', namirnica_en: 'plain yogurt', kolicina: 180, jedinica: 'g', velicina: null, procjena: true },
+                          { namirnica_hr: 'bademi', namirnica_en: 'almonds', kolicina: 25, jedinica: 'g', velicina: null, procjena: true },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        });
+      }
       // Lazni model: pamti sto mu je poslano i vrati jogurt i saku badema.
       if (url.pathname === '/ai/v1/messages') {
         stanje.ai.push(tijelo);

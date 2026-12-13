@@ -455,10 +455,11 @@ When('dodirnem Pitaj AI', async ({ page }) => {
 });
 
 Then('AI je dobio samo tekst obroka', async () => {
-  const pozivi = (await (await fetch(`${LAZNI}/__ai`)).json()) as { messages: { content: string }[] }[];
+  const pozivi = (await (await fetch(`${LAZNI}/__ai`)).json()) as { messages: { role: string; content: string }[] }[];
   expect(pozivi).toHaveLength(1);
   const poslano = JSON.stringify(pozivi[0]);
-  expect(pozivi[0].messages).toEqual([{ role: 'user', content: 'jogurt i šaka badema' }]);
+  // Od korisnika ide samo tekst obroka; ostalo je uputa modelu.
+  expect(pozivi[0].messages.filter((m) => m.role === 'user')).toEqual([{ role: 'user', content: 'jogurt i šaka badema' }]);
   expect(poslano).not.toContain('ana@');
   expect(poslano).not.toContain(ID);
 });

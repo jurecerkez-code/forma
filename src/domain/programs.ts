@@ -353,6 +353,7 @@ export const PROGRAMS: Record<SplitId, Program> = {
           ex('Overhead Triceps Extension', 'triceps', 3, 10, 12, 1),
           ex('Cable Curl', 'biceps', 3, 12, 15, 1),
           ex('Triceps Pushdown', 'triceps', 3, 12, 15, 1),
+          ex('Reverse Grip Triceps Pushdown', 'triceps', 3, 12, 15, 1),
         ],
       },
     ],

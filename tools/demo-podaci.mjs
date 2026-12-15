@@ -38,6 +38,7 @@ export const TRENINZI = {
     ['Overhead Triceps Extension', 3, 20, 2.5, 10, 12],
     ['Cable Curl', 3, 20, 0, 12, 15],
     ['Triceps Pushdown', 3, 25, 2.5, 12, 15],
+    ['Reverse Grip Triceps Pushdown', 3, 15, 2.5, 12, 15],
   ],
 };
 

@@ -56,7 +56,7 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 | Jurin program | 4 | upper 1, lower, upper 2, ruke | 1 do 2 |
 | Vlastiti | koliko hoćeš | slažeš sam | biraš |
 
-Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 51 vježba dolazi s opisom i slikom izvođenja iz `data/exercises.json`.
+Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 52 vježbe dolaze s opisom i slikom izvođenja iz `data/exercises.json`.
 
 ## Progresija i deload
 

@@ -39,7 +39,7 @@ describe('program presets', () => {
       ['Upper 1', 5],
       ['Lower', 5],
       ['Upper 2', 6],
-      ['Ruke', 6],
+      ['Ruke', 7],
     ]);
     for (const e of p.days.flatMap((d) => d.exercises)) {
       expect(e.sets).toBeGreaterThanOrEqual(3);

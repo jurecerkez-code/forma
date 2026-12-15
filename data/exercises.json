@@ -569,5 +569,96 @@
       "Begin lying on your back with your hands extended above you toward the ceiling.",
       "Bring your feet, knees, and hips up to 90 degrees."
     ]
+  },
+  {
+    "name": "Smith Machine Incline Press",
+    "id": "Smith_Machine_Incline_Bench_Press",
+    "equipment": "machine",
+    "images": [
+      "/vjezbe/Smith_Machine_Incline_Bench_Press_0.webp",
+      "/vjezbe/Smith_Machine_Incline_Bench_Press_1.webp"
+    ],
+    "cues": [
+      "Place an incline bench underneath the smith machine. Place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the incline bench and make sure your upper chest is aligned with the barbell. Using a pronated grip (palms facing forward) that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
+      "As you breathe in, come down slowly until you feel the bar on your upper chest."
+    ]
+  },
+  {
+    "name": "Seated Cable Row",
+    "id": "Seated_Cable_Rows",
+    "equipment": "cable",
+    "images": [
+      "/vjezbe/Seated_Cable_Rows_0.webp",
+      "/vjezbe/Seated_Cable_Rows_1.webp"
+    ],
+    "cues": [
+      "For this exercise you will need access to a low pulley row machine with a V-bar. Note: The V-bar will enable you to have a neutral grip where the palms of your hands face each other. To get into the starting position, first sit down on the machine and place your feet on the front platform or crossbar provided making sure that your knees are slightly bent and not locked.",
+      "Lean over as you keep the natural alignment of your back and grab the V-bar handles."
+    ]
+  },
+  {
+    "name": "Machine Fly",
+    "id": "Butterfly",
+    "equipment": "machine",
+    "images": [
+      "/vjezbe/Butterfly_0.webp",
+      "/vjezbe/Butterfly_1.webp"
+    ],
+    "cues": [
+      "Sit on the machine with your back flat on the pad.",
+      "Take hold of the handles. Tip: Your upper arms should be positioned parallel to the floor; adjust the machine accordingly. This will be your starting position."
+    ]
+  },
+  {
+    "name": "EZ Bar Curl",
+    "id": "EZ-Bar_Curl",
+    "equipment": "e-z curl bar",
+    "images": [
+      "/vjezbe/EZ-Bar_Curl_0.webp",
+      "/vjezbe/EZ-Bar_Curl_1.webp"
+    ],
+    "cues": [
+      "Stand up straight while holding an EZ curl bar at the wide outer handle. The palms of your hands should be facing forward and slightly tilted inward due to the shape of the bar. Keep your elbows close to your torso. This will be your starting position.",
+      "Now, while keeping your upper arms stationary, exhale and curl the weights forward while contracting the biceps. Focus on only moving your forearms."
+    ]
+  },
+  {
+    "name": "Skull Crusher",
+    "id": "EZ-Bar_Skullcrusher",
+    "equipment": "e-z curl bar",
+    "images": [
+      "/vjezbe/EZ-Bar_Skullcrusher_0.webp",
+      "/vjezbe/EZ-Bar_Skullcrusher_1.webp"
+    ],
+    "cues": [
+      "Using a close grip, lift the EZ bar and hold it with your elbows in as you lie on the bench. Your arms should be perpendicular to the floor. This will be your starting position.",
+      "Keeping the upper arms stationary, lower the bar by allowing the elbows to flex. Inhale as you perform this portion of the movement. Pause once the bar is directly above the forehead."
+    ]
+  },
+  {
+    "name": "Dumbbell Curl",
+    "id": "Dumbbell_Bicep_Curl",
+    "equipment": "dumbbell",
+    "images": [
+      "/vjezbe/Dumbbell_Bicep_Curl_0.webp",
+      "/vjezbe/Dumbbell_Bicep_Curl_1.webp"
+    ],
+    "cues": [
+      "Stand up straight with a dumbbell in each hand at arm's length. Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward. This will be your starting position.",
+      "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a brief pause as you squeeze your biceps."
+    ]
+  },
+  {
+    "name": "Cable Curl",
+    "id": "Standing_Biceps_Cable_Curl",
+    "equipment": "cable",
+    "images": [
+      "/vjezbe/Standing_Biceps_Cable_Curl_0.webp",
+      "/vjezbe/Standing_Biceps_Cable_Curl_1.webp"
+    ],
+    "cues": [
+      "Stand up with your torso upright while holding a cable curl bar that is attached to a low pulley. Grab the cable bar at shoulder width and keep the elbows close to the torso. The palm of your hands should be facing up (supinated grip). This will be your starting position.",
+      "While holding the upper arms stationary, curl the weights while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second as you squeeze the muscle."
+    ]
   }
 ]

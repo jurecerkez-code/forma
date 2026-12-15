@@ -114,6 +114,21 @@ Feature: Forma radi od prijave do odjave
     When otvorim prvu vježbu
     Then vidim obje slike izvođenja
 
+  Scenario: Jurin program ima četiri dana i slike za nove vježbe
+    Given sam prijavljen s punim profilom
+    When na Treningu izaberem program "Jurin program"
+    Then program ima 5 vježbi i prva je "Smith Machine Incline Press"
+    When otvorim prvu vježbu
+    Then vidim obje slike izvođenja
+
+  Scenario: Mjesečni izvještaj pokazuje napredak po vježbi i što ispraviti
+    Given sam prijavljen s punim profilom
+    And prošli mjesec sam četiri puta odradio noge iz Jurinog programa
+    When otvorim "/izvjestaj?mjesec=prosli"
+    Then u napretku za "Romanian Deadlift" piše "Raste" i "Na početku 60 kg x 10, sada 65 kg x 10"
+    And u napretku za "Leg Press" piše "Stoji" i "Najteže 100 kg"
+    And pod Što ispraviti piše "Leg Press: sve serije su bile na vrhu raspona"
+
   Scenario: Voda se dodaje na Danas i ide na račun
     Given sam prijavljen s punim profilom
     When na Danas dodam dvije čaše vode

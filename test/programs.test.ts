@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { mediaFor } from '../lib/exercises';
 import { PROGRAMS, programById, rotationForWeek, volumeVerdict, weeklyMuscleSets } from '../src/domain/programs';
 
 describe('program presets', () => {
-  it('ships the six splits the user asked for plus custom', () => {
-    expect(Object.keys(PROGRAMS)).toEqual(['ppl', 'upper_lower', 'full_body', 'bro_split', 'arnold', 'mentzer_hd', 'doma', 'custom']);
+  it('ships the presets plus custom', () => {
+    expect(Object.keys(PROGRAMS)).toEqual(['ppl', 'upper_lower', 'full_body', 'bro_split', 'arnold', 'mentzer_hd', 'doma', 'jurin', 'custom']);
   });
 
   it('every preset is internally consistent', () => {
@@ -30,6 +31,22 @@ describe('program presets', () => {
     const doma = programById('doma');
     expect(rotationForWeek(doma, 3).map((d) => d.key)).toEqual(['doma_cijelo', 'doma_cijelo', 'doma_cijelo']);
     expect(doma.days[0].exercises.every((e) => e.incrementKg === 0)).toBe(true);
+  });
+
+  it('Jurin program: cetiri dana, bar 5 vjezbi po danu, 3 do 4 serije, svaka vjezba ima dvije slike', () => {
+    const p = programById('jurin');
+    expect(p.days.map((d) => [d.name, d.exercises.length])).toEqual([
+      ['Upper 1', 5],
+      ['Lower', 5],
+      ['Upper 2', 6],
+      ['Ruke', 6],
+    ]);
+    for (const e of p.days.flatMap((d) => d.exercises)) {
+      expect(e.sets).toBeGreaterThanOrEqual(3);
+      expect(e.sets).toBeLessThanOrEqual(4);
+      expect(e.incrementKg).toBeGreaterThan(0);
+      expect(mediaFor(e.name)?.images, e.name).toHaveLength(2);
+    }
   });
 
   it('runs the rotation once for a short week and repeats it for a long one', () => {

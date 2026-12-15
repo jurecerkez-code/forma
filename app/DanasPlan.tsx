@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Dumbbell, GlassWater, ListChecks, Minus, PersonStanding, Plus, Utensils } from 'lucide-react';
+import { Check, Dumbbell, FileChartColumn, GlassWater, ListChecks, Minus, PersonStanding, Plus, Utensils } from 'lucide-react';
 import { citaj, danas as lokalniDan, obujam, pisi, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { posalji } from '@/lib/sync';
 import { VODA_KORAK_ML, ciljVodeMl, navikeDana, promijeniVodu, vodaMl, zbrojNavika } from '@/src/domain/navike';
 import { useSinkronizacija } from '@/lib/sync';
-import { daysBetween, prikaziDatum } from '@/src/domain/dates';
+import { daysBetween, mjesecZaIzvjestaj, prikaziDatum } from '@/src/domain/dates';
 import type { Targets } from '@/src/domain/tdee';
 import { oblikSerija } from '@/src/domain/izvjestaj';
 import { Brojka, GumbVeza, Kartica, Prsten, Traka } from '@/lib/ui';
@@ -23,6 +23,7 @@ type Stanje = {
   kg: number;
   voda: number;
   zadnjiCheckin: { datum: string; kg?: string } | null;
+  izvjestaj: 'ovaj' | 'prosli' | null;
 };
 
 function izracunaj(dan: string): Stanje {
@@ -35,6 +36,9 @@ function izracunaj(dan: string): Stanje {
     .filter((d) => d <= dan)
     .sort()
     .pop();
+  // Mjesečni izvještaj se nudi samo kad u tom mjesecu ima bar jedan trening.
+  const m = mjesecZaIzvjestaj(dan);
+  const imaTreninga = m !== null && Object.keys(log).some((d) => d >= m.od && d <= m.do && obujam(log, d).serija > 0);
   return {
     dan,
     kcal: Math.round(zbroj.kcal),
@@ -43,6 +47,7 @@ function izracunaj(dan: string): Stanje {
     kg: ob.kg,
     voda: vodaMl(hrana[dan]),
     zadnjiCheckin: zadnji ? { datum: zadnji, kg: checkini[zadnji]?.kg } : null,
+    izvjestaj: imaTreninga ? m.mjesec : null,
   };
 }
 
@@ -77,7 +82,7 @@ export function DanasPlan({
   useEffect(() => ucitaj(), [ucitaj]);
   useSinkronizacija(ucitaj);
 
-  const stanje = s ?? { dan: danas, kcal: 0, protein: 0, serija: 0, kg: 0, voda: 0, zadnjiCheckin: null };
+  const stanje = s ?? { dan: danas, kcal: 0, protein: 0, serija: 0, kg: 0, voda: 0, zadnjiCheckin: null, izvjestaj: null };
 
   /** Voda ide u hranu tog dana kao jedan zapis, pa na racun istim putem kao obroci. */
   function vodaPlus(ml: number) {
@@ -110,6 +115,15 @@ export function DanasPlan({
       <h2 id="plan-naslov" className="sr-only">
         {t.planZaDanas}
       </h2>
+
+      {stanje.izvjestaj ? (
+        <Kartica id="plan-izvjestaj" naslov={t.mjesecniIzvjestaj} kategorija="trening" ikona={FileChartColumn}>
+          <p className="text-[0.9375rem]">{t.mjesecniOpis}</p>
+          <GumbVeza href={`/izvjestaj?mjesec=${stanje.izvjestaj}`} varijanta="tekst" className="-mb-2">
+            {t.otvoriIzvjestaj}
+          </GumbVeza>
+        </Kartica>
+      ) : null}
 
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Kartica id="plan-hrana" naslov={t.hrana} kategorija="hrana" ikona={Utensils} desno={t.ciljZaDan(trening)}>

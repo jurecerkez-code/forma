@@ -4,18 +4,24 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Nav } from '@/lib/Nav';
 import {
   Activity,
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Dumbbell,
   Flame,
   Footprints,
+  Hourglass,
   Moon,
   PersonStanding,
   Printer,
+  TrendingUp,
   Utensils,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { Gumb, GumbVeza, IkonaPolje, Kartica, Segment, Zaglavlje, type Kategorija } from '@/lib/ui';
+import { Gumb, GumbVeza, IkonaPolje, Kartica, Segment, Zaglavlje, cn, type Kategorija } from '@/lib/ui';
 
 // Svaki blok izvjestaja nosi boju i ikonu svoje kategorije, kao na Danas.
 const KATEGORIJA_BLOKA: Record<string, { ikona: LucideIcon; kategorija: Kategorija }> = {
@@ -27,10 +33,22 @@ const KATEGORIJA_BLOKA: Record<string, { ikona: LucideIcon; kategorija: Kategori
   san: { ikona: Moon, kategorija: 'san' },
   koraci: { ikona: Footprints, kategorija: 'trening' },
 };
+
+// Ikona i boja stanja vjezbe; rijec uz njih nosi isto znacenje.
+const STANJE: Record<StanjeVjezbe, { ikona: LucideIcon; boja: string }> = {
+  raste: { ikona: ArrowUpRight, boja: 'text-hrana-tekst' },
+  stoji: { ikona: ArrowRight, boja: 'text-trening-tekst' },
+  pada: { ikona: ArrowDownRight, boja: 'text-opasno' },
+  rano: { ikona: Hourglass, boja: 'text-muted' },
+};
 import { citaj, danas, obujam, zbrojiHranu, type Checkini, type Hrana, type Log } from '@/lib/store';
 import { useSinkronizacija } from '@/lib/sync';
 import { addDays, daysBetween, fromISO, monthRange, toISO } from '@/src/domain/dates';
-import { sastaviIzvjestaj, type Ciljevi, type UnosDana } from '@/src/domain/izvjestaj';
+import { hrBroj, sastaviIzvjestaj, type Ciljevi, type UnosDana } from '@/src/domain/izvjestaj';
+import { napredakVjezbi, ocijeniRazdoblje, type PlanZa, type SetRada, type StanjeVjezbe } from '@/src/domain/napredak';
+import { PROGRAMS } from '@/src/domain/programs';
+import type { RegimeId } from '@/src/domain/regimes';
+import { vlastitiProgram } from '@/lib/vlastiti';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke, type Poruke } from '@/lib/i18n/poruke';
 import { lokalizacija } from '@/src/domain/jezik';
@@ -72,6 +90,16 @@ const broj = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Raspon i korak kilaze iz programa u kojem je vjezba odradjena ("jurin:jurin_lower"). */
+function planIzPrograma(): PlanZa {
+  const vlastiti = vlastitiProgram();
+  return (kljuc, vjezba) => {
+    const [programId, dan] = kljuc.split(':');
+    const program = programId === 'custom' ? vlastiti : Object.values(PROGRAMS).find((p) => p.id === programId);
+    return program?.days.find((d) => d.key === dan)?.exercises.find((e) => e.name === vjezba) ?? null;
+  };
+}
+
 function naslovRazdoblja(t: Poruke['izvjestaj'], vrsta: 'tjedan' | 'mjesec', od: string, do_: string) {
   const danUMjesecu = (iso: string) => t.danUMjesecu(fromISO(iso).getUTCDate(), fromISO(iso).getUTCMonth() + 1);
   if (vrsta === 'tjedan') return t.tjedanNaslov(danUMjesecu(od), danUMjesecu(do_));
@@ -83,25 +111,30 @@ export function IzvjestajEkran({
   ime,
   nepotpuno = false,
   ciljevi,
+  rezim,
   dnevnik,
   aktivnost,
   treninzi,
   tjedan,
   mjesec,
+  pocetno,
 }: {
   ime: string | null;
   nepotpuno?: boolean;
   ciljevi: Ciljevi | null;
+  rezim: RegimeId;
   dnevnik: DnevnikRed[];
   aktivnost: AktivnostRed[];
   treninzi: UredajTrening[];
   tjedan: string;
   mjesec: string;
+  /** Mjesec koji se otvara odmah, kad se dodje s Danas. */
+  pocetno: 'ovaj' | 'prosli' | null;
 }) {
   const j = useJezik();
   const t = poruke(j).izvjestaj;
-  const [vrsta, setVrsta] = useState<'tjedan' | 'mjesec'>('tjedan');
-  const [pomak, setPomak] = useState(0);
+  const [vrsta, setVrsta] = useState<'tjedan' | 'mjesec'>(pocetno ? 'mjesec' : 'tjedan');
+  const [pomak, setPomak] = useState(pocetno === 'prosli' ? -1 : 0);
   const [log, setLog] = useState<Log>({});
   const [hrana, setHrana] = useState<Hrana>({});
   const [checkini, setCheckini] = useState<Checkini>({});
@@ -233,6 +266,17 @@ export function IzvjestajEkran({
     });
   }, [unosi, raspon, ciljevi, j]);
 
+  const vjezbe = useMemo(() => napredakVjezbi(log, raspon.od, raspon.do, planIzPrograma()), [log, raspon]);
+  const ocjena = useMemo(
+    () =>
+      ciljevi
+        ? ocijeniRazdoblje({ vjezbe, dani: unosi, od: raspon.od, do: raspon.do, danas: danas(), ciljevi, rezim, jezik: j })
+        : null,
+    [vjezbe, unosi, raspon, ciljevi, rezim, j],
+  );
+  const raste = vjezbe.filter((v) => v.stanje === 'raste').length;
+  const setTekst = (s: SetRada) => (s.kg > 0 ? `${hrBroj(s.kg, Number.isInteger(s.kg) ? 0 : 1, j)} kg x ${s.reps}` : t.ponavljanja(s.reps));
+
   const naslov = naslovRazdoblja(t, vrsta, raspon.od, raspon.do);
   const danasISO = danas();
 
@@ -320,6 +364,33 @@ export function IzvjestajEkran({
             </p>
           ) : null}
 
+          {ocjena && (ocjena.ispravi.length || ocjena.fali.length || vjezbe.length) ? (
+            <Kartica id="izvjestaj-ispravi" naslov={t.ispravi} kategorija="radnja" ikona={Wrench}>
+              {ocjena.ispravi.length ? (
+                <ol className="space-y-3">
+                  {ocjena.ispravi.map((k) => (
+                    <li key={k.kljuc}>
+                      <p className="font-semibold">{k.naslov}</p>
+                      <p className="mt-0.5 text-[0.9375rem] text-muted">{k.tekst}</p>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-[0.9375rem]">{ocjena.fali.length ? t.nistaUzRupe : t.nista}</p>
+              )}
+              {ocjena.fali.length ? (
+                <div className="mt-4 border-t border-line pt-3">
+                  <p className="text-[0.9375rem] font-semibold">{t.fali}</p>
+                  <ul className="mt-1 space-y-1 text-[0.9375rem] text-muted">
+                    {ocjena.fali.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </Kartica>
+          ) : null}
+
           <section aria-label={t.brojevi} className="kartica popis py-0">
             {izvjestaj?.blokovi.map((b) => {
               const k = KATEGORIJA_BLOKA[b.kljuc];
@@ -341,13 +412,52 @@ export function IzvjestajEkran({
             })}
           </section>
 
+          <Kartica
+            id="izvjestaj-napredak"
+            naslov={t.napredak}
+            kategorija="trening"
+            ikona={TrendingUp}
+            desno={vjezbe.length ? t.rasteOd(raste, vjezbe.length) : undefined}
+            className={vjezbe.length ? 'print:break-before-page' : undefined}
+          >
+            {vjezbe.length ? (
+              <ul className="popis -my-3">
+                {vjezbe.map((v) => {
+                  const { ikona: Ikona, boja } = STANJE[v.stanje];
+                  return (
+                    <li key={v.ime} className="break-inside-avoid py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="min-w-0 font-semibold">{v.ime}</p>
+                        <p className={cn('flex shrink-0 items-center gap-1 text-[0.9375rem] font-semibold', boja)}>
+                          <Ikona aria-hidden="true" className="size-4" strokeWidth={2.6} />
+                          {t.stanje[v.stanje]}
+                          {v.promjenaPct !== null && v.stanje !== 'rano' ? (
+                            <span className="broj">{`${v.promjenaPct > 0 ? '+' : ''}${hrBroj(v.promjenaPct, 1, j)} %`}</span>
+                          ) : null}
+                        </p>
+                      </div>
+                      <p className="mt-0.5 text-[0.9375rem]">
+                        {v.pocetak ? t.odDo(setTekst(v.pocetak), setTekst(v.sada)) : t.zasad(setTekst(v.sada))}
+                      </p>
+                      <p className="text-[0.8125rem] text-muted">
+                        {t.ukupnoVjezba(v.treninga, v.serija, hrBroj(v.obujamKg, 0, j), v.najteze > 0 ? hrBroj(v.najteze, Number.isInteger(v.najteze) ? 0 : 1, j) : null)}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-[0.9375rem] text-muted">{t.nemaVjezbi}</p>
+            )}
+            {vjezbe.length ? <p className="mt-6 text-[0.8125rem] text-muted">{t.kakoSeRacuna}</p> : null}
+          </Kartica>
+
           {izvjestaj?.analiza ? (
-            <section aria-label={t.analiza} className="grid gap-x-4 sm:grid-cols-3">
+            <section aria-label={t.analiza} className="grid break-inside-avoid gap-x-4 sm:grid-cols-2">
               {(
                 [
                   [t.pomaklo, izvjestaj.analiza.pomaklo],
                   [t.stoji, izvjestaj.analiza.stoji],
-                  [t.sljedece, izvjestaj.analiza.sljedece],
                 ] as const
               ).map(([naslovSekcije, recenice]) => (
                 <div key={naslovSekcije} className="kartica">

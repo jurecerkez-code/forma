@@ -55,7 +55,6 @@ export type Blok = {
 export type Analiza = {
   pomaklo: string[];
   stoji: string[];
-  sljedece: string[];
 };
 
 export type Izvjestaj = {
@@ -129,13 +128,8 @@ const TEKST = {
     aObujamStoji: (b: Fmt, v: number) => `Obujam stoji na ${b(v)} kg.`,
     aProteinIspod: (n: number, d: number) => `Proteini ispod cilja ${n} od ${d} dana.`,
     aSanIspod: (h: string) => `San ispod 7 h, prosjek ${h}.`,
-    aDrziProtein: (b: Fmt, c: number, p: number) => `Drži proteine na ${b(c)} g dnevno, sada ${b(p)} g.`,
-    aDodaj: (b: Fmt, pad: number) => `Dodaj ponavljanje ili korak na glavnoj vježbi, obujam je pao ${b(pad, 0)} posto.`,
-    aSan: (h: string) => `Diži san na 7 h, sada ${h}.`,
-    aDrziKcal: (u: number, d: number) => `Kalorije drži unutar 10 posto cilja, sada ${u} od ${d} dana.`,
     aNistaPomak: 'Nijedan broj se nije pomaknuo izvan granice mjerenja.',
     aNistaStoji: 'Ništa ne stoji, svi brojevi imaju smjer.',
-    aNistaMijenjaj: 'Ništa ne mijenjaj, brojevi drže smjer.',
   },
   en: {
     kalorije: 'Calories',
@@ -177,13 +171,8 @@ const TEKST = {
     aObujamStoji: (b: Fmt, v: number) => `Volume holds at ${b(v)} kg.`,
     aProteinIspod: (n: number, d: number) => `Protein below target on ${n} of ${d} days.`,
     aSanIspod: (h: string) => `Sleep under 7 h, average ${h}.`,
-    aDrziProtein: (b: Fmt, c: number, p: number) => `Keep protein at ${b(c)} g a day, now ${b(p)} g.`,
-    aDodaj: (b: Fmt, pad: number) => `Add a rep or a step on the main lift, volume dropped ${b(pad, 0)} percent.`,
-    aSan: (h: string) => `Bring sleep up to 7 h, now ${h}.`,
-    aDrziKcal: (u: number, d: number) => `Keep calories within 10 percent of target, now ${u} of ${d} days.`,
     aNistaPomak: 'No number moved beyond the measuring margin.',
     aNistaStoji: 'Nothing is flat, every number has a direction.',
-    aNistaMijenjaj: 'Change nothing, the numbers are on track.',
   },
 };
 
@@ -391,14 +380,13 @@ type AnalizaUlaz = {
   prosjekSna: number | null;
 };
 
-/** Tri odjeljka bez naslova, svaka tvrdnja nosi broj. */
+/** Što se pomaklo i što stoji, svaka tvrdnja nosi broj. Što s tim napraviti je u napredak.ts. */
 function sastaviAnalizu(u: AnalizaUlaz, j: Jezik): Analiza {
   const T = TEKST[j];
   const b: Fmt = (n, dec = 0) => hrBroj(n, dec, j);
   const pz = (n: number, dec = 1) => predznak(n, dec, j);
   const pomaklo: string[] = [];
   const stoji: string[] = [];
-  const sljedece: string[] = [];
 
   if (u.tjednaTezina !== null && Math.abs(u.tjednaTezina) >= 0.1) {
     pomaklo.push(T.aTezina(pz(u.tjednaTezina, 2), b, u.zadnjaTezina ?? 0));
@@ -423,22 +411,8 @@ function sastaviAnalizu(u: AnalizaUlaz, j: Jezik): Analiza {
     stoji.push(T.aSanIspod(hhmm(u.prosjekSna)));
   }
 
-  if (u.danaProteina > 0 && u.proteinNaCilju / u.danaProteina < 0.7) {
-    sljedece.push(T.aDrziProtein(b, u.ciljProteina, u.prosjekProteina ?? 0));
-  }
-  if (u.promjenaVolumena !== null && u.promjenaVolumena < 0) {
-    sljedece.push(T.aDodaj(b, Math.abs(u.promjenaVolumena)));
-  }
-  if (u.prosjekSna !== null && u.prosjekSna < 420) {
-    sljedece.push(T.aSan(hhmm(u.prosjekSna)));
-  }
-  if (u.danaHrane > 0 && u.unutarCilja / u.danaHrane < 0.5) {
-    sljedece.push(T.aDrziKcal(u.unutarCilja, u.danaHrane));
-  }
-
   if (!pomaklo.length) pomaklo.push(T.aNistaPomak);
   if (!stoji.length) stoji.push(T.aNistaStoji);
-  if (!sljedece.length) sljedece.push(T.aNistaMijenjaj);
 
-  return { pomaklo, stoji, sljedece: sljedece.slice(0, 3) };
+  return { pomaklo, stoji };
 }

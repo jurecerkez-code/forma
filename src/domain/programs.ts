@@ -10,7 +10,7 @@ export type Muscle =
   | 'calves'
   | 'abs';
 
-export type SplitId = 'ppl' | 'upper_lower' | 'full_body' | 'bro_split' | 'arnold' | 'mentzer_hd' | 'doma' | 'custom';
+export type SplitId = 'ppl' | 'upper_lower' | 'full_body' | 'bro_split' | 'arnold' | 'mentzer_hd' | 'doma' | 'jurin' | 'custom';
 
 export type ExercisePlan = {
   name: string;
@@ -297,6 +297,66 @@ export const PROGRAMS: Record<SplitId, Program> = {
       },
     ],
   },
+  jurin: {
+    id: 'jurin',
+    name: 'Jurin program',
+    summary:
+      'Četiri dana za rast: dva gornja, noge i ruke. Kad u svim serijama dođeš do gornje granice ponavljanja, digni kilažu za najmanji korak i kreni opet od donje.',
+    daysPerWeek: 4,
+    rotation: ['jurin_upper_1', 'jurin_lower', 'jurin_upper_2', 'jurin_ruke'],
+    days: [
+      {
+        key: 'jurin_upper_1',
+        name: 'Upper 1',
+        focus: ['chest', 'back', 'shoulders'],
+        exercises: [
+          ex('Smith Machine Incline Press', 'chest', 4, 8, 12),
+          ex('Lat Pulldown', 'back', 4, 8, 12, 1),
+          ex('Machine Chest Press', 'chest', 3, 8, 12, 1),
+          ex('Seated Cable Row', 'back', 3, 10, 12, 1),
+          ex('Lateral Raise', 'shoulders', 4, 12, 15, 1, 1),
+        ],
+      },
+      {
+        key: 'jurin_lower',
+        name: 'Lower',
+        focus: ['quads', 'hamstrings', 'calves'],
+        exercises: [
+          ex('Leg Press', 'quads', 4, 8, 12, 2, 5),
+          ex('Romanian Deadlift', 'hamstrings', 3, 8, 12),
+          ex('Leg Extension', 'quads', 3, 10, 15, 1),
+          ex('Leg Curl', 'hamstrings', 3, 10, 15, 1),
+          ex('Standing Calf Raise', 'calves', 4, 12, 15, 1, 5),
+        ],
+      },
+      {
+        key: 'jurin_upper_2',
+        name: 'Upper 2',
+        focus: ['chest', 'back', 'shoulders'],
+        exercises: [
+          ex('Incline Dumbbell Press', 'chest', 3, 8, 12, 2, 2),
+          ex('Close Grip Pulldown', 'back', 4, 8, 12, 1),
+          ex('Machine Fly', 'chest', 3, 10, 15, 1),
+          ex('Seated Cable Row', 'back', 3, 10, 12, 1),
+          ex('Lateral Raise', 'shoulders', 3, 12, 15, 1, 1),
+          ex('Face Pull', 'shoulders', 3, 12, 15, 1),
+        ],
+      },
+      {
+        key: 'jurin_ruke',
+        name: 'Ruke',
+        focus: ['biceps', 'triceps'],
+        exercises: [
+          ex('EZ Bar Curl', 'biceps', 3, 8, 12, 1),
+          ex('Skull Crusher', 'triceps', 3, 8, 12),
+          ex('Dumbbell Curl', 'biceps', 3, 10, 12, 1, 2),
+          ex('Overhead Triceps Extension', 'triceps', 3, 10, 12, 1),
+          ex('Cable Curl', 'biceps', 3, 12, 15, 1),
+          ex('Triceps Pushdown', 'triceps', 3, 12, 15, 1),
+        ],
+      },
+    ],
+  },
   custom: {
     id: 'custom',
     name: 'Vlastiti',
@@ -397,6 +457,12 @@ export const PROGRAMI_EN: Record<SplitId, { name?: string; summary: string; days
     summary:
       'One full body workout that needs only a floor and a chair. Two to three times a week, with a rest day in between. When you hit the top of the rep range in every set, make it harder: slower lowering, a pause at the bottom or a harder variation.',
     days: { doma_cijelo: 'Full body' },
+  },
+  jurin: {
+    name: "Jure's program",
+    summary:
+      'Four days for growth: two upper days, legs and arms. When every set reaches the top of the rep range, add the smallest step of weight and start again from the bottom.',
+    days: { jurin_ruke: 'Arms' },
   },
   custom: { name: 'Custom', summary: 'You build the days and exercises. Effort and progression are tracked the same way as in the templates.' },
 };

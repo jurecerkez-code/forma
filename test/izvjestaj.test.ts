@@ -138,7 +138,7 @@ describe('sastaviIzvjestaj', () => {
 });
 
 describe('analiza za mjesec', () => {
-  it('s deset dana hrane daje tri odjeljka sa brojevima', () => {
+  it('s deset dana hrane daje oba odjeljka s brojevima', () => {
     const dani = Array.from({ length: 10 }, (_, i) => {
       const datum = `2026-12-${String(i + 1).padStart(2, '0')}`;
       return dan(datum, {
@@ -163,10 +163,8 @@ describe('analiza za mjesec', () => {
     const a = izvjestaj.analiza!;
     expect(a.pomaklo.length).toBeGreaterThan(0);
     expect(a.stoji.some((r) => r.includes('San ispod 7 h'))).toBe(true);
-    expect(a.sljedece.length).toBeGreaterThan(0);
-    expect(a.sljedece.length).toBeLessThanOrEqual(3);
     // Svaka tvrdnja mora nositi broj.
-    for (const recenica of [...a.pomaklo, ...a.stoji, ...a.sljedece]) {
+    for (const recenica of [...a.pomaklo, ...a.stoji]) {
       expect(recenica).toMatch(/\d/);
     }
   });
@@ -179,7 +177,6 @@ describe('analiza za mjesec', () => {
 
     const a = sastaviIzvjestaj(dani, { od: '2026-12-01', do: '2026-12-12', ciljevi, prethodno: { volumen_kg: 60000, kcal_prosjek: null, tezina_kg: 80 } }).analiza!;
     expect(a.pomaklo).toContain('Kalorije unutar 10 posto cilja 12 od 12 dana.');
-    expect(a.sljedece[0]).toBe('Ništa ne mijenjaj, brojevi drže smjer.');
   });
 });
 

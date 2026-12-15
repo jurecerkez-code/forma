@@ -41,6 +41,15 @@ export function monthRange(iso: string): { start: string; end: string } {
   return { start: toISO(start), end: toISO(end) };
 }
 
+/** Izvještaj koji se nudi na Danas: zadnji dan mjeseca ovaj, prvih pet dana prošli. */
+export function mjesecZaIzvjestaj(iso: string): { mjesec: 'ovaj' | 'prosli'; od: string; do: string } | null {
+  const ovaj = monthRange(iso);
+  if (iso === ovaj.end) return { mjesec: 'ovaj', od: ovaj.start, do: ovaj.end };
+  if (fromISO(iso).getUTCDate() > 5) return null;
+  const prosli = monthRange(addDays(ovaj.start, -1));
+  return { mjesec: 'prosli', od: prosli.start, do: prosli.end };
+}
+
 export function eachDay(from: string, to: string): string[] {
   const out: string[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);

@@ -43,7 +43,7 @@
 4. [Baza i sigurnost](#baza-i-sigurnost)
 5. [Kako je napravljeno](docs/kako-je-napravljeno.md)
 6. [Tri režima](#tri-režima)
-7. [Sedam šablona treninga](#sedam-šablona-treninga)
+7. [Osam šablona treninga](#osam-šablona-treninga)
 8. [Kako se računa](#kako-se-računa)
 9. [Progresija i deload](#progresija-i-deload)
 10. [Nutrijenti](#nutrijenti)
@@ -74,7 +74,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Hrana | namirnice, obroci, dnevni zbroj makra i mikra | `src/domain/food.ts` |
 | Nutrijenti | 36 nutrijenata s EU referentnim vrijednostima | `src/domain/nutrients.ts` |
 | Trening | vježbe, serije, RIR, e1RM, tonnage | `src/domain/training.ts` |
-| Šabloni | PPL, Upper/Lower, Full Body, Bro Split, Arnold, Mentzer Heavy Duty, custom | `src/domain/programs.ts` |
+| Šabloni | PPL, Upper/Lower, Full Body, Bro Split, Arnold, Mentzer Heavy Duty, Doma bez opreme, Jurin program, custom | `src/domain/programs.ts` |
 | Progresija | dvostruka progresija, autoregulacija po RIR-u, mjesečna provjera, deload | `src/domain/progression.ts` |
 | Trening po redu | sljedeći dan programa, prijedlog težine za danas, odmor između setova, zaboravljen trening se zatvara sam | `src/domain/plan.ts`, `app/treniraj/Sesija.tsx` |
 | Metrike | trend težine, readiness iz HRV-a, pulsa i sna, adherencija, nizovi navika | `src/domain/metrics.ts` |
@@ -91,7 +91,7 @@ Dvije stvari me zanimaju: da brojevi budu točni i da se vide kroz vrijeme. Zato
 | Kardio | treninzi po danu i vrijeme po zonama iz Fitbita | `app/kardio` |
 | AI pristup | ključ, REST i MCP, sve samo za čitanje | `app/api/v1`, `app/api/mcp` |
 
-292 testa u 29 fajlova. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a dvadeset i jedan scenarij u `features/` prolazi cijeli put kroz pravi build.
+314 testova u 31 fajlu. Nijedan test ne dira mrežu, bazu ni sistemski sat. Datumi se ubacuju, ne čitaju. Uz to CI pusti sve migracije na prazan Postgres i provjeri privatnost i brisanje računa, a dvadeset i tri scenarija u `features/` prolaze cijeli put kroz pravi build.
 
 ### Kardio
 
@@ -222,7 +222,7 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 
 ---
 
-## Sedam šablona treninga
+## Osam šablona treninga
 
 | Šablon | Dana/tj | Rotacija | Ciljni RIR |
 |---|---|---|---|
@@ -233,9 +233,10 @@ Sva tri su šabloni. Ako želiš -0.3 kg tjedno, 2.4 g proteina po kg i 35% uglj
 | Arnold Split | 6 | prsa+leđa, ramena+ruke, noge, pa B varijante | 2 |
 | Mentzer Heavy Duty | 3 | prsa+leđa, noge, ramena+ruke | 0, sve do otkaza, 1 serija |
 | Doma bez opreme | 2 do 3 | jedan trening za cijelo tijelo, ponavlja se | 2 |
+| Jurin program | 4 | upper 1, lower, upper 2, ruke | 1 do 2 |
 | Vlastiti | koliko hoćeš | slažeš sam | biraš |
 
-Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 44 vježbe dolaze s opisom i slikom izvođenja iz `data/exercises.json`.
+Svi šabloni se mjere na isti način: tvrde serije po mišiću po tjednu, e1RM po vježbi, promjena po mjesecu. Mentzer nije poseban motor, samo najkraći raspored. 51 vježba dolazi s opisom i slikom izvođenja iz `data/exercises.json`.
 
 ---
 
@@ -308,7 +309,7 @@ Prije prvog dizanja kopiraj `.env.example` u `.env.local` i upiši URL i anon kl
 - `/checkin` Check-in: težina, struk, ruka, bedro i tri slike (sprijeda, sa strane, straga).
 - `/hrana` Hrana: skener barkoda, pretraga 3.096 namirnica, nedavno, promjena količine, zbroj prema cilju i vitamini i minerali dana.
 - `/kardio` Kardio: treninzi po danu i vrijeme po zonama.
-- `/izvjestaj` Izvještaj: tjedan ili mjesec, s ispisom u PDF.
+- `/izvjestaj` Izvještaj: tjedan ili mjesec, što ispraviti (treninzi, hrana, san, kilaža), napredak po vježbi i ispis u PDF. Zadnji dan mjeseca i prvih pet dana sljedećeg Danas nudi mjesečni izvještaj.
 - `/profil` Profil: tijelo i ciljevi, Fitbit veza, AI ključ, preuzimanje podataka, brisanje računa, odjava.
 - `/kljuc`, `/spremnost` ne postoje kao zasebni ekrani, preusmjeravaju na `/profil` odnosno `/`.
 - `/nalog`, `/ljudi` i `/u/[id]` trajno vode na `/profil`.
@@ -418,7 +419,7 @@ forma/
 │  ├─ food.ts           namirnice i obroci
 │  ├─ nutrients.ts      36 nutrijenata s EU referencama
 │  ├─ training.ts       vježbe, serije, e1RM
-│  ├─ programs.ts       sedam šablona plus custom
+│  ├─ programs.ts       osam šablona plus custom
 │  ├─ progression.ts    dvostruka progresija, RIR, deload
 │  ├─ plan.ts           sljedeći dan, prijedlog težine, odmor, samozatvaranje
 │  ├─ pretraga.ts       pretraga namirnica i porcije
@@ -432,6 +433,7 @@ forma/
 │  ├─ opterecenje.ts    opterećenje dana u aktivnim zona minutama
 │  ├─ kardio.ts         kardio zone: zbrojevi, udjeli, usporedbe
 │  ├─ izvjestaj.ts      tjedni i mjesečni izvještaj, bez izmišljanja
+│  ├─ napredak.ts       progressive overload po vježbi i što ispraviti
 │  ├─ paket.ts          zapis u oblik za bazu, zarez u broju ne zaglavi red
 │  ├─ spajanje.ts       zapis s računa i s uređaja u jedan, noviji dan pobjeđuje
 │  ├─ dalje.ts          kamo nakon prijave, samo na istu adresu
@@ -441,13 +443,13 @@ forma/
 │  └─ ui/              komponente izgleda: Gumb, Kartica, Popis, Brojka, Traka, Prsten, Krivulja, Segment
 ├─ supabase/migrations/ SQL koji ide na bazu, izvor istine
 ├─ supabase/test/       Supabase okvir i provjera privatnosti za CI
-├─ data/exercises.json  44 vježbe s opisom
+├─ data/exercises.json  51 vježba s opisom
 ├─ public/podaci/       baza namirnica (CIQUAL), servisni radnik je čuva za rad bez mreže
 ├─ scripts/
 │  ├─ namirnice.py      gradi bazu namirnica iz CIQUAL tablice
 │  ├─ uvuci_slike.py    slike vježbi u public/vjezbe, bez CDN-a
 │  └─ ikone.py          favicon i ikone za početni ekran
-├─ test/                292 testa u 29 fajlova
+├─ test/                314 testova u 31 fajlu
 ├─ features/            Gherkin scenariji, cijeli put kroz pravi build
 ├─ docs/
 │  ├─ arhitektura.md    kako su dijelovi povezani i tko što smije
@@ -483,7 +485,7 @@ npm run design:check
 
 - [x] Motor kalorija, tri režima, dan treninga i odmor
 - [x] 36 nutrijenata s EU referencama
-- [x] Sedam šablona treninga, uključujući Doma bez opreme, i vlastiti raspored
+- [x] Osam šablona treninga, uključujući Doma bez opreme i Jurin program, i vlastiti raspored
 - [x] Navike i voda na Danas
 - [x] Jezik na računu (hrvatski ili engleski), izbor na prijavi i u Profilu
 - [x] Cijela aplikacija na engleskom, hrana na oba jezika
@@ -497,6 +499,7 @@ npm run design:check
 - [x] Trening, hrana, check-in, kalendar, vlastiti program
 - [x] Fitbit Air preko Google Health API-ja: san, HRV, puls, zone, treninzi
 - [x] Tjedni i mjesečni izvještaj, ispis u PDF iz preglednika
+- [x] Progressive overload po vježbi i što ispraviti u izvještaju
 - [x] Dobrodošli za novi račun u tri koraka
 - [x] Puni offline rad: ljuska, sat i zapis rade bez mreže, red čekanja se prazni sam
 - [x] Preuzimanje svih podataka i brisanje računa

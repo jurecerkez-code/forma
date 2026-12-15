@@ -359,6 +359,35 @@ Then('program ima {int} vježbi i prva je {string}', async ({ page }, n: number,
   await expect(vjezbe.first()).toContainText(prva);
 });
 
+Given('prošli mjesec sam četiri puta odradio noge iz Jurinog programa', async ({ page }) => {
+  const [g, m] = danas().split('-').map(Number);
+  const dan = (d: number) => new Date(Date.UTC(g, m - 2, d)).toISOString().slice(0, 10);
+  const serije = (kg: string, reps: string) => Array.from({ length: 3 }, () => ({ kg, reps, gotov: true }));
+  const log = Object.fromEntries(
+    [
+      [3, '60', '8'],
+      [10, '60', '10'],
+      [17, '62,5', '10'],
+      [24, '65', '10'],
+    ].map(([d, kg, reps]) => [
+      dan(d as number),
+      { 'jurin:jurin_lower': { 'Leg Press': serije('100', '12'), 'Romanian Deadlift': serije(kg as string, reps as string) } },
+    ]),
+  );
+  await page.goto('/treniraj');
+  await page.evaluate((l) => localStorage.setItem('forma:log', JSON.stringify(l)), log);
+});
+
+Then('u napretku za {string} piše {string} i {string}', async ({ page }, vjezba: string, stanje: string, tekst: string) => {
+  const red = page.locator('section[aria-labelledby="izvjestaj-napredak"] li').filter({ hasText: vjezba });
+  await expect(red).toContainText(stanje);
+  await expect(red).toContainText(tekst);
+});
+
+Then('pod Što ispraviti piše {string}', async ({ page }, tekst: string) => {
+  await expect(page.locator('section[aria-labelledby="izvjestaj-ispravi"]')).toContainText(tekst);
+});
+
 When('na Danas dodam dvije čaše vode', async ({ page }) => {
   await page.goto('/');
   const dodaj = page.getByRole('button', { name: 'Dodaj 250 ml vode' });

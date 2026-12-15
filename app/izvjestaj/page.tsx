@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
+import { TIP_FORMA_VJEZBA } from '@/lib/api/podaci';
 import { ciljeviIzReda } from '@/src/domain/ciljevi';
 import { addDays, danasU, weekStart } from '@/src/domain/dates';
 import { prijevod } from '@/lib/i18n/server';
@@ -15,7 +16,7 @@ const broj = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export default async function Izvjestaj() {
+export default async function Izvjestaj({ searchParams }: { searchParams: Promise<{ mjesec?: string }> }) {
   const user = await currentUser();
   if (!user) return null;
 
@@ -27,6 +28,8 @@ export default async function Izvjestaj() {
     .maybeSingle();
 
   const danas = danasU();
+  // Veza s Danas na kraju mjeseca: ?mjesec=ovaj ili ?mjesec=prosli.
+  const { mjesec: trazeni } = await searchParams;
   const od = addDays(danas, -400);
 
   const [
@@ -126,7 +129,10 @@ export default async function Izvjestaj() {
       ciljevi={ciljevi}
       dnevnik={[...dnevnik.values()].sort((a, b) => a.datum.localeCompare(b.datum))}
       aktivnost={(aktivnost ?? []) as AktivnostRed[]}
-      treninzi={(treninzi ?? []) as UredajTrening[]}
+      // Forma svoje vježbe upisuje na istu vremensku crtu kao Fitbit; one su trening, ne kardio.
+      treninzi={((treninzi ?? []) as UredajTrening[]).filter((t) => t.tip !== TIP_FORMA_VJEZBA)}
+      rezim={c?.profil.rezim ?? 'maintain'}
+      pocetno={trazeni === 'prosli' || trazeni === 'ovaj' ? trazeni : null}
       tjedan={weekStart(danas)}
       mjesec={danas.slice(0, 7)}
     />

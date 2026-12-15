@@ -2,6 +2,12 @@
 
 Jedna aplikacija, jedna baza, jedan zapis po danu. Nema microservisa, nema reda poslova, nema drugog izvora istine.
 
+## Servisi
+
+- **GitHub** je izvor istine. `main` je jedina grana i svaki push diže CI.
+- **Vercel** sam objavi svaki push na `main`. Dnevni cron u 4:30 UTC povlači Fitbit.
+- **Supabase** drži bazu, prijavu i slike u Frankfurtu, u shemi `forma`. `keepalive` ga budi svaki dan u 5:17 UTC.
+
 ## Tijek podatka
 
 1. Uređaj piše u `localStorage` (ključevi `forma:log`, `forma:checkin`, `forma:hrana`, `forma:profil`). Aplikacija radi bez mreže, i pretraga namirnica, jer je baza statična datoteka koju čuva servisni radnik.
@@ -29,6 +35,8 @@ forma.proizvodi                keš Open Food Factsa po barkodu, čitaju svi pri
 ```
 
 Brisanje korisnika briše sve njegovo (`on delete cascade`). Brisanje treninga briše njegove serije. Korisnik sam briše račun kroz `forma.obrisi_racun()` (migracija 0015); aplikacija prije toga obriše slike iz storagea i opozove Google token.
+
+Funkcije u shemi: `novi_profil`, `dotakni`, `gurni_dan`, `promjene`, `oznaci_dan`, `u_broj`, `veza_za_sync`, `aktivnost_upisi`, `uredaji_upisi`, `veza_postavi`, `veza_dohvati`, `veza_brisi`, `veza_stanje`, `veza_sync_zapis`, `api_novi_kljuc`, `api_kljucevi_lista`, `api_kljuc_opozovi`, `api_podaci`, `obrisi_racun`.
 
 ## Privatnost
 
@@ -69,6 +77,30 @@ forma.aktivnost        1:n   user_id, datum, jedinstveno (user_id, datum)
 forma.uredaji_treninzi 1:n   user_id, vanjski_id, jedinstveno (user_id, vanjski_id)
 ```
 
+```mermaid
+sequenceDiagram
+    participant S as forma (server)
+    participant V as forma.veze
+    participant G as Google Health v4
+    participant A as forma.aktivnost
+    participant T as forma.uredaji_treninzi
+    S->>V: procitaj pristup_token i refresh_token
+    alt token istekao
+        S->>G: refresh_token
+        G-->>S: novi pristup_token
+        S->>V: upisi novi token
+    end
+    S->>G: steps, resting HR, HRV, SpO2, disanje, san (dailyRollUp i dataPoints)
+    G-->>S: dnevne tocke
+    S->>A: aktivnost_upisi(jsonb), upsert po (user_id, datum)
+    S->>G: exercise sesije
+    G-->>S: treninzi sa zonama
+    S->>T: uredaji_upisi(jsonb), upsert po (user_id, vanjski_id)
+    S->>V: zadnji_sync = now(), zadnja_greska = null
+```
+
+Dvije tablice, dva upserta, nijedan duplikat pri ponovnom povlačenju.
+
 `lib/health.ts` čita Google Health v4 i vraća `Dan[]` i treninge. `lib/health-sync.ts` to upisuje kroz `forma.aktivnost_upisi` i `forma.uredaji_upisi`, dvije funkcije koje rade upsert po ključu iz tablice. Ponovni sync istog dana ne pravi drugi red.
 
 Google Health vraća `dailyRollUp` kao POST za dnevne metrike, a `dataPoints` s filterom za intervale (san, zone). Brojevi dolaze kao stringovi, sve prolazi kroz `broj()`.
@@ -87,3 +119,7 @@ Ključ se prikazuje jednom, u bazi je samo hash. `forma.api_podaci(kljuc)` je je
 `/kljuc` i `/spremnost` vode na `/profil` odnosno `/`. `/nalog`, `/ljudi` i `/u/[id]` trajno vode na `/profil`.
 
 Na telefonu donja traka nosi Danas, Trening, Hranu i Check-in, a ostalo je pod Više. Na širem ekranu sve stoji u jednom redu.
+
+## Zapis na uređaju
+
+Zapis se drži na uređaju (`localStorage`) i red čekanja ga gura na račun kad si prijavljen. Ključevi: `forma:log`, `forma:racun`, `forma:red`, `forma:vlasnik`, `forma:vlastiti`, `forma:profil`, `forma:dan`, `forma:hrana`, `forma:checkin`, `forma:program`, `forma:izmjena`, `forma:vrijeme`, `forma:kursor`, `forma:proizvodi`. Odjava ih sve briše.

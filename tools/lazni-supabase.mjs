@@ -1,7 +1,9 @@
 // Lazni Supabase za BDD i lokalne snimke ekrana. Ne ide nikamo osim na 127.0.0.1.
 // Drzi jedan racun u memoriji: auth, nekoliko tablica i RPC-ova koje Forma zove.
 // POST /__stanje { profil: 'prazan' | 'pun', fitbit: boolean } vraca pocetno stanje.
+// GET /__demo?u=http://localhost:3100 puni demo podatke, prijavi te i vodi u Formu.
 import http from 'node:http';
+import { demoPodaci } from './demo-podaci.mjs';
 
 const PORT = Number(process.env.LAZNI_PORT ?? 54321);
 const ID = '11111111-2222-3333-4444-555555555555';
@@ -69,6 +71,20 @@ function postavi({ profil = 'pun', fitbit = true } = {}) {
 }
 postavi();
 
+function postaviDemo() {
+  const d = demoPodaci(dan(0), ID);
+  postavi();
+  stanje.tablice = { ...stanje.tablice, profiles: [d.profil], aktivnost: d.aktivnost, uredaji_treninzi: d.uredaji };
+  stanje.promjene = d.promjene;
+}
+
+/** Ista sesija koju bi napravila prava prijava, potpisana nicim: vrijedi samo ovdje. */
+function kolacicSesije() {
+  const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const jwt = `${b64u({ alg: 'HS256', typ: 'JWT' })}.${b64u({ sub: ID, role: 'authenticated', exp: 4102444800, aud: 'authenticated' })}.demo`;
+  return `base64-${b64u({ access_token: jwt, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER })}`;
+}
+
 // Ono sto gurni_dan spremi, u obliku koji vraca forma.promjene.
 function uSadrzaj(vrsta, p) {
   if (vrsta === 'hrana') return Array.isArray(p) ? p : [];
@@ -119,6 +135,13 @@ http
       };
       const tijelo = body ? JSON.parse(body) : {};
 
+      if (url.pathname === '/__demo') {
+        const cilj = new URL(url.searchParams.get('u') ?? 'http://localhost:3100');
+        if (!['localhost', '127.0.0.1'].includes(cilj.hostname)) return json({ message: 'samo lokalno' }, 400);
+        postaviDemo();
+        res.writeHead(302, { location: cilj.href, 'set-cookie': `sb-127-auth-token=${kolacicSesije()}; Path=/; SameSite=Lax` });
+        return res.end();
+      }
       if (url.pathname === '/__stanje') { postavi(tijelo); return json({ ok: true }); }
       if (url.pathname === '/__dani') return json(stanje.dani);
       if (url.pathname === '/__tablice') return json(stanje.tablice);

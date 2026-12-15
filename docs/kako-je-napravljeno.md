@@ -25,7 +25,7 @@ Prvi kapitalni brojevi, muško 28 godina, 180 cm, 80 kg, umjereno aktivan, 4 tre
 | gain_muscle | trening | 3296 | 160 | 453 | 94 |
 | gain_muscle | odmor | 2727 | 160 | 307 | 95 |
 
-`test/docs.test.ts` čita ovu tablicu iz README-a i PLAN-a i pada ako se broj u dokumentaciji razdvoji od broja u kodu.
+`test/docs.test.ts` čita ovu tablicu iz `docs/izracun.md` i PLAN-a i pada ako se broj u dokumentaciji razdvoji od broja u kodu.
 
 ---
 

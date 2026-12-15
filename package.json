@@ -12,8 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "hero": "node tools/make-hero.mjs",
-    "screens": "node tools/screens.mjs",
+    "demo": "node tools/demo.mjs",
+    "slike": "node tools/slike.mjs",
     "design:check": "node tools/sloplint.mjs app lib --stage page",
     "bdd": "bddgen && playwright test",
     "bdd:ui": "bddgen && playwright test --ui"

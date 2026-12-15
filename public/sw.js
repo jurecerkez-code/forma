@@ -4,11 +4,11 @@
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
 // Nova verzija brise stare spremljene stranice pri aktivaciji.
-const VERZIJA = 'forma-v7';
+const VERZIJA = 'forma-v8';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
-const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/profil'];
+const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/profil', '/treniraj/vlastiti'];
 
 async function spremi(cache, putanja) {
   try {
@@ -23,8 +23,8 @@ async function spremi(cache, putanja) {
 async function ugrijOstalo() {
   const cache = await caches.open(VERZIJA);
   await Promise.all(OSTALO.map((putanja) => spremi(cache, putanja)));
-  // Baza namirnica, da pretraga hrane radi i bez mreze.
-  await spremi(cache, '/podaci/namirnice.json');
+  // Baza namirnica i vjezbi, da pretraga radi i bez mreze.
+  await Promise.all(['/podaci/namirnice.json', '/podaci/vjezbe.json'].map((putanja) => spremi(cache, putanja)));
 
   try {
     const odgovor = await fetch('/vjezbe/popis.json', { cache: 'reload' });
@@ -51,11 +51,27 @@ self.addEventListener('install', (e) => {
   );
 });
 
+// Slike vjezbi iz vlastitog programa nisu na popisu za grijanje; bez ovoga bi ih
+// nova verzija obrisala i trening bez mreze ostao bi bez slika.
+async function prenesiSlike(stare) {
+  const nova = await caches.open(VERZIJA);
+  for (const ime of stare) {
+    const stara = await caches.open(ime);
+    for (const zahtjev of await stara.keys()) {
+      if (!new URL(zahtjev.url).pathname.startsWith('/vjezbe/') || zahtjev.url.endsWith('.json')) continue;
+      if (await nova.match(zahtjev)) continue;
+      const odgovor = await stara.match(zahtjev);
+      if (odgovor) await nova.put(zahtjev, odgovor);
+    }
+  }
+}
+
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
-      const kljucevi = await caches.keys();
-      await Promise.all(kljucevi.filter((k) => k !== VERZIJA).map((k) => caches.delete(k)));
+      const stare = (await caches.keys()).filter((k) => k !== VERZIJA);
+      await prenesiSlike(stare);
+      await Promise.all(stare.map((k) => caches.delete(k)));
       await self.clients.claim();
       // Grijanje ide u pozadini, aktivacija se ne čeka.
       e.waitUntil(ugrijOstalo());

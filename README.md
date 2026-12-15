@@ -94,7 +94,7 @@ flowchart LR
 
 | Dio | Stanje | Što uključuje |
 |---|:---:|---|
-| Trening | ✅ | osam gotovih programa i vlastiti, progresija, odmor između serija, rekordi |
+| Trening | ✅ | osam gotovih programa, vlastiti iz baze od 876 vježbi s animacijom, progresija, rekordi |
 | Hrana | ✅ | baza namirnica, barkod, vlastita jela, 36 nutrijenata |
 | Izvještaj | ✅ | tjedan i mjesec, napredak po vježbi, što ispraviti, PDF |
 | Fitbit | ✅ | san, HRV, puls, zone, koraci i treninzi preko Google Healtha |

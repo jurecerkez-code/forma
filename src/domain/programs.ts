@@ -441,7 +441,15 @@ export const MISICI_EN: Record<Muscle, string> = {
   abs: 'abs',
 };
 
-export const nazivMisica = (m: string, j: 'hr' | 'en' = 'hr') => (j === 'en' ? MISICI_EN : MISICI)[m as Muscle] ?? m;
+/** Skupine koje postoje samo u bazi vjezbi, ne i u gotovim programima. */
+const MISICI_BAZE: Record<string, [string, string]> = {
+  forearms: ['podlaktice', 'forearms'],
+  neck: ['vrat', 'neck'],
+  adductors: ['unutarnje bedro', 'adductors'],
+};
+
+export const nazivMisica = (m: string, j: 'hr' | 'en' = 'hr') =>
+  (j === 'en' ? MISICI_EN : MISICI)[m as Muscle] ?? MISICI_BAZE[m]?.[j === 'en' ? 1 : 0] ?? m;
 
 /** Engleski nazivi i opisi programa; dani koji su vec na engleskom ostaju. */
 export const PROGRAMI_EN: Record<SplitId, { name?: string; summary: string; days?: Record<string, string> }> = {

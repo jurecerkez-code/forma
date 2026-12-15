@@ -11,7 +11,9 @@ import { Nav } from '@/lib/Nav';
 import { citaj as citajSpremljeno, danas, obujam, pisi, type Log as StoreLog } from '@/lib/store';
 import { posalji, useSinkronizacija } from '@/lib/sync';
 import { rekord, sazetak, zadnji } from '@/lib/povijest';
-import { vlastitiProgram } from '@/lib/vlastiti';
+import { citajVlastiti, spremiSlike, vlastitiProgram } from '@/lib/vlastiti';
+import { useBazaVjezbi } from '@/lib/useBazaVjezbi';
+import { DvijeFaze } from '@/lib/DvijeFaze';
 import { obrisiTreningSVremenske, zapisiTreningNaVremensku } from '@/lib/actions';
 import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTreninga } from '@/src/domain/sesija';
 import { prikaziDatum } from '@/src/domain/dates';
@@ -233,6 +235,15 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   const program = programi.find((p) => p.id === programId) ?? programi[0];
   const dan = program.days.find((d) => d.key === danKey) ?? program.days[0];
   const kljuc = `${program.id}:${dan.key}`;
+
+  // Vlastiti program nosi samo oznaku vjezbe; upute su u bazi vjezbi.
+  const { baza: bazaVjezbi } = useBazaVjezbi(program.id === 'custom');
+  const upute = (v: Vjezba) => (v.media?.cues.length ? v.media.cues : (bazaVjezbi?.find((x) => x.id === v.media?.id)?.u ?? []));
+
+  // Slike vlastitog programa spreme se unaprijed, i na uredjaju na koji je stigao s racuna.
+  useEffect(() => {
+    if (custom && navigator.onLine) spremiSlike(citajVlastiti());
+  }, [custom]);
 
   vremenaRef.current = vremena;
   const vrijeme = vremena[datum]?.[kljuc] ?? null;
@@ -588,26 +599,12 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               {otv ? (
                 <div id={`vjezba-${v.name.replace(/\W+/g, '-')}`} className="pb-5">
                   {v.media ? (
-                    <figure>
-                      <div className="dvije-faze relative aspect-4/3 w-full overflow-hidden rounded-md bg-white">
-                        <img
-                          src={v.media.images[0]}
-                          alt={t.pocetni(v.name)}
-                          className="anim-a absolute inset-0 h-full w-full object-contain"
-                        />
-                        <img
-                          src={v.media.images[1]}
-                          alt={t.zavrsni(v.name)}
-                          className="anim-b absolute inset-0 h-full w-full object-contain"
-                        />
-                      </div>
-                      <figcaption className="mt-1.5 text-[0.8125rem] text-muted">{t.izmjenjuju}</figcaption>
-                    </figure>
+                    <DvijeFaze naziv={v.name} slike={v.media.images} />
                   ) : null}
 
-                  {v.media ? (
+                  {upute(v).length ? (
                     <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.9375rem] text-muted">
-                      {v.media.cues.map((c) => (
+                      {upute(v).map((c) => (
                         <li key={c}>{c}</li>
                       ))}
                     </ul>

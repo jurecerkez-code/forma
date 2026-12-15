@@ -435,11 +435,12 @@ When('otvorim prvu vježbu', async ({ page }) => {
 });
 
 Then('vidim obje slike izvođenja', async ({ page }) => {
+  // Dvije se izmjenjuju kao animacija, a ispod su obje kao mirne slike.
   const slike = page.locator('figure img');
-  await expect(slike).toHaveCount(2);
+  await expect(slike).toHaveCount(4);
   await expect
     .poll(() => slike.evaluateAll((s) => s.map((img) => (img as HTMLImageElement).naturalWidth > 0)))
-    .toEqual([true, true]);
+    .toEqual([true, true, true, true]);
 });
 
 When('složim vlastiti program s danom {string} i spremim ga', async ({ page }, naziv: string) => {
@@ -447,6 +448,31 @@ When('složim vlastiti program s danom {string} i spremim ga', async ({ page }, 
   await page.getByLabel('Dan 1').fill(naziv);
   await page.getByRole('button', { name: 'Spremi program' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Spremljeno na račun' })).toBeVisible();
+});
+
+When('u vlastiti program iz baze dodam {string} tražeći {string} i {string} tražeći {string}', async ({ page }, a: string, upitA: string, b: string, upitB: string) => {
+  await page.goto('/treniraj/vlastiti');
+  await page.getByRole('button', { name: 'Dodaj vježbe' }).click();
+  const birac = page.getByRole('dialog', { name: 'Vježbe za Dan 1' });
+  for (const [ime, upit] of [[a, upitA], [b, upitB]]) {
+    await birac.getByRole('searchbox').fill(upit);
+    await birac.getByRole('button', { name: `Dodaj ${ime}`, exact: true }).click();
+    await expect(birac.getByRole('button', { name: `${ime} je već dodana` })).toBeVisible();
+  }
+  await birac.getByRole('button', { name: 'Gotovo (2)' }).click();
+  await expect(birac).toBeHidden();
+  await page.getByRole('button', { name: 'Spremi program' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Spremljeno na račun' })).toBeVisible();
+});
+
+When('kopiram gotov program {string} u vlastiti', async ({ page }, naziv: string) => {
+  await page.goto('/treniraj/vlastiti');
+  await page.getByLabel('Kopira dane i vježbe ovamo').selectOption({ label: naziv });
+});
+
+Then('vlastiti program ima {int} dana i vježbu {string}', async ({ page }, dana: number, vjezba: string) => {
+  await expect(page.getByRole('group', { name: /^Dan \d$/ })).toHaveCount(dana);
+  await expect(page.getByText(vjezba, { exact: true })).toBeVisible();
 });
 
 When('se ponovno prijavim', async ({ context, baseURL }) => {

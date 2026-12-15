@@ -149,6 +149,20 @@ Feature: Forma radi od prijave do odjave
     And otvorim "/treniraj/vlastiti"
     Then vidim dan "Noge doma"
 
+  Scenario: Vlastiti trening se složi iz baze vježbi i ima slike i bez mreže
+    Given sam prijavljen s punim profilom
+    When u vlastiti program iz baze dodam "Arnold Dumbbell Press" tražeći "arnold" i "Push-Up" tražeći "sklek"
+    And na Treningu izaberem program "Vlastiti"
+    Then program ima 2 vježbi i prva je "Arnold Dumbbell Press"
+    When ostanem bez mreže i otvorim "/treniraj"
+    And otvorim prvu vježbu
+    Then vidim obje slike izvođenja
+
+  Scenario: Vlastiti program može krenuti od gotovog
+    Given sam prijavljen s punim profilom
+    When kopiram gotov program "Jurin program" u vlastiti
+    Then vlastiti program ima 4 dana i vježbu "Reverse Grip Triceps Pushdown"
+
   Scenario: Obrok opisan rečenicom prepozna se i spremi kao jelo
     Given sam prijavljen s punim profilom
     When na Hrani opišem "napravio sam smuti od 50g zobenih i 1 srednje banane i 300ml mlijeka i 2 datulje"

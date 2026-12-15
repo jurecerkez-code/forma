@@ -465,6 +465,19 @@ When('u vlastiti program iz baze dodam {string} tražeći {string} i {string} tr
   await expect(page.getByRole('status').filter({ hasText: 'Spremljeno na račun' })).toBeVisible();
 });
 
+Then('slike vježbe {string} su spremljene na uređaj', async ({ page }, id: string) => {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (i) => {
+          const ima = await Promise.all([`/vjezbe/${i}_0.webp`, `/vjezbe/${i}_1.webp`, '/treniraj'].map((p) => caches.match(p)));
+          return ima.every(Boolean);
+        }, id),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+});
+
 When('kopiram gotov program {string} u vlastiti', async ({ page }, naziv: string) => {
   await page.goto('/treniraj/vlastiti');
   await page.getByLabel('Kopira dane i vježbe ovamo').selectOption({ label: naziv });

@@ -63,10 +63,20 @@ export function noviKljuc(dani: VlastitiDan[]): string {
   return `dan-${Math.max(0, ...brojevi) + 1}`;
 }
 
-/** Povuce slike u spremnik servisnog radnika, da vlastiti trening ima slike i bez mreze. */
-export function spremiSlike(v: Vlastiti) {
+/**
+ * Vlastiti trening ima slike i bez mreze. Sprema ih sam servisni radnik, na poruku:
+ * stranica otvorena dok se on aktivira nije pod njegovom kontrolom, pa slike koje bi
+ * povukla sama ne bi zavrsile u spremniku.
+ */
+export async function spremiSlike(v: Vlastiti) {
+  if (!('serviceWorker' in navigator)) return;
   const oznake = new Set(v.days.flatMap((d) => d.exercises.map((e) => e.id)).filter((x): x is string => !!x));
-  for (const id of oznake) for (const slika of slikeVjezbe(id)) void fetch(slika).catch(() => {});
+  if (!oznake.size) return;
+  const poruka = { slike: [...oznake].flatMap(slikeVjezbe) };
+  const radnik = await navigator.serviceWorker.ready;
+  radnik.active?.postMessage(poruka);
+  // Nova verzija aplikacije donosi novog radnika s novim spremnikom.
+  navigator.serviceWorker.addEventListener('controllerchange', () => navigator.serviceWorker.controller?.postMessage(poruka), { once: true });
 }
 
 function uVjezbu(v: VlastitaVjezba): Vjezba {

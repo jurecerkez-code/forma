@@ -51,7 +51,7 @@ export default function VlastitiPage() {
   async function spremi() {
     setRadi(true);
     const r = await posaljiVlastiti(v, j);
-    spremiSlike(v);
+    void spremiSlike(v);
     setRadi(false);
     setIzmijenjeno(false);
     setPoruka(r.ok ? t.spremljeno : (r.poruka ?? t.naUredaju));

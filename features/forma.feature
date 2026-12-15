@@ -154,6 +154,7 @@ Feature: Forma radi od prijave do odjave
     When u vlastiti program iz baze dodam "Arnold Dumbbell Press" tražeći "arnold" i "Push-Up" tražeći "sklek"
     And na Treningu izaberem program "Vlastiti"
     Then program ima 2 vježbi i prva je "Arnold Dumbbell Press"
+    And slike vježbe "Arnold_Dumbbell_Press" su spremljene na uređaj
     When ostanem bez mreže i otvorim "/treniraj"
     And otvorim prvu vježbu
     Then vidim obje slike izvođenja

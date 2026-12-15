@@ -242,7 +242,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
 
   // Slike vlastitog programa spreme se unaprijed, i na uredjaju na koji je stigao s racuna.
   useEffect(() => {
-    if (custom && navigator.onLine) spremiSlike(citajVlastiti());
+    if (custom && navigator.onLine) void spremiSlike(citajVlastiti());
   }, [custom]);
 
   vremenaRef.current = vremena;

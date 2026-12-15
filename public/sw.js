@@ -4,7 +4,7 @@
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
 // Nova verzija brise stare spremljene stranice pri aktivaciji.
-const VERZIJA = 'forma-v8';
+const VERZIJA = 'forma-v9';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
@@ -130,8 +130,19 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
+// Slike vlastitog programa, samo one kojih jos nema.
+async function spremiSlike(putanje) {
+  const cache = await caches.open(VERZIJA);
+  await Promise.all(
+    putanje.filter((p) => typeof p === 'string' && p.startsWith('/vjezbe/')).map(async (p) => {
+      if (!(await cache.match(p))) await spremi(cache, p);
+    }),
+  );
+}
+
 // Odjava iz aplikacije moze zatraziti brisanje svega spremljenog.
 self.addEventListener('message', (e) => {
+  if (Array.isArray(e.data?.slike)) e.waitUntil(spremiSlike(e.data.slike));
   if (e.data === 'obrisi') {
     e.waitUntil(caches.keys().then((k) => Promise.all(k.map((x) => caches.delete(x)))));
   }

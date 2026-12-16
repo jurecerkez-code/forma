@@ -49,7 +49,7 @@ describe('published numbers match the engine', () => {
 });
 
 describe('dokumentacija vodi nekamo', () => {
-  const datoteke = ['README.md', ...readdirSync(join(process.cwd(), 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+  const datoteke = ['README.md', 'CHANGELOG.md', ...readdirSync(join(process.cwd(), 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
 
   it.each(datoteke)('%s: svaka lokalna veza i slika postoji', (datoteka) => {
     const tekst = read(datoteka);
@@ -63,6 +63,32 @@ describe('dokumentacija vodi nekamo', () => {
   it('naredbe iz README-a postoje u package.json', () => {
     const { scripts } = JSON.parse(read('package.json'));
     for (const [, ime] of read('README.md').matchAll(/npm run ([\w:]+)/gu)) expect(scripts).toHaveProperty([ime]);
+  });
+});
+
+describe('verzije', () => {
+  const verzije = JSON.parse(read('docs', 'verzije.json')) as { verzija: string; naziv: string; datum: string; testova: number; scenarija: number }[];
+  const datumHr = (d: string) => d.split('-').reverse().join('.') + '.';
+
+  it('CHANGELOG i README imaju iste verzije, nazive i datume kao docs/verzije.json', () => {
+    const ocekivano = [...verzije].reverse().map((v) => [v.verzija, v.naziv, datumHr(v.datum)]);
+    const changelog = [...read('CHANGELOG.md').matchAll(/^## (\S+) (.+) \((.+)\)$/gmu)].map((m) => m.slice(1));
+    const readme = [...read('README.md').matchAll(/^\| \*\*(\S+)\*\* (.+?) \| (\S+) \|/gmu)].map((m) => m.slice(1));
+    expect(changelog).toEqual(ocekivano);
+    expect(readme).toEqual(ocekivano);
+  });
+
+  it('zadnja verzija je ona iz package.json i pise u znacki README-a', () => {
+    const zadnja = verzije.at(-1)!.verzija;
+    expect(JSON.parse(read('package.json')).version).toBe(`${zadnja}.0`);
+    expect(read('README.md')).toContain(`badge/verzija-${zadnja}-`);
+  });
+
+  it('graf je slozen iz istih brojki', () => {
+    for (const tema of ['light', 'dark']) {
+      const graf = [...read('docs', 'images', `razvoj-${tema}.svg`).matchAll(/font-weight="600"[^>]*>(\d+)</gu)].map((m) => Number(m[1]));
+      expect(graf).toEqual(verzije.map((v) => v.testova));
+    }
   });
 });
 

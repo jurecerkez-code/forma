@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" role="img" aria-label="Broj testova po verziji, od 87 u verziji 0.1 do 338 u verziji 0.11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <title>Broj testova po verziji, od 87 u verziji 0.1 do 338 u verziji 0.11</title>
+  <text x="8" y="30" font-size="24" font-weight="700" fill="#1f2328">Automatski testovi po verziji</text>
+  <path d="M8 312H872" stroke="#d1d9e0" stroke-width="1.5"/>
+  <path d="M25.272727272727273 312V262.94674556213016q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="47.27272727272727" y="248.94674556213016" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">87</text>
+  <text x="47.27272727272727" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.1</text>
+  <path d="M103.81818181818181 312V260.46153846153845q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="125.81818181818181" y="246.46153846153845" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">91</text>
+  <text x="125.81818181818181" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.2</text>
+  <path d="M182.36363636363637 312V258.5976331360947q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="204.36363636363637" y="244.5976331360947" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">94</text>
+  <text x="204.36363636363637" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.3</text>
+  <path d="M260.9090909090909 312V228.7751479289941q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="282.9090909090909" y="214.7751479289941" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">142</text>
+  <text x="282.9090909090909" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.4</text>
+  <path d="M339.45454545454544 312V215.10650887573965q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="361.45454545454544" y="201.10650887573965" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">164</text>
+  <text x="361.45454545454544" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.5</text>
+  <path d="M418 312V172.23668639053255q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="440" y="158.23668639053255" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">233</text>
+  <text x="440" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.6</text>
+  <path d="M496.5454545454545 312V162.9171597633136q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="518.5454545454545" y="148.9171597633136" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">248</text>
+  <text x="518.5454545454545" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.7</text>
+  <path d="M575.0909090909091 312V150.491124260355q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="597.0909090909091" y="136.491124260355" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">268</text>
+  <text x="597.0909090909091" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.8</text>
+  <path d="M653.6363636363636 312V130.6094674556213q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="675.6363636363636" y="116.60946745562131" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">300</text>
+  <text x="675.6363636363636" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.9</text>
+  <path d="M732.1818181818181 312V111.3491124260355q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="754.1818181818181" y="97.3491124260355" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">331</text>
+  <text x="754.1818181818181" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.10</text>
+  <path d="M810.7272727272727 312V107q0-5 5-5h34q5 0 5 5V312z" fill="#005ccc"/>
+  <text x="832.7272727272727" y="93" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2328">338</text>
+  <text x="832.7272727272727" y="342" text-anchor="middle" font-size="19" fill="#59636e">0.11</text>
+</svg>

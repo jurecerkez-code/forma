@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="Stanje CI-ja"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verzija-0.11-005ccc" alt="Verzija 0.11"></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs" alt="Next.js 16">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase Postgres">
@@ -17,14 +18,23 @@
 <p align="center">
   <a href="https://forma-five-beryl.vercel.app"><b>Otvori Formu</b></a> ·
   <a href="#pokreni-s-demo-podacima">Pokreni demo</a> ·
-  <a href="#kako-radi">Kako radi</a> ·
-  <a href="#stanje">Stanje</a> ·
+  <a href="#verzije">Verzije</a> ·
+  <a href="#što-ima">Što ima</a> ·
+  <a href="#čega-nema">Čega nema</a> ·
   <a href="#dokumentacija">Dokumentacija</a>
 </p>
 
 Forma je osobna aplikacija za trening, hranu i san. Upišeš serije i obroke, Fitbit donese san i puls, a Forma izračuna ciljeve, predloži kilažu za sljedeći trening i na kraju mjeseca pokaže što se pomaklo. Radi i bez mreže, na hrvatskom i engleskom. Svatko vidi samo svoje podatke.
 
 <sub>In English: Forma is a personal training, food and sleep tracker that works offline. Run <code>npm ci && npm run demo</code> to try it with made up data, no keys needed.</sub>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/forma-dark.gif">
+    <img src="docs/images/forma-light.gif" alt="Forma u pokretu: pregled dana, set s odmorom, obrok upisan rečenicom i napredak po vježbi" width="300">
+  </picture>
+  <br><sub>Dan, trening, obrok upisan rečenicom i mjesečni napredak. Podaci su izmišljeni.</sub>
+</p>
 
 ## Ekrani
 
@@ -75,6 +85,57 @@ Nakon minute dobiješ adresu koja te odmah prijavi kao Marka, izmišljenog koris
 
 Za vlastiti račun i bazu vidi [docs/pokretanje.md](docs/pokretanje.md).
 
+## Verzije
+
+Od prvog izračuna 5.12.2026. do aplikacije koju CI provjerava na računalu, Androidu i iPhoneu. Što je točno donijela svaka verzija piše u [CHANGELOG.md](CHANGELOG.md), a svaka se može i otvoriti među [izdanjima](https://github.com/jurecerkez-code/forma/releases).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/razvoj-dark.svg">
+    <img src="docs/images/razvoj-light.svg" alt="Broj automatskih testova po verziji, od 87 u verziji 0.1 do 338 u verziji 0.11" width="100%">
+  </picture>
+</p>
+
+| Verzija | Datum | Najvažnije |
+|---|---|---|
+| **0.11** Točnije i na iPhoneu | 16.12.2026. | set bez brojki ne prolazi, obrisana hrana se može vratiti, testovi na tri uređaja |
+| **0.10** Izvještaj i 876 vježbi | 15.12.2026. | mjesečni napredak po vježbi, što ispraviti, slaganje vlastitog programa iz baze |
+| **0.9** Dva jezika i vlastita jela | 13.12.2026. | hrvatski i engleski, obrok opisan rečenicom |
+| **0.8** Brža hrana i navike | 13.12.2026. | komadi i mililitri, prošli dani, voda, program za doma |
+| **0.7** Novi izgled | 07.12.2026. | redizajn u iOS smjeru, svijetla i tamna tema |
+| **0.6** Privatno i točno | 07.12.2026. | barkod kamerom, vitamini i minerali, bez dijeljenja podataka |
+| **0.5** Bez mreže | 06.12.2026. | trening radi bez interneta, sat treninga |
+| **0.4** Fitbit i AI | 05.12.2026. | san, puls i zone s Fitbita, pristup za AI alate |
+| **0.3** Račun | 05.12.2026. | sinkronizacija, profil i ciljevi |
+| **0.2** Prvi ekrani | 05.12.2026. | trening, hrana, kalendar i check-in |
+| **0.1** Motor | 05.12.2026. | kalorije, programi i progresija, još bez ekrana |
+
+## Što ima
+
+| Dio | Stanje | Od | Što uključuje |
+|---|:---:|:---:|---|
+| Trening | ✅ | 0.2 | osam gotovih programa, vlastiti iz baze od 876 vježbi s animacijom, progresija, rekordi |
+| Hrana | ✅ | 0.2 | 3.096 namirnica, barkod, vlastita jela, opis obroka rečenicom, 36 nutrijenata |
+| Fitbit | ✅ | 0.4 | san, HRV, puls, zone, koraci i treninzi preko Google Healtha |
+| AI pristup | ✅ | 0.4 | REST i MCP, samo čitanje |
+| Rad bez mreže | ✅ | 0.5 | trening, hrana, check-in i slike vježbi |
+| Privatnost | ✅ | 0.6 | bez dijeljenja, preuzimanje svih podataka i brisanje računa |
+| Hrvatski i engleski | 🟡 | 0.9 | svi ekrani i namirnice, a upute za vježbe samo na engleskom |
+| Izvještaj | ✅ | 0.10 | tjedan i mjesec, napredak po vježbi, što ispraviti, PDF |
+
+## Čega nema
+
+| | Što | Zašto ili kada |
+|:---:|---|---|
+| 🔜 | Galaxy Watch, Apple Watch, Garmin, Whoop i Oura | sljedeći veći korak, svaki sat traži svoju vezu |
+| 🟡 | Trajna veza s Fitbitom | dok je Google aplikacija u testnom statusu, vezu treba obnoviti svakih 7 dana |
+| 🟡 | Potvrda na pravom iPhoneu | CI koristi WebKit, isti motor kao Safari, ali ne i pravi uređaj |
+| 🚫 | Dijeljenje s drugim ljudima | uklonjeno u 0.6, svatko vidi samo svoje |
+| 🚫 | AI koji mijenja zapise | AI može samo čitati |
+| 🚫 | Pretplata i oglasi | Forma nije komercijalna |
+
+<sub>✅ gotovo &nbsp; 🟡 djelomično &nbsp; 🔜 slijedi &nbsp; 🚫 namjerno nema</sub>
+
 ## Kako radi
 
 ```mermaid
@@ -89,20 +150,6 @@ flowchart LR
 - **Računa na jednom mjestu.** Kalorije, progresija i izvještaj su čist TypeScript u `src/domain`, bez ekrana i bez baze, pa se sve može testirati.
 - **Prvo uređaj, pa račun.** Zapis je odmah spremljen na telefonu, a na račun ide kad ima mreže.
 - **Privatnost je u bazi.** Pravila u Postgresu ne daju nikome tuđe redove. CI to provjeri na svakom pushu.
-
-## Stanje
-
-| Dio | Stanje | Što uključuje |
-|---|:---:|---|
-| Trening | ✅ | osam gotovih programa, vlastiti iz baze od 876 vježbi s animacijom, progresija, rekordi |
-| Hrana | ✅ | baza namirnica, barkod, vlastita jela, 36 nutrijenata |
-| Izvještaj | ✅ | tjedan i mjesec, napredak po vježbi, što ispraviti, PDF |
-| Fitbit | ✅ | san, HRV, puls, zone, koraci i treninzi preko Google Healtha |
-| Rad bez mreže | ✅ | trening, hrana, check-in i slike vježbi |
-| Privatnost | ✅ | bez dijeljenja, preuzimanje svih podataka i brisanje računa |
-| Hrvatski i engleski | ✅ | upute za vježbe su samo na engleskom |
-| AI pristup | ✅ | REST i MCP, samo čitanje |
-| Drugi satovi | 🔜 | Galaxy Watch, Apple Watch, Garmin, Whoop, Oura |
 
 ## Što se provjerava
 
@@ -140,6 +187,7 @@ tools/                demo, slike za README, provjera dizajna
 | [Arhitektura](docs/arhitektura.md) | tijek podatka, baza, sigurnost, sinkronizacija |
 | [AI pristup](docs/ai-pristup.md) | REST i MCP za Claude i druge alate |
 | [Pravila dizajna](docs/design-rules.md) | što mora vrijediti za svaki ekran |
+| [Verzije](CHANGELOG.md) | što je donijela svaka verzija |
 | [Kako je napravljeno](docs/kako-je-napravljeno.md) | redoslijed, odluke i greške |
 | [Prvotni plan](PLAN.md) | što je bilo zamišljeno prije prve linije koda |
 

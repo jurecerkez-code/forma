@@ -147,11 +147,7 @@ Migracije: `supabase link --project-ref wlninanpqzgrjymohcsm`, `supabase db push
 
 ## 11. Što je ostalo
 
-- Tjedni i mjesečni izvještaj, PDF iz repoa.
-- Onboarding za novi račun u tri koraka.
-- `/api/v1` još ne vraća san po fazama ni zone, iako baza ih ima.
-- Trajno rješenje za 7-dnevni refresh token (verifikacija ili agregator).
-
+Popis živi na jednom mjestu: [Čega nema](../README.md) u README-u. Što je koja verzija donijela piše u [CHANGELOG-u](../CHANGELOG.md).
 
 ## Popravci nakon audita, 6.12.2026.
 

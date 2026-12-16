@@ -5,7 +5,7 @@
 //
 // Podaci su izmisljeni (tools/demo-podaci.mjs), pa u repo ne ulazi nista osobno.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -15,20 +15,9 @@ const SIRINA = 390;
 const VISINA = 780;
 // Pozadina GitHuba, da se rubovi telefona ne vide kao pravokutnik.
 const POZADINA = { light: '#ffffff', dark: '#0d1117' };
+// Paleta GIF-a zaokruzi bijelu na 252, pa bi se oko telefona vidio okvir.
+const BIJELA = ['r', 'g', 'b'].map((k) => `${k}='if(gt(val,250),255,val)'`).join(':').replace(/^/, 'lutrgb=');
 const OBROK = '50 g zobenih, banana i 300 ml mlijeka';
-
-/** Paleta GIF-a zaokruzi boje; pozadina mora biti tocno GitHubova, inace se vidi okvir. */
-function popraviPozadinu(putanja, boja) {
-  const gif = readFileSync(putanja);
-  const cilj = [1, 3, 5].map((i) => parseInt(boja.slice(i, i + 2), 16));
-  const bojaPalete = (i) => [0, 1, 2].map((k) => gif[13 + i * 3 + k]);
-  const udaljenost = (i) => bojaPalete(i).reduce((z, v, k) => z + (v - cilj[k]) ** 2, 0);
-  const broj = 2 ** ((gif[10] & 7) + 1);
-  let najblize = 0;
-  for (let i = 1; i < broj; i++) if (udaljenost(i) < udaljenost(najblize)) najblize = i;
-  cilj.forEach((v, k) => (gif[13 + najblize * 3 + k] = v));
-  writeFileSync(putanja, gif);
-}
 
 async function snimi(preglednik, demo, tema) {
   const ctx = await preglednik.newContext({
@@ -122,9 +111,8 @@ try {
     const izlaz = join(process.cwd(), 'docs', 'images', `forma-${tema}.gif`);
     execFileSync('ffmpeg', [
       '-y', '-loglevel', 'error', '-f', 'concat', '-i', 'popis.txt', '-fps_mode', 'vfr',
-      '-vf', 'split[a][b];[a]palettegen=max_colors=160:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', '-loop', '0', izlaz,
+      '-vf', `split[a][b];[a]palettegen=max_colors=160:stats_mode=full,${BIJELA}[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, '-loop', '0', izlaz,
     ], { cwd: mapa, stdio: 'inherit' });
-    popraviPozadinu(izlaz, POZADINA[tema]);
     rmSync(mapa, { recursive: true, force: true });
     console.log(`${tema}: ${kadrovi.length} kadrova, ${(kadrovi.reduce((s, k) => s + k.ms, 0) / 1000).toFixed(1)} s`);
   }

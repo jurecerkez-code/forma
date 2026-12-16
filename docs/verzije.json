@@ -9,5 +9,6 @@
   { "verzija": "0.8", "naziv": "Brža hrana i navike", "datum": "2026-12-13", "commit": "b3b82d8fab936c10dcd79320bb7903324d0f5f63", "testova": 268, "scenarija": 16 },
   { "verzija": "0.9", "naziv": "Dva jezika i vlastita jela", "datum": "2026-12-13", "commit": "447fd6930807e75c99ab4e667acd1c1d5bb3fe3f", "testova": 300, "scenarija": 21 },
   { "verzija": "0.10", "naziv": "Izvještaj i 876 vježbi", "datum": "2026-12-15", "commit": "46446f36e1410c2199ff4cee575577d614cca917", "testova": 331, "scenarija": 25 },
-  { "verzija": "0.11", "naziv": "Točnije i na iPhoneu", "datum": "2026-12-16", "commit": "b06fec3d62fee3e188eed0fd40a0cf836d8b29d4", "testova": 338, "scenarija": 31 }
+  { "verzija": "0.11", "naziv": "Točnije i na iPhoneu", "datum": "2026-12-16", "commit": "b06fec3d62fee3e188eed0fd40a0cf836d8b29d4", "testova": 338, "scenarija": 31 },
+  { "verzija": "0.12", "naziv": "Hrana pri ruci", "datum": "2026-12-16", "commit": "b2182013cf8bafdbc7980fb25888901372dd19f3", "testova": 338, "scenarija": 32 }
 ]

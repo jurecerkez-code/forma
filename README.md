@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml"><img src="https://github.com/jurecerkez-code/forma/actions/workflows/ci.yml/badge.svg" alt="Stanje CI-ja"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verzija-0.11-005ccc" alt="Verzija 0.11"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verzija-0.12-005ccc" alt="Verzija 0.12"></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs" alt="Next.js 16">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase Postgres">
@@ -92,12 +92,13 @@ Od prvog izračuna 5.12.2026. do aplikacije koju CI provjerava na računalu, And
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/razvoj-dark.svg">
-    <img src="docs/images/razvoj-light.svg" alt="Broj automatskih testova po verziji, od 87 u verziji 0.1 do 338 u verziji 0.11" width="100%">
+    <img src="docs/images/razvoj-light.svg" alt="Broj automatskih testova po verziji, od 87 u verziji 0.1 do 338 u verziji 0.12" width="100%">
   </picture>
 </p>
 
 | Verzija | Datum | Najvažnije |
 |---|---|---|
+| **[0.12](https://github.com/jurecerkez-code/forma/tree/b218201)** Hrana pri ruci | 16.12.2026. | pojedeno odmah ispod cilja, dodavanje hrane uvijek na dodir |
 | **[0.11](https://github.com/jurecerkez-code/forma/tree/b06fec3)** Točnije i na iPhoneu | 16.12.2026. | set bez brojki ne prolazi, obrisana hrana se može vratiti, testovi na tri uređaja |
 | **[0.10](https://github.com/jurecerkez-code/forma/tree/46446f3)** Izvještaj i 876 vježbi | 15.12.2026. | mjesečni napredak po vježbi, što ispraviti, slaganje vlastitog programa iz baze |
 | **[0.9](https://github.com/jurecerkez-code/forma/tree/447fd69)** Dva jezika i vlastita jela | 13.12.2026. | hrvatski i engleski, obrok opisan rečenicom |

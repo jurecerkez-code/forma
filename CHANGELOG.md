@@ -4,6 +4,14 @@
 
 Brojevi do 0.10 dodijeljeni su naknadno, 16.12.2026., prema povijesti commitova. Commit kojim je svaka verzija završila zapisan je u [docs/verzije.json](docs/verzije.json), a broj testova izmjeren je pokretanjem testova na njemu.
 
+## 0.12 Hrana pri ruci (16.12.2026.)
+
+**Promijenjeno**
+
+- Pojedeno je opet odmah ispod cilja dana.
+- Dodaj hranu je gumb koji je uvijek na ekranu i otvara ploču za upis. Započet upis ostaje i kad se ploča zatvori.
+- Upiši obrok na Danas otvara upis izravno.
+
 ## 0.11 Točnije i na iPhoneu (16.12.2026.)
 
 **Dodano**

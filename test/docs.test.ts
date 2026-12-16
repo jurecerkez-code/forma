@@ -73,7 +73,7 @@ describe('verzije', () => {
   it('CHANGELOG i README imaju iste verzije, nazive i datume kao docs/verzije.json', () => {
     const ocekivano = [...verzije].reverse().map((v) => [v.verzija, v.naziv, datumHr(v.datum)]);
     const changelog = [...read('CHANGELOG.md').matchAll(/^## (\S+) (.+) \((.+)\)$/gmu)].map((m) => m.slice(1));
-    const readme = [...read('README.md').matchAll(/^\| \*\*(\S+)\*\* (.+?) \| (\S+) \|/gmu)].map((m) => m.slice(1));
+    const readme = [...read('README.md').matchAll(/^\| \*\*\[(\S+)\]\(\S+\)\*\* (.+?) \| (\S+) \|/gmu)].map((m) => m.slice(1));
     expect(changelog).toEqual(ocekivano);
     expect(readme).toEqual(ocekivano);
   });

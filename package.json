@@ -16,6 +16,7 @@
     "slike": "node tools/slike.mjs",
     "animacija": "node tools/animacija.mjs",
     "razvoj": "node tools/razvoj.mjs",
+    "izdanja": "node tools/izdanja.mjs",
     "design:check": "node tools/sloplint.mjs app lib --stage page",
     "bdd": "bddgen && playwright test",
     "bdd:ui": "bddgen && playwright test --ui"

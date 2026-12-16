@@ -1,13 +1,13 @@
 [
-  { "verzija": "0.1", "naziv": "Motor", "datum": "2026-12-05", "testova": 87, "scenarija": 0 },
-  { "verzija": "0.2", "naziv": "Prvi ekrani", "datum": "2026-12-05", "testova": 91, "scenarija": 2 },
-  { "verzija": "0.3", "naziv": "Račun", "datum": "2026-12-05", "testova": 94, "scenarija": 2 },
-  { "verzija": "0.4", "naziv": "Fitbit i AI", "datum": "2026-12-05", "testova": 142, "scenarija": 2 },
-  { "verzija": "0.5", "naziv": "Bez mreže", "datum": "2026-12-06", "testova": 164, "scenarija": 2 },
-  { "verzija": "0.6", "naziv": "Privatno i točno", "datum": "2026-12-07", "testova": 233, "scenarija": 11 },
-  { "verzija": "0.7", "naziv": "Novi izgled", "datum": "2026-12-07", "testova": 248, "scenarija": 11 },
-  { "verzija": "0.8", "naziv": "Brža hrana i navike", "datum": "2026-12-13", "testova": 268, "scenarija": 16 },
-  { "verzija": "0.9", "naziv": "Dva jezika i vlastita jela", "datum": "2026-12-13", "testova": 300, "scenarija": 21 },
-  { "verzija": "0.10", "naziv": "Izvještaj i 876 vježbi", "datum": "2026-12-15", "testova": 331, "scenarija": 25 },
-  { "verzija": "0.11", "naziv": "Točnije i na iPhoneu", "datum": "2026-12-16", "testova": 338, "scenarija": 31 }
+  { "verzija": "0.1", "naziv": "Motor", "datum": "2026-12-05", "commit": "9d59473078279d15441220701ff84edfcba5a53d", "testova": 87, "scenarija": 0 },
+  { "verzija": "0.2", "naziv": "Prvi ekrani", "datum": "2026-12-05", "commit": "b51c8f78618becaf0a0aba9a2eb468fb92abe65f", "testova": 91, "scenarija": 2 },
+  { "verzija": "0.3", "naziv": "Račun", "datum": "2026-12-05", "commit": "d2c0b4ce97ce1a55fb7183a16b5c99bb0c3ff094", "testova": 94, "scenarija": 2 },
+  { "verzija": "0.4", "naziv": "Fitbit i AI", "datum": "2026-12-05", "commit": "701b714028a71c900e556afbece4138b84cb7c67", "testova": 142, "scenarija": 2 },
+  { "verzija": "0.5", "naziv": "Bez mreže", "datum": "2026-12-06", "commit": "dc8593bb793ee05292048cdb18547b618c56271a", "testova": 164, "scenarija": 2 },
+  { "verzija": "0.6", "naziv": "Privatno i točno", "datum": "2026-12-07", "commit": "82ddbb115e21ce05eebe4da6699473da302846c6", "testova": 233, "scenarija": 11 },
+  { "verzija": "0.7", "naziv": "Novi izgled", "datum": "2026-12-07", "commit": "d3b1ac7a5538cd41dbf04277b3310b8b2e68fbd5", "testova": 248, "scenarija": 11 },
+  { "verzija": "0.8", "naziv": "Brža hrana i navike", "datum": "2026-12-13", "commit": "b3b82d8fab936c10dcd79320bb7903324d0f5f63", "testova": 268, "scenarija": 16 },
+  { "verzija": "0.9", "naziv": "Dva jezika i vlastita jela", "datum": "2026-12-13", "commit": "447fd6930807e75c99ab4e667acd1c1d5bb3fe3f", "testova": 300, "scenarija": 21 },
+  { "verzija": "0.10", "naziv": "Izvještaj i 876 vježbi", "datum": "2026-12-15", "commit": "46446f36e1410c2199ff4cee575577d614cca917", "testova": 331, "scenarija": 25 },
+  { "verzija": "0.11", "naziv": "Točnije i na iPhoneu", "datum": "2026-12-16", "commit": "b06fec3d62fee3e188eed0fd40a0cf836d8b29d4", "testova": 338, "scenarija": 31 }
 ]

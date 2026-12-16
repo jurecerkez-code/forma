@@ -2,7 +2,7 @@
 
 Što je koja verzija donijela, od najnovije prema prvoj. Forma je počela 5.12.2026.
 
-Brojevi do 0.10 dodijeljeni su naknadno, 16.12.2026., prema povijesti commitova. Svaka verzija ima oznaku (tag) na commitu kojim je završila, pa se može otvoriti točno kakva je bila. Brojke testova izmjerene su pokretanjem testova na tom commitu.
+Brojevi do 0.10 dodijeljeni su naknadno, 16.12.2026., prema povijesti commitova. Commit kojim je svaka verzija završila zapisan je u [docs/verzije.json](docs/verzije.json), a broj testova izmjeren je pokretanjem testova na njemu.
 
 ## 0.11 Točnije i na iPhoneu (16.12.2026.)
 

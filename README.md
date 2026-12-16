@@ -87,7 +87,7 @@ Za vlastiti račun i bazu vidi [docs/pokretanje.md](docs/pokretanje.md).
 
 ## Verzije
 
-Od prvog izračuna 5.12.2026. do aplikacije koju CI provjerava na računalu, Androidu i iPhoneu. Što je točno donijela svaka verzija piše u [CHANGELOG.md](CHANGELOG.md), a svaka se može i otvoriti među [izdanjima](https://github.com/jurecerkez-code/forma/releases).
+Od prvog izračuna 5.12.2026. do aplikacije koju CI provjerava na računalu, Androidu i iPhoneu. Što je točno donijela svaka verzija piše u [CHANGELOG.md](CHANGELOG.md), a broj u tablici otvara kod točno kakav je tada bio.
 
 <p align="center">
   <picture>
@@ -98,17 +98,17 @@ Od prvog izračuna 5.12.2026. do aplikacije koju CI provjerava na računalu, And
 
 | Verzija | Datum | Najvažnije |
 |---|---|---|
-| **0.11** Točnije i na iPhoneu | 16.12.2026. | set bez brojki ne prolazi, obrisana hrana se može vratiti, testovi na tri uređaja |
-| **0.10** Izvještaj i 876 vježbi | 15.12.2026. | mjesečni napredak po vježbi, što ispraviti, slaganje vlastitog programa iz baze |
-| **0.9** Dva jezika i vlastita jela | 13.12.2026. | hrvatski i engleski, obrok opisan rečenicom |
-| **0.8** Brža hrana i navike | 13.12.2026. | komadi i mililitri, prošli dani, voda, program za doma |
-| **0.7** Novi izgled | 07.12.2026. | redizajn u iOS smjeru, svijetla i tamna tema |
-| **0.6** Privatno i točno | 07.12.2026. | barkod kamerom, vitamini i minerali, bez dijeljenja podataka |
-| **0.5** Bez mreže | 06.12.2026. | trening radi bez interneta, sat treninga |
-| **0.4** Fitbit i AI | 05.12.2026. | san, puls i zone s Fitbita, pristup za AI alate |
-| **0.3** Račun | 05.12.2026. | sinkronizacija, profil i ciljevi |
-| **0.2** Prvi ekrani | 05.12.2026. | trening, hrana, kalendar i check-in |
-| **0.1** Motor | 05.12.2026. | kalorije, programi i progresija, još bez ekrana |
+| **[0.11](https://github.com/jurecerkez-code/forma/tree/b06fec3)** Točnije i na iPhoneu | 16.12.2026. | set bez brojki ne prolazi, obrisana hrana se može vratiti, testovi na tri uređaja |
+| **[0.10](https://github.com/jurecerkez-code/forma/tree/46446f3)** Izvještaj i 876 vježbi | 15.12.2026. | mjesečni napredak po vježbi, što ispraviti, slaganje vlastitog programa iz baze |
+| **[0.9](https://github.com/jurecerkez-code/forma/tree/447fd69)** Dva jezika i vlastita jela | 13.12.2026. | hrvatski i engleski, obrok opisan rečenicom |
+| **[0.8](https://github.com/jurecerkez-code/forma/tree/b3b82d8)** Brža hrana i navike | 13.12.2026. | komadi i mililitri, prošli dani, voda, program za doma |
+| **[0.7](https://github.com/jurecerkez-code/forma/tree/d3b1ac7)** Novi izgled | 07.12.2026. | redizajn u iOS smjeru, svijetla i tamna tema |
+| **[0.6](https://github.com/jurecerkez-code/forma/tree/82ddbb1)** Privatno i točno | 07.12.2026. | barkod kamerom, vitamini i minerali, bez dijeljenja podataka |
+| **[0.5](https://github.com/jurecerkez-code/forma/tree/dc8593b)** Bez mreže | 06.12.2026. | trening radi bez interneta, sat treninga |
+| **[0.4](https://github.com/jurecerkez-code/forma/tree/701b714)** Fitbit i AI | 05.12.2026. | san, puls i zone s Fitbita, pristup za AI alate |
+| **[0.3](https://github.com/jurecerkez-code/forma/tree/d2c0b4c)** Račun | 05.12.2026. | sinkronizacija, profil i ciljevi |
+| **[0.2](https://github.com/jurecerkez-code/forma/tree/b51c8f7)** Prvi ekrani | 05.12.2026. | trening, hrana, kalendar i check-in |
+| **[0.1](https://github.com/jurecerkez-code/forma/tree/9d59473)** Motor | 05.12.2026. | kalorije, programi i progresija, još bez ekrana |
 
 ## Što ima
 

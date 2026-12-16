@@ -19,6 +19,19 @@ export function e1rm(kg: number, reps: number) {
   return Math.round(kg * (1 + reps / 30));
 }
 
+/**
+ * Što nedostaje da bi set vrijedio kao odrađen. Set bez ponavljanja izvještaj ne
+ * može pročitati, pa kvačica prvo traži brojke. Kilaža se traži samo za vježbe s
+ * utegom; upisana nula je odgovor (samo tijelo), prazno polje nije.
+ */
+export function stoNedostaje(set: { kg: string; reps: string }, sUtegom: boolean): ('kg' | 'reps')[] {
+  const n: ('kg' | 'reps')[] = [];
+  const kg = String(set.kg ?? '').trim().replace(',', '.');
+  if (sUtegom && (kg === '' || !Number.isFinite(Number(kg)) || Number(kg) < 0)) n.push('kg');
+  if (Math.trunc(broj(set.reps)) <= 0) n.push('reps');
+  return n;
+}
+
 export function obujamSetova(setovi: Serija[]) {
   return setovi.filter((s) => s?.gotov).reduce(
     (z, s) => {

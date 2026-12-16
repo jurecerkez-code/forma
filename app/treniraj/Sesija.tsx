@@ -15,7 +15,7 @@ import { citajVlastiti, spremiSlike, vlastitiProgram } from '@/lib/vlastiti';
 import { useBazaVjezbi } from '@/lib/useBazaVjezbi';
 import { DvijeFaze } from '@/lib/DvijeFaze';
 import { obrisiTreningSVremenske, zapisiTreningNaVremensku } from '@/lib/actions';
-import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, type VrijemeTreninga } from '@/src/domain/sesija';
+import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, stoNedostaje, type VrijemeTreninga } from '@/src/domain/sesija';
 import { prikaziDatum } from '@/src/domain/dates';
 import { nazivMisica } from '@/src/domain/programs';
 import { oblikSerija } from '@/src/domain/izvjestaj';
@@ -132,6 +132,9 @@ function izabranDanas(programId: string, datum: string): string | null {
   }
 }
 
+const oznakaVjezbe = (v: { name: string }) => v.name.replace(/\W+/g, '-');
+const poljeSeta = (v: { name: string }, i: number, polje: 'kg' | 'reps') => `set-${oznakaVjezbe(v)}-${i}-${polje}`;
+
 const mmss = (sek: number) => `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
 
 const citaj = () => citajSpremljeno<Log>('log');
@@ -220,7 +223,11 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     return () => clearInterval(t);
   }, [odmor]);
 
-  const ostaloOdmora = odmor ? Math.max(0, Math.ceil((odmor.kraj - sada) / 1000)) : 0;
+  // Zadnji odmor ostaje prikazan dok traka klizi van, da ne ostane prazna.
+  const zadnjiOdmor = useRef(odmor);
+  if (odmor) zadnjiOdmor.current = odmor;
+  const trakaOdmora = odmor ?? zadnjiOdmor.current;
+  const ostaloOdmora = trakaOdmora ? Math.max(0, Math.ceil((trakaOdmora.kraj - sada) / 1000)) : 0;
   const odmorGotov = odmor !== null && ostaloOdmora === 0;
 
   useEffect(() => {
@@ -277,6 +284,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   function otvoriVjezbu(v: Vjezba) {
     const zatvori = otvorena === v.name;
     setOtvorena(zatvori ? null : v.name);
+    setNedostaje(null);
     const sva = citajVremena();
     const ses = sva[datum]?.[kljuc];
     const sada = new Date().toISOString();
@@ -299,6 +307,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   }
 
   const [potvrdaBrisanja, setPotvrdaBrisanja] = useState(false);
+  const [nedostaje, setNedostaje] = useState<{ vjezba: string; set: number; sto: ('kg' | 'reps')[] } | null>(null);
 
   /** Brise trening ovog dana: sat, serije i zapis na vremenskoj crti. */
   function obrisiTrening() {
@@ -371,12 +380,14 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
   }
 
   // Prijedlog i zadnji put za vjezbu: iz njih su placeholderi i ono sto kvacica upise.
-  function zadano(v: Vjezba, i: number, pr: Prijedlog | null, prije: ReturnType<typeof zadnji>) {
-    const kg = pr?.kg != null ? brojTekst(pr.kg) : (prije?.setovi[i]?.kg ?? prije?.setovi.at(-1)?.kg ?? '');
+  // Kad zadnjeg puta nema, vrijedi prethodni set od danas, da se iste brojke ne tipkaju triput.
+  function zadano(v: Vjezba, i: number, pr: Prijedlog | null, prije: ReturnType<typeof zadnji>, lista: SetLog[]) {
+    const prethodni = lista.slice(0, i).reverse();
+    const kg = pr?.kg != null ? brojTekst(pr.kg) : (prije?.setovi[i]?.kg || prije?.setovi.at(-1)?.kg || prethodni.find((s) => s.kg)?.kg || '');
     const reps =
       pr && (pr.akcija === 'add_weight' || pr.akcija === 'reduce')
         ? String(pr.reps)
-        : (prije?.setovi[i]?.reps ?? prije?.setovi.at(-1)?.reps ?? '');
+        : (prije?.setovi[i]?.reps || prije?.setovi.at(-1)?.reps || prethodni.find((s) => s.reps)?.reps || '');
     return { kg, reps };
   }
 
@@ -390,10 +401,19 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
     // Kvacica na praznom setu upise ono sto pise u sivom: prijedlog ili zadnji put.
     if (polje === 'gotov' && vrijednost === true) {
       const prije = zadnji(log as StoreLog, v.name, datum);
-      const z = zadano(v, i, prijedlog(prije?.setovi ?? null, v), prije);
+      const z = zadano(v, i, prijedlog(prije?.setovi ?? null, v), prije, lista);
       if (lista[i].kg === '' && z.kg) lista[i].kg = z.kg;
       if (lista[i].reps === '' && z.reps) lista[i].reps = z.reps;
+
+      // Set bez brojki izgledao bi gotov, a izvjestaj ga ne bi vidio: prvo se traze brojke.
+      const sto = stoNedostaje(lista[i], v.incrementKg > 0);
+      if (sto.length) {
+        setNedostaje({ vjezba: v.name, set: i, sto });
+        document.getElementById(poljeSeta(v, i, sto[0]))?.focus();
+        return;
+      }
     }
+    setNedostaje(null);
     spremi(novi);
 
     // Prva kvačica pokreće sat, da ne moraš misliti na gumb.
@@ -418,6 +438,15 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         setOdmor(null);
       }
     }
+  }
+
+  // Obrisane brojke u gotovom setu: kvacica pada, inace bi set opet bio gotov bez podataka.
+  function provjeriSet(v: Vjezba, i: number, s: SetLog) {
+    if (!s.gotov) return;
+    const sto = stoNedostaje(s, v.incrementKg > 0);
+    if (!sto.length) return;
+    promijeni(v, i, 'gotov', false);
+    setNedostaje({ vjezba: v.name, set: i, sto });
   }
 
   function upisiPrijedlog(v: Vjezba, kg: number) {
@@ -552,7 +581,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 type="button"
                 onClick={() => otvoriVjezbu(v)}
                 aria-expanded={otv}
-                aria-controls={`vjezba-${v.name.replace(/\W+/g, '-')}`}
+                aria-controls={`vjezba-${oznakaVjezbe(v)}`}
                 className="flex w-full items-center gap-3.5 py-3 text-left active:opacity-60"
               >
                 {v.media ? (
@@ -597,7 +626,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               </button>
 
               {otv ? (
-                <div id={`vjezba-${v.name.replace(/\W+/g, '-')}`} className="pb-5">
+                <div id={`vjezba-${oznakaVjezbe(v)}`} className="pojava pb-5">
                   {v.media ? (
                     <DvijeFaze naziv={v.name} slike={v.media.images} />
                   ) : null}
@@ -648,25 +677,34 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                     </thead>
                     <tbody>
                       {lista.map((s, i) => {
-                        const z = zadano(v, i, danas, prije);
+                        const z = zadano(v, i, danas, prije, lista);
+                        const fali = nedostaje?.vjezba === v.name && nedostaje.set === i ? nedostaje.sto : [];
                         return (
                           <tr key={i}>
                             <td className="broj py-1.5 text-muted">{i + 1}</td>
                             <td className="py-1.5 pr-2">
                               <input
+                                id={poljeSeta(v, i, 'kg')}
+                                aria-invalid={fali.includes('kg') || undefined}
+                                aria-describedby={fali.includes('kg') ? 'set-nedostaje' : undefined}
                                 inputMode="decimal"
                                 value={s.kg}
                                 onChange={(e) => promijeni(v, i, 'kg', e.target.value)}
-                                placeholder={z.kg || '0'}
+                                onBlur={() => provjeriSet(v, i, s)}
+                                placeholder={z.kg}
                                 aria-label={t.setKg(i + 1)}
                                 className={cn('polje w-20 text-center', s.gotov && 'bg-trening/15')}
                               />
                             </td>
                             <td className="py-1.5 pr-2">
                               <input
+                                id={poljeSeta(v, i, 'reps')}
+                                aria-invalid={fali.includes('reps') || undefined}
+                                aria-describedby={fali.includes('reps') ? 'set-nedostaje' : undefined}
                                 inputMode="numeric"
                                 value={s.reps}
                                 onChange={(e) => promijeni(v, i, 'reps', e.target.value)}
+                                onBlur={() => provjeriSet(v, i, s)}
                                 placeholder={z.reps || `${v.repsMin}-${v.repsMax}`}
                                 aria-label={t.setPonavljanja(i + 1)}
                                 className={cn('polje w-24 text-center', s.gotov && 'bg-trening/15')}
@@ -693,6 +731,12 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                       })}
                     </tbody>
                   </table>
+
+                  {nedostaje?.vjezba === v.name ? (
+                    <p id="set-nedostaje" role="alert" className="mt-2 text-[0.9375rem] text-opasno">
+                      {t.nedostaje(nedostaje.set + 1, nedostaje.sto)}
+                    </p>
+                  ) : null}
 
                   <p className="mt-3 text-[0.8125rem] text-muted">
                     {v.incrementKg > 0
@@ -734,17 +778,16 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
         <p className="mt-2 text-[0.9375rem] text-muted">{program.summary}</p>
       </Kartica>
 
-      {odmor ? (
-        <>
-          <div aria-hidden="true" className="h-24" />
-          <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-4">
+      {odmor ? <div aria-hidden="true" className="h-24" /> : null}
+      {trakaOdmora ? (
+          <div data-otvoreno={odmor !== null} className="traka-odmora fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-4">
             <div
               role="group"
               aria-label={t.odmorIzmedju}
               className="mx-auto flex max-w-[40rem] items-center gap-3 rounded-lg bg-card p-3 shadow-[0_8px_32px_var(--color-sjena)]"
             >
               <Prsten
-                udio={odmorGotov ? 1 : ostaloOdmora / Math.max(1, odmor.ukupno)}
+                udio={odmorGotov ? 1 : ostaloOdmora / Math.max(1, trakaOdmora.ukupno)}
                 oznaka={t.preostaliOdmor}
                 kategorija="trening"
                 velicina={40}
@@ -756,7 +799,7 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
                 {odmorGotov ? t.odmorGotov : t.odmor(mmss(ostaloOdmora))}
               </p>
               {!odmorGotov ? (
-                <Gumb varijanta="sporedni" onClick={() => setOdmor({ kraj: odmor.kraj + 30_000, ukupno: odmor.ukupno + 30 })}>
+                <Gumb varijanta="sporedni" onClick={() => setOdmor({ kraj: trakaOdmora.kraj + 30_000, ukupno: trakaOdmora.ukupno + 30 })}>
                   +30 s
                 </Gumb>
               ) : null}
@@ -765,7 +808,6 @@ export function Sesija({ programi: ugradjeni }: { programi: Program[] }) {
               </Gumb>
             </div>
           </div>
-        </>
       ) : null}
 
       <p className="mt-6 px-1 text-[0.9375rem] text-muted">

@@ -41,6 +41,9 @@
   /* Brojke u podacima: SF Pro Rounded na Appleovim uredjajima, sistemski font drugdje */
   --font-broj: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
 
+  /* Jedna krivulja za sve prijelaze: brzo krene, mirno stane, bez odskoka (iOS opruga s prigusenjem 1). */
+  --ease-mirno: cubic-bezier(0.22, 1, 0.36, 1);
+
   --radius-sm: 0.625rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
@@ -189,7 +192,8 @@ h3 {
     text-align: center;
     transition:
       opacity 120ms ease,
-      background-color 120ms ease;
+      background-color 120ms ease,
+      transform 160ms var(--ease-mirno);
   }
 
   .gumb-glavni {
@@ -221,6 +225,7 @@ h3 {
   .gumb-sporedni:active,
   .gumb-opasni:active {
     opacity: 0.6;
+    transform: scale(0.97);
   }
 
   @media (hover: hover) {
@@ -351,6 +356,137 @@ h3 {
     overflow: hidden;
     border-radius: 9999px;
     background: var(--color-fill);
+  }
+}
+
+/* Prijelazi. Mice se samo opacity i transform, pa se svaki moze prekinuti na pola.
+   Prema skillu apple-design (emilkowalski/skills, MIT): ulaz i izlaz istim putem, iz mjesta dodira. */
+.pojava {
+  transition:
+    opacity 220ms var(--ease-mirno),
+    transform 220ms var(--ease-mirno);
+}
+
+@starting-style {
+  .pojava {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* Traka odmora ulazi odozdo i izlazi dolje, iza donje trake. */
+.traka-odmora {
+  transition:
+    transform 260ms var(--ease-mirno),
+    display 260ms allow-discrete;
+}
+
+.traka-odmora[data-otvoreno='false'] {
+  display: none;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+@starting-style {
+  .traka-odmora[data-otvoreno='true'] {
+    transform: translateY(100%);
+  }
+}
+
+/* Izbornik Vise raste iz svog gumba i u njega se vraca. */
+@keyframes izbornik-ulaz {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes izbornik-izlaz {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.izbornik {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+.izbornik[data-state='open'] {
+  animation: izbornik-ulaz 220ms var(--ease-mirno);
+}
+
+.izbornik[data-state='closed'] {
+  animation: izbornik-izlaz 140ms ease-in forwards;
+}
+
+/* Obavijest (Sonner): tekst lijevo, radnja desno, kao traka odmora. */
+.obavijest {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  box-shadow: 0 8px 32px var(--color-sjena);
+}
+
+.obavijest > [data-content] {
+  min-width: 0;
+}
+
+.obavijest-tekst {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.obavijest-radnja {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  flex-shrink: 0;
+  padding-inline: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acc);
+}
+
+/* Prijelaz medju ekranima: kratko pretapanje umjesto bljeska, donja traka stoji na mjestu. */
+@view-transition {
+  navigation: auto;
+}
+
+.donja-traka {
+  view-transition-name: donja-traka;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Tko je iskljucio prozirnost, dobije punu traku. */
+@media (prefers-reduced-transparency: reduce) {
+  .donja-traka {
+    background: var(--color-card);
+    backdrop-filter: none;
   }
 }
 

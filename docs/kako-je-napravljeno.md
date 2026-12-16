@@ -162,3 +162,12 @@ Migracije: `supabase link --project-ref wlninanpqzgrjymohcsm`, `supabase db push
 - Fitbit sync više ne javlja uspjeh kad upis u bazu padne. `/api/v1/dan` i `forma_dan` dosežu bilo koji dan, a "danas" je dan u Berlinu. `/api/v1/sazetak` bez `?dana` vraća 30 dana, ne jedan.
 - Novi račun ide kroz Dobrodošli u tri koraka. Profil s računa je izvor istine, bez izmišljenih početnih brojeva.
 - Navigacija: na telefonu donja traka s četiri odredišta i Više, na širem ekranu jedan red. Svi gumbi i polja imaju najmanje 44 px, oznake za čitače ekrana i vidljiv fokus.
+
+## Popravci, 16.12.2026.
+
+- Kvačica na praznom setu traži kilažu i ponavljanja. Prije je set izgledao gotov, a izvještaj ga je preskočio jer nije imao ponavljanja. Drugi set nudi brojke prvoga kad prošlog treninga nema.
+- Obrisana namirnica može se vratiti, na isto mjesto i u isti dan.
+- Dodaj je iznad Pojedenog, a brojevi svugdje imaju oznaku tisućica.
+- Odjava i brisanje računa u WebKitu su ostajali na "Odjavljujem": `fetch` s `redirect: 'manual'` ne završi kad odgovor ima i preusmjerenje i `Clear-Site-Data`. Skripta sad dobije običan odgovor, uz rok od 8 sekundi.
+- Servisni radnik uz stranicu spremi i njezine skripte i stilove. Prije ih nakon prvog otvaranja nije bilo u spremniku, pa je bez mreže stranica mogla ostati bez gumba koji rade.
+- Scenariji idu na tri uređaja. Dva scenarija s jezikom preskaču WebKit jer je kolačić jezika `Secure`, a test radi na http adresi.

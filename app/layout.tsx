@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { SwRegistar } from './SwRegistar';
+import { Obavijesti } from '@/lib/Obavijesti';
 import { JezikProvider } from '@/lib/i18n/Jezik';
 import { jezik } from '@/lib/i18n/server';
 import './globals.css';
@@ -35,7 +36,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={j}>
       <body className="bg-paper text-ink min-h-dvh">
-        <JezikProvider jezik={j}>{children}</JezikProvider>
+        <JezikProvider jezik={j}>
+          {children}
+          <Obavijesti />
+        </JezikProvider>
         <SwRegistar />
       </body>
     </html>

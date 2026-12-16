@@ -98,10 +98,63 @@ Feature: Forma radi od prijave do odjave
     Then prvi set ima 62,5 kg i 6 ponavljanja
     And teče odmor između setova
 
+  Scenario: Kvačica na praznom setu traži brojke, pa set ne može biti gotov bez podataka
+    Given sam prijavljen s punim profilom
+    When otvorim "/treniraj"
+    And odaberem dan "Push A" i otvorim "Bench Press"
+    And dodirnem kvačicu seta 1
+    Then set 1 nije gotov i piše "Set 1: prvo upiši kilažu i ponavljanja. Bez utega upiši 0."
+    When u set 1 upišem 60 kg i 8 ponavljanja
+    And dodirnem kvačicu seta 1
+    And dodirnem kvačicu seta 2
+    Then set 2 je gotov sa 60 kg i 8 ponavljanja
+    When obrišem ponavljanja seta 2
+    Then set 2 nije gotov i piše "Set 2: prvo upiši ponavljanja."
+
+  Scenario: Slučajno obrisana namirnica vrati se na isto mjesto
+    Given sam prijavljen s punim profilom
+    When na Hrani ručno upišem "Jogurt" od 150 kcal
+    And na Hrani ručno upišem "Sarma" od 1400 kcal
+    And obrišem "Jogurt" iz Pojedenog
+    Then u Pojedenom su redom "Sarma"
+    When dodirnem Vrati
+    Then u Pojedenom su redom "Jogurt, Sarma"
+    And na računu su danas redom "Jogurt, Sarma"
+    And ukupno za dan piše "1.550"
+
+  Scenario: Dodavanje hrane je iznad popisa pojedenog
+    Given sam prijavljen s punim profilom
+    When na Hrani ručno upišem "Jogurt" od 150 kcal
+    Then Dodaj je iznad Pojedenog
+
+  @telefon @tipkovnica
+  Scenario: Izbornik Više radi i tipkovnicom
+    Given sam prijavljen s punim profilom
+    When otvorim "/"
+    And tipkovnicom otvorim izbornik Više
+    Then fokus je na "Kardio"
+    When pritisnem Escape
+    Then izbornik Više je zatvoren i fokus je na njegovom gumbu
+
+  @telefon
+  Scenario: Iz izbornika Više dođe se do izvještaja
+    Given sam prijavljen s punim profilom
+    When otvorim "/"
+    And u izborniku Više dodirnem "Izvještaj"
+    Then sam na "/izvjestaj"
+
+  Scenario: Svi ekrani su pristupačni u svijetloj i tamnoj temi
+    Given sam prijavljen s punim profilom
+    When na Hrani ručno upišem "Jogurt" od 150 kcal
+    Then svi ekrani prolaze WCAG 2.2 AA
+    And gumbi na Hrani imaju najmanje 44 px
+
+  @https
   Scenario: Jezik se bira već na prijavi
     When na prijavi izaberem engleski
     Then prijava je na engleskom
 
+  @https
   Scenario: Jezik se mijenja u Profilu i pamti na računu
     Given sam prijavljen s punim profilom
     When u Profilu izaberem engleski

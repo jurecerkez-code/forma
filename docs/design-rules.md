@@ -15,7 +15,7 @@ Izvor: Nutlope/hallmark (MIT) i miqdadbadjuber/anti-slop. Puna pravila su instal
 9. Bez dekorativnih status točkica i strelica zalijepljenih na tekst.
 10. Jedna boja radnje (plava, `acc`). Boje kategorija (trening, hrana, san, srce, tijelo) samo za podatke i ikone tih kategorija, kao u Apple Healthu. Svaka kategorija ima živu boju za grafove i tamniju za tekst.
 11. Radijusi po ulozi: 10 za polja i unutarnje ploče, 12 za kartice i gumbe, 16 za plutajuće ploče, kapsula za izbore.
-12. Sjena samo na onome što pluta iznad sadržaja (traka odmora, izbornik Više), i tada jedva vidljiva. Bez glow-a.
+12. Sjena samo na onome što pluta iznad sadržaja (traka odmora, izbornik Više, obavijest), i tada jedva vidljiva. Bez glow-a.
 13. Mreže sa slikama koriste `minmax(0, 1fr)`, naslovi imaju `overflow-wrap: break-word`.
 
 ## Mobile prvo
@@ -26,7 +26,14 @@ Izvor: Nutlope/hallmark (MIT) i miqdadbadjuber/anti-slop. Puna pravila su instal
 17. Fluid tipografija kroz `clamp()`, ne fiksni px.
 18. Breakpoint gdje sadržaj pukne, ne 375, 414, 768 zato što su telefoni.
 19. Bez `100vh` heroja. Sekcije rastu po sadržaju.
-20. Svijetlo i tamno prate postavku sustava, kao na iPhoneu. Obje teme prolaze WCAG 2.2 AA (provjereno axe-om na svim ekranima).
+20. Svijetlo i tamno prate postavku sustava, kao na iPhoneu. Obje teme prolaze WCAG 2.2 AA (axe u `npm run bdd` provjerava sve ekrane u obje teme).
+
+## Prijelazi
+
+- Miču se samo `opacity` i `transform`, na krivulji `--ease-mirno`, bez odskoka. Ulaz i izlaz idu istim putem, a izbornik raste iz svog gumba.
+- `.pojava` za sadržaj koji se otvori, `.traka-odmora` i `.izbornik` za ono što pluta. Među ekranima je kratko pretapanje (`@view-transition`).
+- Brisanje jedne stavke ide odmah, uz obavijest s "Vrati" (`toast` iz `sonner`). Pitanje prije brisanja ostaje za ono što se ne može vratiti: trening, dan, račun.
+- Izvor: skill `apple-design` iz emilkowalski/skills (MIT).
 
 ## Sadržaj
 
@@ -44,6 +51,7 @@ Izgled je na jednom mjestu. Novi ekran se slaže od ovoga, a ne od jednokratnih 
 
 - `app/globals.css`: tokeni (svijetlo i tamno) i klase `.kartica`, `.panel`, `.popis`, `.red`, `.gumb-glavni`, `.gumb-sporedni`, `.gumb-opasni`, `.veza`, `.polje`, `.oznaka`, `.cip`, `.segment`, `.traka`, `.broj`, `.naslov`.
 - `lib/ui`: React komponente nad tim klasama. `Gumb` i `GumbVeza` (varijante glavni, sporedni, opasni, tekst), `Kartica` (naslov u boji kategorije s ikonom), `Popis` i `Red`, `Podaci` i `Podatak`, `Brojka`, `Traka` i `Dijelovi`, `Prsten`, `Krivulja` (zadnjih 7 dana uz brojku), `Segment`, `Zaglavlje`, `IkonaPolje`, `BOJA` i `BOJA_ZONE`.
+- `lib/Obavijesti.tsx`: obavijesti (Sonner). `lib/Nav.tsx`: izbornik Više na Radix Popoveru, koji vodi fokus i tipkovnicu.
 - Ikone samo iz `lucide-react`. Varijante gumba kroz `class-variance-authority`, spajanje klasa kroz `cn` (clsx i tailwind-merge).
 - Brojke u podacima idu kroz `.broj` (SF Pro Rounded na Appleovim uređajima).
 

@@ -18,7 +18,7 @@ export default async function HranaStranica() {
     <main className="stranica">
       <Nav />
 
-      <Zaglavlje naslov={t.hrana.naslov} opis={t.hrana.opis} />
+      <Zaglavlje naslov={t.hrana.naslov} />
 
       <HranaKlijent ai={aiDostupan(korisnik?.email)} />
     </main>

@@ -7,6 +7,7 @@ import { citajJela, spremiPopisJela } from '@/lib/jela';
 import { useSinkronizacija } from '@/lib/sync';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke } from '@/lib/i18n/poruke';
+import { cijeliBroj } from '@/src/domain/jezik';
 import { na100Jela, noviIdJela, ukupnoGrama, type Jelo, type Sastojak } from '@/src/domain/jela';
 import { GRAM, mjereZa, pocetnaKolicina, uGrame, type Mjera } from '@/src/domain/mjere';
 import { nazivNamirnice, porcija, traziNamirnice, type Namirnica } from '@/src/domain/pretraga';
@@ -30,7 +31,7 @@ export function JelaKlijent() {
     return j === 'en' ? s : s.replace('.', ',');
   };
   const makro = (n: Record<string, number>) =>
-    th.makro(String(Math.round(n.kcal ?? 0)), dec(n.protein_g ?? 0), dec(n.carbs_g ?? 0), dec(n.fat_g ?? 0));
+    th.makro(cijeliBroj(n.kcal ?? 0, j), dec(n.protein_g ?? 0), dec(n.carbs_g ?? 0), dec(n.fat_g ?? 0));
 
   const { baza } = useBaza();
   const [jela, setJela] = useState<Jelo[]>([]);
@@ -268,7 +269,7 @@ export function JelaKlijent() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{x.naziv}</p>
                       <p className="text-[0.8125rem] text-muted">
-                        {t.porcija(dec(g), String(Math.round(kcal)))}, {t.sastojaka(x.sastojci.length)}
+                        {t.porcija(dec(g), cijeliBroj(kcal, j))}, {t.sastojaka(x.sastojci.length)}
                       </p>
                     </div>
                     <Gumb

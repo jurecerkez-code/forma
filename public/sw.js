@@ -4,17 +4,36 @@
 // offline u sekundi, a ne nakon osamdeset zahtjeva.
 
 // Nova verzija brise stare spremljene stranice pri aktivaciji.
-const VERZIJA = 'forma-v9';
+const VERZIJA = 'forma-v10';
 
 const LJUSKA = ['/', '/treniraj', '/manifest.webmanifest'];
 
 const OSTALO = ['/hrana', '/kardio', '/kalendar', '/checkin', '/izvjestaj', '/profil', '/treniraj/vlastiti'];
 
+// Stranica bez svojih skripti i stilova bez mreze je samo slika: gumbi ne rade.
+// Pri prvom otvaranju ucitaju se prije ovog radnika, pa ih treba spremiti uz stranicu.
+async function spremiDijelove(cache, html) {
+  const putanje = [...new Set(html.match(/\/_next\/static\/[\w./~%-]+\.(?:js|css)/g) ?? [])];
+  await Promise.all(
+    putanje.map(async (p) => {
+      try {
+        if (await cache.match(p)) return;
+        const odgovor = await fetch(p);
+        if (odgovor.ok) await cache.put(p, odgovor);
+      } catch {
+        // Dolazi pri sljedecem posjetu.
+      }
+    }),
+  );
+}
+
 async function spremi(cache, putanja) {
   try {
     const odgovor = await fetch(putanja, { cache: 'reload' });
     // Preusmjerenje znaci da korisnik nije prijavljen; prijavu ne spremamo pod tudju adresu.
-    if (odgovor.ok && !odgovor.redirected) await cache.put(putanja, odgovor.clone());
+    if (!odgovor.ok || odgovor.redirected) return;
+    await cache.put(putanja, odgovor.clone());
+    if (odgovor.headers.get('content-type')?.includes('text/html')) await spremiDijelove(cache, await odgovor.text());
   } catch {
     // Bez mreže, dolazi pri sljedećem posjetu.
   }

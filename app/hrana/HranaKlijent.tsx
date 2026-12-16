@@ -9,7 +9,7 @@ import { nadjiProizvod, spremiNaUredjaj } from '@/lib/proizvodi';
 import { spremiMojProizvod } from '@/lib/actions';
 import { nazivNamirnice, traziNamirnice } from '@/src/domain/pretraga';
 import { addDays } from '@/src/domain/dates';
-import { CalendarDays, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Copy, History, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Utensils, X } from 'lucide-react';
+import { CalendarDays, ChefHat, ChevronDown, ChevronLeft, ChevronRight, Copy, History, Pencil, PencilLine, Pill, Plus, ScanBarcode, Search, Target, Trash2, Utensils, X } from 'lucide-react';
 import { Brojka, Gumb, Kartica, Prsten, Traka } from '@/lib/ui';
 import { imeIGrami, nedavno, nutrijentiDana, obrokIzNamirnice, promijeniKolicinu } from '@/src/domain/obrok';
 import { GRAM, mjereZa, opisKolicine, pocetnaKolicina, prikazKolicine, uGrame, type Mjera } from '@/src/domain/mjere';
@@ -20,7 +20,8 @@ import { Opis } from './Opis';
 import { JELO_IZVOR, na100Jela, obrokIzJela, ukupnoGrama, type Jelo } from '@/src/domain/jela';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke } from '@/lib/i18n/poruke';
-import { lokalizacija } from '@/src/domain/jezik';
+import { cijeliBroj, lokalizacija } from '@/src/domain/jezik';
+import { toast } from 'sonner';
 import { NUTRIJENT_EN } from '@/src/domain/nutrients';
 
 type Izabran = { ime: string; na100: Record<string, number>; izvor?: string; opis?: string; kolicina?: string | null };
@@ -43,10 +44,10 @@ export function HranaKlijent({ ai = false }: { ai?: boolean }) {
   const j = useJezik();
   const t = poruke(j).hrana;
   const l = lokalizacija(j);
-  const tisuce = (n: number) => Math.round(n).toLocaleString(l);
+  const tisuce = (n: number) => cijeliBroj(n, j);
   const iznos = (n: number) => n.toLocaleString(l, { maximumFractionDigits: n >= 10 ? 0 : n >= 1 ? 1 : 2 });
   const dec = (n: number) => (j === 'en' ? decEn(n) : decHr(n));
-  const makro = (kcal: number, p: number, u: number, m: number) => t.makro(String(Math.round(kcal)), dec(p), dec(u), dec(m));
+  const makro = (kcal: number, p: number, u: number, m: number) => t.makro(tisuce(kcal), dec(p), dec(u), dec(m));
   const [ciljevi, setCiljevi] = useState<{ trening: ReturnType<typeof dnevniCiljevi>; odmor: ReturnType<typeof dnevniCiljevi> }>({
     trening: null,
     odmor: null,
@@ -196,8 +197,25 @@ export function HranaKlijent({ ai = false }: { ai?: boolean }) {
   }
 
   function obrisi(i: number) {
+    const obrisan = obroci[i];
+    const dan = datum;
     spremiDan(obroci.filter((_, k) => k !== i));
     setUredi(null);
+    toast(t.obrisano(prikazIme(imeIGrami(obrisan).ime, obrisan.izvor)), {
+      action: {
+        label: t.vrati,
+        onClick: () => {
+          // Cita se svjeze: od brisanja se mozda nesto dodalo ili se gleda drugi dan.
+          const sada = citaj<Hrana>('hrana');
+          const lista = [...(sada[dan] ?? [])];
+          lista.splice(Math.min(i, lista.length), 0, obrisan);
+          const sljedece = { ...sada, [dan]: lista };
+          setSve(sljedece);
+          pisi('hrana', sljedece);
+          posalji('hrana', dan, lista);
+        },
+      },
+    });
   }
 
   function spremiKolicinu(i: number) {
@@ -324,131 +342,6 @@ export function HranaKlijent({ ai = false }: { ai?: boolean }) {
         )}
       </Kartica>
 
-      <Kartica id="hrana-dan" naslov={t.pojedeno} kategorija="hrana" ikona={Utensils} desno={obroci.length ? `${Math.round(zbroj.kcal)} kcal` : undefined}>
-        {obroci.length ? (
-          <div className="-mx-1 overflow-x-auto">
-            <table className="w-full border-collapse text-[0.9375rem]">
-              <caption className="sr-only">{t.tablicaOpis}</caption>
-              <thead>
-                <tr className="text-[0.8125rem] text-muted">
-                  <th scope="col" className="px-1 pb-1.5 text-left font-medium">
-                    {t.namirnica}
-                  </th>
-                  <th scope="col" className="w-12 px-1 pb-1.5 text-right font-medium">
-                    kcal
-                  </th>
-                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
-                    <abbr title={t.naslovP} className="no-underline">
-                      {t.kratkoP}
-                    </abbr>
-                  </th>
-                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
-                    <abbr title={t.naslovUH} className="no-underline">
-                      {t.kratkoUH}
-                    </abbr>
-                  </th>
-                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
-                    <abbr title={t.naslovM} className="no-underline">
-                      {t.kratkoM}
-                    </abbr>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {obroci.map((o, i) => {
-                  const { ime: upisano, g } = imeIGrami(o);
-                  const ime = prikazIme(upisano, o.izvor);
-                  const mjereStavke = mjereObroka(ime, o.izvor);
-                  return (
-                    <Fragment key={i}>
-                      <tr className="border-t border-line align-top">
-                        <th scope="row" className="px-1 py-2.5 text-left font-normal">
-                          <span className="block font-medium">{ime}</span>
-                          {g ? <span className="block text-[0.8125rem] text-muted">{prikazKolicine(g, ime, o.izvor, j)}</span> : null}
-                          <span className="mt-0.5 flex gap-x-3">
-                            {o.g ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const pocetak = pocetnaKolicina(mjereStavke, o.g);
-                                  setUredi(uredi === i ? null : i);
-                                  setNovaKolicina(dec(pocetak.kolicina));
-                                  setNovaMjera(pocetak.mjera);
-                                }}
-                                aria-expanded={uredi === i}
-                                className="veza min-h-8 text-[0.8125rem]"
-                              >
-                                {t.kolicina}<span className="sr-only">{t.za(ime)}</span>
-                              </button>
-                            ) : null}
-                            <button type="button" onClick={() => obrisi(i)} className="veza min-h-8 text-[0.8125rem] text-opasno">
-                              {t.obrisi}<span className="sr-only"> {ime}</span>
-                            </button>
-                          </span>
-                        </th>
-                        <td className="broj px-1 py-2.5 text-right">{Math.round(o.kcal)}</td>
-                        <td className="broj px-1 py-2.5 text-right">{dec(o.p)}</td>
-                        <td className="broj px-1 py-2.5 text-right">{dec(o.u)}</td>
-                        <td className="broj px-1 py-2.5 text-right">{dec(o.m)}</td>
-                      </tr>
-                      {uredi === i ? (
-                        <tr>
-                          <td colSpan={5} className="px-1 pb-3">
-                            <form
-                              className="grid gap-2"
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                spremiKolicinu(i);
-                              }}
-                            >
-                              <div className="min-w-0">
-                                <KolicinaPolje
-                                  id={`kolicina-${i}`}
-                                  oznaka={t.novaKolicina(ime)}
-                                  kolicina={novaKolicina}
-                                  mjera={novaMjera}
-                                  mjere={mjereStavke}
-                                  grama={uGrame(br(novaKolicina), novaMjera)}
-                                  onKolicina={setNovaKolicina}
-                                  onMjera={(m) => {
-                                    const gr = uGrame(br(novaKolicina), novaMjera);
-                                    setNovaMjera(m);
-                                    setNovaKolicina(
-                                      gr > 0 ? dec(m.id === 'g' || m.id === 'ml' ? gr / m.g : Math.max(1, Math.round((gr / m.g) * 2) / 2)) : '1',
-                                    );
-                                  }}
-                                  autoFocus
-                                />
-                              </div>
-                              <Gumb type="submit" varijanta="sporedni" className="justify-self-start" disabled={uGrame(br(novaKolicina), novaMjera) <= 0}>
-                                {t.spremi}
-                              </Gumb>
-                            </form>
-                          </td>
-                        </tr>
-                      ) : null}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-edge font-semibold">
-                  <th scope="row" className="px-1 pt-2.5 text-left">
-                    {t.ukupno}
-                  </th>
-                  <td className="broj px-1 pt-2.5 text-right">{Math.round(zbroj.kcal)}</td>
-                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.p)}</td>
-                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.u)}</td>
-                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.m)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        ) : (
-          <p className="text-[0.9375rem] text-muted">{t.nemaObroka}</p>
-        )}
-      </Kartica>
-
       <Kartica id="hrana-dodaj" naslov={t.dodaj} kategorija="hrana" ikona={Plus}>
         <Opis
           baza={baza}
@@ -572,9 +465,9 @@ export function HranaKlijent({ ai = false }: { ai?: boolean }) {
         {!trazi.trim() && !izabran && !skener && zadnje.length ? (
           <div className="mt-4">
             <h3 className="text-[0.8125rem] font-semibold text-muted">{t.nedavno}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2" aria-label={t.nedavno}>
+            <ul className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" aria-label={t.nedavno}>
               {zadnje.map((z) => (
-                <li key={z.izvor ?? z.ime}>
+                <li key={z.izvor ?? z.ime} className="shrink-0">
                   <button
                     type="button"
                     onClick={() => izaberi({ ime: prikazIme(z.ime, z.izvor), na100: z.na100, izvor: z.izvor }, z.g)}
@@ -752,6 +645,133 @@ export function HranaKlijent({ ai = false }: { ai?: boolean }) {
             </Gumb>
           </form>
         ) : null}
+      </Kartica>
+
+      <Kartica id="hrana-dan" naslov={t.pojedeno} kategorija="hrana" ikona={Utensils} desno={obroci.length ? `${tisuce(zbroj.kcal)} kcal` : undefined}>
+        {obroci.length ? (
+          <div className="-mx-1 overflow-x-auto">
+            <table className="w-full border-collapse text-[0.9375rem]">
+              <caption className="sr-only">{t.tablicaOpis}</caption>
+              <thead>
+                <tr className="text-[0.8125rem] text-muted">
+                  <th scope="col" className="px-1 pb-1.5 text-left font-medium">
+                    {t.namirnica}
+                  </th>
+                  <th scope="col" className="w-12 px-1 pb-1.5 text-right font-medium">
+                    kcal
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title={t.naslovP} className="no-underline">
+                      {t.kratkoP}
+                    </abbr>
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title={t.naslovUH} className="no-underline">
+                      {t.kratkoUH}
+                    </abbr>
+                  </th>
+                  <th scope="col" className="w-11 px-1 pb-1.5 text-right font-medium">
+                    <abbr title={t.naslovM} className="no-underline">
+                      {t.kratkoM}
+                    </abbr>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {obroci.map((o, i) => {
+                  const { ime: upisano, g } = imeIGrami(o);
+                  const ime = prikazIme(upisano, o.izvor);
+                  const mjereStavke = mjereObroka(ime, o.izvor);
+                  return (
+                    <Fragment key={i}>
+                      <tr className="border-t border-line align-top">
+                        <th scope="row" className="px-1 py-2.5 text-left font-normal">
+                          <span className="block font-medium">{ime}</span>
+                          {g ? <span className="block text-[0.8125rem] text-muted">{prikazKolicine(g, ime, o.izvor, j)}</span> : null}
+                          <span className="-mb-2 flex gap-x-4">
+                            {o.g ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const pocetak = pocetnaKolicina(mjereStavke, o.g);
+                                  setUredi(uredi === i ? null : i);
+                                  setNovaKolicina(dec(pocetak.kolicina));
+                                  setNovaMjera(pocetak.mjera);
+                                }}
+                                aria-expanded={uredi === i}
+                                className="veza gap-1.5 text-[0.8125rem]"
+                              >
+                                <Pencil aria-hidden="true" className="size-3.5" strokeWidth={2.4} />
+                                {t.kolicina}<span className="sr-only">{t.za(ime)}</span>
+                              </button>
+                            ) : null}
+                            <button type="button" onClick={() => obrisi(i)} className="veza gap-1.5 text-[0.8125rem] text-opasno">
+                              <Trash2 aria-hidden="true" className="size-3.5" strokeWidth={2.4} />
+                              {t.obrisi}<span className="sr-only"> {ime}</span>
+                            </button>
+                          </span>
+                        </th>
+                        <td className="broj px-1 py-2.5 text-right">{tisuce(o.kcal)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.p)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.u)}</td>
+                        <td className="broj px-1 py-2.5 text-right">{dec(o.m)}</td>
+                      </tr>
+                      {uredi === i ? (
+                        <tr>
+                          <td colSpan={5} className="px-1 pb-3">
+                            <form
+                              className="grid gap-2"
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                spremiKolicinu(i);
+                              }}
+                            >
+                              <div className="min-w-0">
+                                <KolicinaPolje
+                                  id={`kolicina-${i}`}
+                                  oznaka={t.novaKolicina(ime)}
+                                  kolicina={novaKolicina}
+                                  mjera={novaMjera}
+                                  mjere={mjereStavke}
+                                  grama={uGrame(br(novaKolicina), novaMjera)}
+                                  onKolicina={setNovaKolicina}
+                                  onMjera={(m) => {
+                                    const gr = uGrame(br(novaKolicina), novaMjera);
+                                    setNovaMjera(m);
+                                    setNovaKolicina(
+                                      gr > 0 ? dec(m.id === 'g' || m.id === 'ml' ? gr / m.g : Math.max(1, Math.round((gr / m.g) * 2) / 2)) : '1',
+                                    );
+                                  }}
+                                  autoFocus
+                                />
+                              </div>
+                              <Gumb type="submit" varijanta="sporedni" className="justify-self-start" disabled={uGrame(br(novaKolicina), novaMjera) <= 0}>
+                                {t.spremi}
+                              </Gumb>
+                            </form>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-edge font-semibold">
+                  <th scope="row" className="px-1 pt-2.5 text-left">
+                    {t.ukupno}
+                  </th>
+                  <td className="broj px-1 pt-2.5 text-right">{tisuce(zbroj.kcal)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.p)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.u)}</td>
+                  <td className="broj px-1 pt-2.5 text-right">{dec(zbroj.m)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        ) : (
+          <p className="text-[0.9375rem] text-muted">{t.nemaObroka}</p>
+        )}
       </Kartica>
 
       {mikro.stavke.length ? (

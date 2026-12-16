@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, obujamSetova, rekordPrije } from '../src/domain/sesija';
+import { minuteIzmedju, minuteVjezbi, noviRekordi, obujamKljuca, obujamSetova, rekordPrije, stoNedostaje } from '../src/domain/sesija';
 import type { LogSesije } from '../src/domain/sesija';
 
 const serija = (kg: string, reps: string, gotov = true) => ({ kg, reps, gotov });
@@ -23,6 +23,25 @@ describe('obujam', () => {
 
   it('prazan dan vraca nulu', () => {
     expect(obujamKljuca({}, '2026-12-06', 'ppl:push')).toEqual({ kg: 0, serija: 0, ponavljanja: 0 });
+  });
+});
+
+describe('set bez brojki', () => {
+  it('vježba s utegom traži kilažu i ponavljanja', () => {
+    expect(stoNedostaje({ kg: '', reps: '' }, true)).toEqual(['kg', 'reps']);
+    expect(stoNedostaje({ kg: '62,5', reps: '' }, true)).toEqual(['reps']);
+    expect(stoNedostaje({ kg: ' ', reps: '8' }, true)).toEqual(['kg']);
+    expect(stoNedostaje({ kg: '62,5', reps: '8' }, true)).toEqual([]);
+  });
+
+  it('upisana nula kilograma je odgovor, nula ponavljanja nije', () => {
+    expect(stoNedostaje({ kg: '0', reps: '12' }, true)).toEqual([]);
+    expect(stoNedostaje({ kg: '60', reps: '0' }, true)).toEqual(['reps']);
+  });
+
+  it('vježba bez utega traži samo ponavljanja', () => {
+    expect(stoNedostaje({ kg: '', reps: '12' }, false)).toEqual([]);
+    expect(stoNedostaje({ kg: '', reps: '' }, false)).toEqual(['reps']);
   });
 });
 

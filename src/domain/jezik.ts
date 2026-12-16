@@ -22,6 +22,11 @@ export function jezikIzPreglednika(accept: string | null | undefined): Jezik {
   return /^(hr|bs|sr|sh)\b/.test(prvi) ? 'hr' : 'en';
 }
 
+/** Cijeli broj s oznakom tisućica na jeziku aplikacije: 1.585 ili 1,585. */
+export function cijeliBroj(n: number, j: Jezik): string {
+  return Math.round(n).toLocaleString(lokalizacija(j));
+}
+
 /** Oznaka za Intl formatiranje brojeva i datuma. */
 export function lokalizacija(j: Jezik): string {
   return j === 'en' ? 'en-GB' : 'hr-HR';

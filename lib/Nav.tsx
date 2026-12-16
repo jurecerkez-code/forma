@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
@@ -67,28 +68,6 @@ export function Nav() {
   const put = usePathname() ?? '/';
   const stanje = useStanjeSinkronizacije();
   const [vise, setVise] = useState(false);
-  const ploca = useRef<HTMLDivElement>(null);
-  const gumbVise = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!vise) return;
-    const naTipku = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setVise(false);
-        gumbVise.current?.focus();
-      }
-    };
-    const naKlik = (e: MouseEvent) => {
-      const meta = e.target as Node;
-      if (!ploca.current?.contains(meta) && !gumbVise.current?.contains(meta)) setVise(false);
-    };
-    document.addEventListener('keydown', naTipku);
-    document.addEventListener('mousedown', naKlik);
-    return () => {
-      document.removeEventListener('keydown', naTipku);
-      document.removeEventListener('mousedown', naKlik);
-    };
-  }, [vise]);
 
   const naOstaloj = OSTALE.some((v) => aktivna(put, v.href));
   const { ikona: IkonaStanja, klasa: klasaStanja } = ikonaStanja(stanje);
@@ -127,33 +106,8 @@ export function Nav() {
 
       <nav
         aria-label={t.glavna}
-        className="bez-ispisa fixed inset-x-0 bottom-0 z-40 border-t border-line bg-traka pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+        className="donja-traka bez-ispisa fixed inset-x-0 bottom-0 z-40 border-t border-line bg-traka pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        {vise ? (
-          <div ref={ploca} id="vise-ploca" className="absolute inset-x-3 bottom-full mb-2 rounded-lg bg-card p-2 shadow-[0_8px_32px_var(--color-sjena)]">
-            <ul className="popis px-2">
-              {OSTALE.map((v) => (
-                <li key={v.href}>
-                  <a
-                    href={v.href}
-                    aria-current={aktivna(put, v.href) ? 'page' : undefined}
-                    className={cn('red active:opacity-60', aktivna(put, v.href) && 'font-semibold')}
-                  >
-                    <span className="flex items-center gap-3">
-                      <IkonaPolje ikona={v.ikona} kategorija={v.kategorija} />
-                      {t[v.label]}
-                    </span>
-                    <ChevronRight aria-hidden="true" className="size-4 text-muted opacity-60" strokeWidth={2.6} />
-                  </a>
-                </li>
-              ))}
-              <li>
-                <Odjava className="red w-full text-left text-opasno" />
-              </li>
-            </ul>
-          </div>
-        ) : null}
-
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {GLAVNE.map((v) => {
             const tu = aktivna(put, v.href);
@@ -174,20 +128,54 @@ export function Nav() {
             );
           })}
           <li>
-            <button
-              ref={gumbVise}
-              type="button"
-              aria-expanded={vise}
-              aria-controls="vise-ploca"
-              onClick={() => setVise(!vise)}
-              className={cn(
-                'flex min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 pt-1 text-[0.6875rem] font-medium',
-                naOstaloj || vise ? 'text-acc' : 'text-muted',
-              )}
-            >
-              <Ellipsis aria-hidden="true" className="size-6" strokeWidth={naOstaloj || vise ? 2.4 : 1.9} />
-              {t.vise}
-            </button>
+            {/* Radix vodi fokus u izbornik, vraca ga na gumb i zatvara ga na Escape i dodir sa strane. */}
+            <Popover.Root open={vise} onOpenChange={setVise}>
+              <Popover.Trigger
+                className={cn(
+                  'flex min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 pt-1 text-[0.6875rem] font-medium',
+                  naOstaloj || vise ? 'text-acc' : 'text-muted',
+                )}
+              >
+                <Ellipsis aria-hidden="true" className="size-6" strokeWidth={naOstaloj || vise ? 2.4 : 1.9} />
+                {t.vise}
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content
+                  aria-label={t.vise}
+                  side="top"
+                  align="end"
+                  sideOffset={8}
+                  collisionPadding={12}
+                  onOpenAutoFocus={(e) => {
+                    // Radix preskace veze i stao bi na Odjavu; fokus ide na prvo odrediste.
+                    e.preventDefault();
+                    (e.currentTarget as HTMLElement).querySelector('a')?.focus();
+                  }}
+                  className="izbornik bez-ispisa z-50 w-[calc(100vw-1.5rem)] rounded-lg bg-card p-2 shadow-[0_8px_32px_var(--color-sjena)] outline-none md:hidden"
+                >
+                  <ul className="popis px-2">
+                    {OSTALE.map((v) => (
+                      <li key={v.href}>
+                        <a
+                          href={v.href}
+                          aria-current={aktivna(put, v.href) ? 'page' : undefined}
+                          className={cn('red active:opacity-60', aktivna(put, v.href) && 'font-semibold')}
+                        >
+                          <span className="flex items-center gap-3">
+                            <IkonaPolje ikona={v.ikona} kategorija={v.kategorija} />
+                            {t[v.label]}
+                          </span>
+                          <ChevronRight aria-hidden="true" className="size-4 text-muted opacity-60" strokeWidth={2.6} />
+                        </a>
+                      </li>
+                    ))}
+                    <li>
+                      <Odjava className="red w-full text-left text-opasno" />
+                    </li>
+                  </ul>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
           </li>
         </ul>
       </nav>

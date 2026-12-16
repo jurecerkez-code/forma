@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/Jezik';
-import { isprazniRed, obrisiLokalno, obrisiSpremljeneStranice, red } from '@/lib/sync';
+import { isprazniRed, obrisiLokalno, obrisiSpremljeneStranice, red, ugasiSesiju } from '@/lib/sync';
 
 /**
  * Odjava koja ne ostavlja tragove na uredjaju. Prije brisanja pokusa poslati
@@ -32,11 +32,7 @@ export function Odjava({ className = '' }: { className?: string }) {
 
     obrisiLokalno();
     await obrisiSpremljeneStranice().catch(() => {});
-    try {
-      await fetch('/auth/signout', { method: 'POST', redirect: 'manual' });
-    } catch {
-      // bez mreze; kolacic sesije ostaje dok se mreza ne vrati, lokalno je vec cisto
-    }
+    await ugasiSesiju();
     window.location.assign('/login');
   }
 

@@ -82,6 +82,18 @@ export function obrisiLokalno() {
   kljucevi.forEach((k) => localStorage.removeItem(k));
 }
 
+/**
+ * Gasi sesiju na serveru. Bez preusmjerenja i s rokom: odjava ne smije ostati
+ * visjeti ako odgovor ne dodje.
+ */
+export async function ugasiSesiju() {
+  try {
+    await fetch('/auth/signout', { method: 'POST', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  } catch {
+    // Bez mreze ili server ne odgovara; kolacic ostaje dok se mreza ne vrati, lokalno je vec cisto.
+  }
+}
+
 /** Brise i stranice koje je servisni radnik spremio za rad bez mreze. */
 export async function obrisiSpremljeneStranice() {
   if (!('caches' in window)) return;

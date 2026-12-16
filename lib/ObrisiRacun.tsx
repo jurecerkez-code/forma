@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { obrisiRacun } from '@/lib/actions';
-import { obrisiLokalno, obrisiSpremljeneStranice } from '@/lib/sync';
+import { obrisiLokalno, obrisiSpremljeneStranice, ugasiSesiju } from '@/lib/sync';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke } from '@/lib/i18n/poruke';
 
@@ -25,7 +25,7 @@ export function ObrisiRacun() {
     }
     obrisiLokalno();
     await obrisiSpremljeneStranice().catch(() => {});
-    await fetch('/auth/signout', { method: 'POST', redirect: 'manual' }).catch(() => {});
+    await ugasiSesiju();
     window.location.assign('/login?obrisano=1');
   }
 

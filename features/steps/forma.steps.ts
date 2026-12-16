@@ -1,7 +1,9 @@
 import { createBdd } from 'playwright-bdd';
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { test } from './oprema';
 
-const { Given, When, Then } = createBdd();
+const { Given, When, Then } = createBdd(test);
 
 const LAZNI = `http://127.0.0.1:${process.env.LAZNI_PORT ?? '54321'}`;
 const ID = '11111111-2222-3333-4444-555555555555';
@@ -572,4 +574,106 @@ When('na Hrani dodam jelo {string}', async ({ page }, naziv: string) => {
   await page.goto('/hrana');
   await page.getByRole('list', { name: 'Moja jela' }).getByRole('button', { name: naziv }).click();
   await page.getByRole('button', { name: 'Dodaj u dan' }).click();
+});
+
+When('dodirnem kvačicu seta {int}', async ({ page }, n: number) => {
+  await page.getByLabel(`Set ${n} gotov`).click();
+});
+
+Then('set {int} nije gotov i piše {string}', async ({ page }, n: number, tekst: string) => {
+  await expect(page.locator('#set-nedostaje')).toHaveText(tekst);
+  await expect(page.getByLabel(`Set ${n} gotov`)).not.toBeChecked();
+});
+
+When('u set {int} upišem {int} kg i {int} ponavljanja', async ({ page }, n: number, kg: number, reps: number) => {
+  await page.getByLabel(`Set ${n}, kilogrami`).fill(String(kg));
+  await page.getByLabel(`Set ${n}, ponavljanja`).fill(String(reps));
+});
+
+Then('set {int} je gotov sa {int} kg i {int} ponavljanja', async ({ page }, n: number, kg: number, reps: number) => {
+  await expect(page.getByLabel(`Set ${n} gotov`)).toBeChecked();
+  await expect(page.getByLabel(`Set ${n}, kilogrami`)).toHaveValue(String(kg));
+  await expect(page.getByLabel(`Set ${n}, ponavljanja`)).toHaveValue(String(reps));
+});
+
+When('obrišem ponavljanja seta {int}', async ({ page }, n: number) => {
+  const polje = page.getByLabel(`Set ${n}, ponavljanja`);
+  await polje.fill('');
+  await polje.blur();
+});
+
+When('obrišem {string} iz Pojedenog', async ({ page }, ime: string) => {
+  await page.getByRole('button', { name: `Obriši ${ime}`, exact: true }).click();
+});
+
+Then('u Pojedenom su redom {string}', async ({ page }, imena: string) => {
+  await expect(page.locator('section[aria-labelledby="hrana-dan"] tbody th > span:first-child')).toHaveText(imena.split(', '));
+});
+
+When('dodirnem Vrati', async ({ page }) => {
+  await page.getByRole('button', { name: 'Vrati', exact: true }).click();
+});
+
+Then('na računu su danas redom {string}', async ({}, imena: string) => {
+  await expect
+    .poll(async () => {
+      const dani = (await (await fetch(`${LAZNI}/__dani`)).json()) as Record<string, { ime: string }[]>;
+      return (dani[`hrana:${danas()}`] ?? []).map((o) => o.ime);
+    })
+    .toEqual(imena.split(', '));
+});
+
+Then('ukupno za dan piše {string}', async ({ page }, kcal: string) => {
+  await expect(page.locator('section[aria-labelledby="hrana-dan"] tfoot td').first()).toHaveText(kcal);
+});
+
+Then('Dodaj je iznad Pojedenog', async ({ page }) => {
+  const vrh = async (id: string) => (await page.locator(`section[aria-labelledby="${id}"]`).boundingBox())!.y;
+  expect(await vrh('hrana-dodaj')).toBeLessThan(await vrh('hrana-dan'));
+});
+
+When('tipkovnicom otvorim izbornik Više', async ({ page }) => {
+  await page.getByRole('button', { name: 'Više' }).focus();
+  await page.keyboard.press('Enter');
+});
+
+Then('fokus je na {string}', async ({ page }, naziv: string) => {
+  await expect(page.getByRole('dialog', { name: 'Više' }).getByRole('link', { name: naziv })).toBeFocused();
+});
+
+When('pritisnem Escape', async ({ page }) => {
+  await page.keyboard.press('Escape');
+});
+
+Then('izbornik Više je zatvoren i fokus je na njegovom gumbu', async ({ page }) => {
+  await expect(page.getByRole('dialog', { name: 'Više' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Više' })).toBeFocused();
+});
+
+When('u izborniku Više dodirnem {string}', async ({ page }, naziv: string) => {
+  await page.getByRole('button', { name: 'Više' }).click();
+  await page.getByRole('dialog', { name: 'Više' }).getByRole('link', { name: naziv }).click();
+});
+
+const EKRANI = ['/', '/treniraj', '/treniraj/vlastiti', '/hrana', '/hrana/jela', '/checkin', '/kardio', '/kalendar', '/izvjestaj', '/profil', '/privatnost'];
+
+Then('svi ekrani prolaze WCAG 2.2 AA', async ({ page }) => {
+  test.slow();
+  for (const tema of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+    for (const put of EKRANI) {
+      await page.goto(put, { waitUntil: 'networkidle' });
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(violations.map((v) => `${tema} ${put} ${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+    }
+  }
+});
+
+Then('gumbi na Hrani imaju najmanje 44 px', async ({ page }) => {
+  await page.goto('/hrana');
+  await expect(page.getByRole('button', { name: 'Obriši Jogurt' })).toBeVisible();
+  const mali = await page.locator('main button:visible').evaluateAll((g) =>
+    g.filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).map((e) => e.textContent),
+  );
+  expect(mali).toEqual([]);
 });

@@ -10,7 +10,12 @@ import { supabaseServer } from '@/lib/supabase/server';
 export async function POST(request: Request) {
   const supabase = await supabaseServer();
   await supabase.auth.signOut();
-  const odgovor = NextResponse.redirect(new URL('/login', new URL(request.url).origin), { status: 303 });
+  // Skripti ide obican odgovor: preusmjerenje uz Clear-Site-Data u WebKitu (Safari) nikad
+  // ne zavrsi, pa bi odjava na iPhoneu ostala visjeti. Obicna forma i dalje ide na /login.
+  const izSkripte = request.headers.get('accept') === 'application/json';
+  const odgovor = izSkripte
+    ? NextResponse.json({ ok: true })
+    : NextResponse.redirect(new URL('/login', new URL(request.url).origin), { status: 303 });
   odgovor.headers.set('Clear-Site-Data', '"cache", "storage"');
   return odgovor;
 }

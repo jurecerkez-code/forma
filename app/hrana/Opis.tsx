@@ -5,6 +5,7 @@ import { Mic, Sparkles, X } from 'lucide-react';
 import { Gumb } from '@/lib/ui';
 import { useJezik } from '@/lib/i18n/Jezik';
 import { poruke } from '@/lib/i18n/poruke';
+import { cijeliBroj } from '@/src/domain/jezik';
 import { mjereZa, uGrame, type Mjera } from '@/src/domain/mjere';
 import { obrokIzNamirnice, type Obrok } from '@/src/domain/obrok';
 import { kljucUpita, prepoznajOpis, prepoznajStavke, stavkeIzAi, type Prepoznato } from '@/src/domain/opis';
@@ -171,16 +172,18 @@ export function Opis({
       <p id="opis-uputa" className="mt-1.5 text-[0.8125rem] text-muted">
         {t.uputa}
       </p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <Gumb className="flex-1" disabled={!baza || !tekst.trim()} onClick={prepoznaj}>
-          {t.prepoznaj}
-        </Gumb>
-        {ai && redovi && (nepoznato || nesigurno) ? (
-          <Gumb varijanta="sporedni" ikona={Sparkles} disabled={radi} onClick={() => void pitajAi()}>
-            {t.pitajAi}
+      {tekst.trim() ? (
+        <div className="pojava mt-3 flex flex-wrap gap-3">
+          <Gumb className="flex-1" disabled={!baza} onClick={prepoznaj}>
+            {t.prepoznaj}
           </Gumb>
-        ) : null}
-      </div>
+          {ai && redovi && (nepoznato || nesigurno) ? (
+            <Gumb varijanta="sporedni" ikona={Sparkles} disabled={radi} onClick={() => void pitajAi()}>
+              {t.pitajAi}
+            </Gumb>
+          ) : null}
+        </div>
+      ) : null}
       {ai && redovi && (nepoznato || nesigurno) ? <p className="mt-1.5 text-[0.8125rem] text-muted">{t.pitajAiOpis}</p> : null}
 
       {poruka ? (
@@ -261,7 +264,7 @@ export function Opis({
                         />
                       </div>
                       <p className="mt-1 text-[0.8125rem] text-muted">
-                        {o ? th.makro(String(o.kcal), dec(o.p), dec(o.u), dec(o.m)) : null}
+                        {o ? th.makro(cijeliBroj(o.kcal, j), dec(o.p), dec(o.u), dec(o.m)) : null}
                         {!r.p.sigurno ? <span className="font-semibold text-trening-tekst"> · {t.provjeri}</span> : null}
                       </p>
                     </>
@@ -285,7 +288,7 @@ export function Opis({
 
           {obroci.length ? (
             <p className="mt-3 text-[0.9375rem] font-semibold" aria-live="polite">
-              {t.ukupno}: {th.makro(String(Math.round(zbroj.kcal)), dec(zbroj.p), dec(zbroj.u), dec(zbroj.m))}
+              {t.ukupno}: {th.makro(cijeliBroj(zbroj.kcal, j), dec(zbroj.p), dec(zbroj.u), dec(zbroj.m))}
             </p>
           ) : null}
 

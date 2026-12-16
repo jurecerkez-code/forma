@@ -8,4 +8,5 @@ export { Prsten } from './Prsten';
 export { Krivulja } from './Krivulja';
 export { Popis, Red, IkonaPolje, Podaci, Podatak } from './Popis';
 export { Zaglavlje } from './Zaglavlje';
+export { Ploca } from './Ploca';
 export { Segment } from './Segment';

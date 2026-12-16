@@ -150,7 +150,7 @@ export function DanasPlan({
             </div>
             <Traka className="mt-1.5" udio={stanje.protein / (cilj.proteinG || 1)} oznaka={t.proteiniPremaCilju} kategorija="hrana" />
           </div>
-          <GumbVeza href="/hrana" varijanta="sporedni" sirina="puna" className="mt-4">
+          <GumbVeza href="/hrana#dodaj" varijanta="sporedni" sirina="puna" className="mt-4">
             {t.upisiObrok}
           </GumbVeza>
         </Kartica>

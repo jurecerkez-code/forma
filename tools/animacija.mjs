@@ -66,9 +66,11 @@ async function snimi(preglednik, demo, tema) {
   await kadar(1300);
 
   await otvori('/hrana');
-  const opis = str.getByLabel('Opiši što si jeo');
-  await klizi(await doVrha(opis, 120), 7);
+  await kadar(900);
+  await str.getByRole('button', { name: 'Dodaj hranu' }).click();
+  await pokret(5, 60);
   await kadar(400);
+  const opis = str.getByLabel('Opiši što si jeo');
   await opis.focus();
   for (let i = 4; i <= OBROK.length + 3; i += 4) {
     await opis.fill(OBROK.slice(0, i));
@@ -77,8 +79,9 @@ async function snimi(preglednik, demo, tema) {
   await kadar(500);
   await str.getByRole('button', { name: 'Prepoznaj' }).click();
   await pokret(2);
-  await kadar(900);
-  await klizi(240, 6);
+  await kadar(1300);
+  await str.getByRole('button', { name: /^Dodaj u dan/ }).click();
+  await pokret(6, 60);
   await kadar(1500);
 
   await otvori('/izvjestaj?mjesec=prosli');

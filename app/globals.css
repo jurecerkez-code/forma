@@ -35,6 +35,7 @@
   --color-sjena: rgb(0 0 0 / 0.08);
   --color-traka: rgb(249 249 249 / 0.86);
   --color-ispis: #ffffff;
+  --color-zastor: rgb(0 0 0 / 0.45);
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
@@ -391,6 +392,59 @@ h3 {
   .traka-odmora[data-otvoreno='true'] {
     transform: translateY(100%);
   }
+}
+
+/* Ploca za upis: digne se odozdo i istim putem spusti. */
+.ploca {
+  margin: auto auto 0;
+  height: calc(100dvh - env(safe-area-inset-top) - 2.5rem);
+  max-height: none;
+  width: 100%;
+  max-width: 42rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transform: translateY(100%);
+  transition:
+    transform 320ms var(--ease-mirno),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+.ploca::backdrop {
+  background: transparent;
+  transition:
+    background-color 320ms ease,
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+.ploca[open]::backdrop {
+  background: var(--color-zastor);
+}
+
+.ploca[open] {
+  transform: none;
+}
+
+@starting-style {
+  .ploca[open] {
+    transform: translateY(100%);
+  }
+
+  .ploca[open]::backdrop {
+    background: transparent;
+  }
+}
+
+:root:has(.ploca[open]) {
+  overflow: hidden;
+}
+
+/* Obavijest stoji iznad gumba Dodaj hranu, ne preko njega. */
+:root:has(.dodaj-hranu) {
+  --iznad-gumba: 3.75rem;
 }
 
 /* Izbornik Vise raste iz svog gumba i u njega se vraca. */

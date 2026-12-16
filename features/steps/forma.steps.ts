@@ -81,6 +81,7 @@ Then('naslov kaže {string}', async ({ page }, naslov: string) => {
 
 When('na Hrani ručno upišem {string} od {int} kcal', async ({ page }, ime: string, kcal: number) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await page.getByRole('button', { name: 'Ručni unos' }).click();
   await page.getByLabel('Što si jeo', { exact: true }).fill(ime);
   await page.getByLabel('Kalorije, kcal').fill(String(kcal));
@@ -91,7 +92,8 @@ When('na Hrani ručno upišem {string} od {int} kcal', async ({ page }, ime: str
 When('na Hrani se vratim na jučer i ručno upišem {string} od {int} kcal', async ({ page }, ime: string, kcal: number) => {
   await page.goto('/hrana');
   await page.getByRole('button', { name: 'Prethodni dan' }).click();
-  await expect(page.getByText('Upisuješ za prošli dan.')).toBeVisible();
+  await expect(page.locator('main > *').getByText('Upisuješ za prošli dan.').first()).toBeVisible();
+  await otvoriDodaj(page);
   await page.getByRole('button', { name: 'Ručni unos' }).click();
   await page.getByLabel('Što si jeo', { exact: true }).fill(ime);
   await page.getByLabel('Kalorije, kcal').fill(String(kcal));
@@ -141,6 +143,13 @@ Then('današnja hrana je poslana na račun', async () => {
 });
 
 /** Kolicina u gramima: mjera se prebaci na g kad nudi i druge. */
+/** Otvori plocu za upis, osim ako je vec otvorena. */
+async function otvoriDodaj(page: Page) {
+  const ploca = page.getByRole('dialog', { name: 'Dodaj hranu' });
+  if (!(await ploca.isVisible())) await page.getByRole('button', { name: 'Dodaj hranu' }).click();
+  await expect(ploca).toBeVisible();
+}
+
 async function upisiGrame(page: Page, g: number) {
   const mjera = page.getByLabel('Mjera', { exact: true });
   if (await mjera.count()) await mjera.selectOption('g');
@@ -149,6 +158,7 @@ async function upisiGrame(page: Page, g: number) {
 
 When('na Hrani potražim {string} i dodam {int} g prvog rezultata', async ({ page }, upit: string, g: number) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
   await page.getByLabel('Ili potraži namirnicu').fill(upit);
   await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button').first().click();
@@ -158,6 +168,7 @@ When('na Hrani potražim {string} i dodam {int} g prvog rezultata', async ({ pag
 
 When('na Hrani otvorim skener i upišem barkod {string}', async ({ page }, kod: string) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await page.getByRole('button', { name: 'Skeniraj barkod' }).click();
   await page.getByRole('button', { name: 'Ne čita? Upiši broj' }).click();
   await page.getByLabel('Broj ispod barkoda').fill(kod);
@@ -181,6 +192,7 @@ Then('piše {string}', async ({ page }, tekst: string) => {
 
 When('na Hrani dodam {string} kao {string} u količini {string}', async ({ page }, upit: string, mjera: string, kolicina: string) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
   await page.getByLabel('Ili potraži namirnicu').fill(upit);
   await page.getByRole('list', { name: 'Rezultati pretrage' }).getByRole('button', { name: new RegExp(`^${upit}`) }).first().click();
@@ -500,6 +512,7 @@ Then('vidim dan {string}', async ({ page }, naziv: string) => {
 
 When('na Hrani opišem {string}', async ({ page }, tekst: string) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await expect(page.getByText(/namirnica s vitaminima i mineralima/)).toBeVisible();
   await page.getByLabel('Opiši što si jeo').fill(tekst);
   await page.getByRole('button', { name: 'Prepoznaj' }).click();
@@ -535,6 +548,7 @@ Then('AI je dobio samo tekst obroka', async () => {
 });
 
 Then('u Mojim jelima je {string}', async ({ page }, naziv: string) => {
+  await otvoriDodaj(page);
   await expect(page.getByRole('list', { name: 'Moja jela' }).getByRole('button', { name: naziv })).toBeVisible();
 });
 
@@ -572,6 +586,7 @@ When(
 
 When('na Hrani dodam jelo {string}', async ({ page }, naziv: string) => {
   await page.goto('/hrana');
+  await otvoriDodaj(page);
   await page.getByRole('list', { name: 'Moja jela' }).getByRole('button', { name: naziv }).click();
   await page.getByRole('button', { name: 'Dodaj u dan' }).click();
 });
@@ -627,9 +642,39 @@ Then('ukupno za dan piše {string}', async ({ page }, kcal: string) => {
   await expect(page.locator('section[aria-labelledby="hrana-dan"] tfoot td').first()).toHaveText(kcal);
 });
 
-Then('Dodaj je iznad Pojedenog', async ({ page }) => {
-  const vrh = async (id: string) => (await page.locator(`section[aria-labelledby="${id}"]`).boundingBox())!.y;
-  expect(await vrh('hrana-dodaj')).toBeLessThan(await vrh('hrana-dan'));
+Then('Pojedeno je odmah ispod cilja', async ({ page }) => {
+  await page.goto('/hrana');
+  const naslovi = page.locator('main section h2');
+  await expect(naslovi.nth(0)).toHaveText(/^Cilj/);
+  await expect(naslovi.nth(1)).toHaveText('Pojedeno');
+});
+
+Then('gumb Dodaj hranu je na ekranu i na vrhu i na dnu stranice', async ({ page }) => {
+  const gumb = page.getByRole('button', { name: 'Dodaj hranu' });
+  await expect(gumb).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(gumb).toBeInViewport({ ratio: 1 });
+});
+
+When('na Danas dodirnem Upiši obrok', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Upiši obrok' }).click();
+});
+
+Then('otvorena je ploča za upis hrane', async ({ page }) => {
+  await expect(page.getByRole('dialog', { name: 'Dodaj hranu' })).toBeVisible();
+});
+
+When('počnem opis {string} pa zatvorim i opet otvorim ploču', async ({ page }, tekst: string) => {
+  const ploca = page.getByRole('dialog', { name: 'Dodaj hranu' });
+  await ploca.getByLabel('Opiši što si jeo').fill(tekst);
+  await ploca.getByRole('button', { name: 'Zatvori', exact: true }).click();
+  await expect(ploca).toBeHidden();
+  await otvoriDodaj(page);
+});
+
+Then('opis je i dalje {string}', async ({ page }, tekst: string) => {
+  await expect(page.getByLabel('Opiši što si jeo')).toHaveValue(tekst);
 });
 
 When('tipkovnicom otvorim izbornik Više', async ({ page }) => {
@@ -666,6 +711,10 @@ Then('svi ekrani prolaze WCAG 2.2 AA', async ({ page }) => {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${tema} ${put} ${v.id}: ${v.nodes[0].target}`)).toEqual([]);
     }
+    await page.goto('/hrana');
+    await otvoriDodaj(page);
+    const ploca = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(ploca.violations.map((v) => `${tema} ploca ${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   }
 });
 

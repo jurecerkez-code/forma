@@ -122,10 +122,18 @@ Feature: Forma radi od prijave do odjave
     And na računu su danas redom "Jogurt, Sarma"
     And ukupno za dan piše "1.550"
 
-  Scenario: Dodavanje hrane je iznad popisa pojedenog
+  Scenario: Pojedeno je odmah ispod cilja, a dodavanje uvijek pri ruci
     Given sam prijavljen s punim profilom
     When na Hrani ručno upišem "Jogurt" od 150 kcal
-    Then Dodaj je iznad Pojedenog
+    Then Pojedeno je odmah ispod cilja
+    And gumb Dodaj hranu je na ekranu i na vrhu i na dnu stranice
+
+  Scenario: S Danas se ide ravno na upis, a započet opis ne nestane
+    Given sam prijavljen s punim profilom
+    When na Danas dodirnem Upiši obrok
+    Then otvorena je ploča za upis hrane
+    When počnem opis "dva jaja" pa zatvorim i opet otvorim ploču
+    Then opis je i dalje "dva jaja"
 
   @telefon @tipkovnica
   Scenario: Izbornik Više radi i tipkovnicom

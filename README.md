@@ -49,7 +49,7 @@ Forma je osobna aplikacija za trening, hranu i san. Upišeš serije i obroke, Fi
       <br><b>Trening</b><br><sub>Sljedeći dan programa, slike vježbi, prijedlog kilaže</sub>
     </td>
     <td align="center" width="33%">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hrana-dark.png"><img src="docs/images/hrana-light.png" alt="Hrana: makronutrijenti prema cilju i upis obroka opisom ili barkodom" width="260"></picture>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hrana-dark.png"><img src="docs/images/hrana-light.png" alt="Hrana: makronutrijenti prema cilju, popis pojedenog i gumb Dodaj hranu" width="260"></picture>
       <br><b>Hrana</b><br><sub>3.096 namirnica, barkod i opis obroka rečenicom</sub>
     </td>
   </tr>
